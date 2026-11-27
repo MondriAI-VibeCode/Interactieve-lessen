@@ -1,0 +1,1942 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactieve Les: Krachtvormen in Sport</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome voor sportieve iconen -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Canvas Confetti voor de viering aan het einde -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #f97316;
+        }
+        .fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .shake {
+            animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+        }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+        @media print {
+            body {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-card {
+                border: 2px solid #cbd5e1 !important;
+                background: #ffffff !important;
+                color: #0f172a !important;
+                box-shadow: none !important;
+            }
+            .print-text-dark {
+                color: #0f172a !important;
+            }
+            table, th, td {
+                border: 1px solid #94a3b8 !important;
+                color: #0f172a !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-orange-500 selection:text-white">
+
+    <!-- Top Navigatie & Theorie Knop -->
+    <header class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 shadow-lg no-print">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center text-white font-bold shadow-md shadow-orange-500/20">
+                    <i class="fa-solid fa-dumbbell text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">Krachtvormen in Sport</h1>
+                    <p class="text-xs text-slate-400">Periode 2 • Les 3 • Interactieve Werkvorm</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Leerling Badge & Foutenteller -->
+                <div id="studentStatsBadge" class="hidden sm:flex items-center gap-3 px-3 py-1.5 rounded-xl bg-slate-800/90 border border-slate-700 text-xs">
+                    <span class="text-slate-300 font-semibold flex items-center gap-1.5">
+                        <i class="fa-solid fa-user-graduate text-orange-400"></i>
+                        <span id="headerStudentName">-</span>
+                    </span>
+                    <span class="text-slate-600">|</span>
+                    <span class="text-slate-300 font-semibold flex items-center gap-1.5" title="Aantal foutieve controle-pogingen">
+                        <i class="fa-solid fa-rotate-exclamation text-amber-400"></i>
+                        <span>Foutieve pogingen: <strong id="headerAttemptCount" class="text-white">0</strong></span>
+                    </span>
+                </div>
+
+                <!-- Theorie Spiekbrief Knop -->
+                <button id="toggleTheoryBtn" onclick="toggleTheoryDrawer()" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm font-semibold text-amber-400 transition-all shadow-sm cursor-pointer">
+                    <i class="fa-solid fa-book-open"></i>
+                    <span>Theorie Spiekbrief</span>
+                    <i id="theoryChevron" class="fa-solid fa-chevron-down text-xs transition-transform duration-200"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Uitklapbare Theorie Drawer -->
+        <div id="theoryDrawer" class="hidden border-t border-slate-800 bg-slate-900/98 shadow-2xl max-h-[80vh] overflow-y-auto">
+            <div class="max-w-5xl mx-auto px-4 py-5">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-sm font-bold uppercase tracking-wider text-orange-400 flex items-center gap-2">
+                        <i class="fa-solid fa-bolt"></i> Kennisbank: Trainingsmethoden Kracht
+                    </h2>
+                    <button onclick="toggleTheoryDrawer()" class="text-slate-400 hover:text-white text-sm px-2.5 py-1 rounded-lg hover:bg-slate-800 cursor-pointer">
+                        <i class="fa-solid fa-xmark"></i> Sluiten
+                    </button>
+                </div>
+
+                <!-- Theorie Hoofd-Tabs -->
+                <div class="flex overflow-x-auto gap-2 pb-2 mb-3" id="theoryTabs">
+                    <!-- Wordt gevuld via JS -->
+                </div>
+
+                <!-- Theorie Content Kaart -->
+                <div id="theoryContent" class="bg-slate-800/80 border border-slate-700 rounded-2xl p-4 sm:p-5 text-sm">
+                    <!-- Wordt gevuld via JS -->
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Voortgangsbalk (Zichtbaar na starten van de les) -->
+    <div id="progressHeader" class="hidden bg-slate-900 border-b border-slate-800/80 no-print">
+        <div class="max-w-5xl mx-auto px-4 py-3.5">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-400 mb-2">
+                <span id="progressLabel">Ronde 1 van 7</span>
+                <div class="flex items-center gap-3">
+                    <span class="sm:hidden text-amber-400">Foutieve pogingen: <strong id="mobileAttemptCount">0</strong></span>
+                    <span id="progressPercent">0% voltooid</span>
+                </div>
+            </div>
+            <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                <div id="progressBar" class="h-full bg-gradient-to-r from-orange-500 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <!-- 8 Stappen Indicators (7 Rondes + Eindcertificaat) -->
+            <div class="grid grid-cols-4 sm:grid-cols-8 gap-1.5 mt-3" id="roundIndicators">
+                <!-- Wordt gevuld via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Hoofdinhoud Container -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- ==========================================
+             STARTSCHERM (Verplicht naamveld & Anti-AI)
+             ========================================== -->
+        <section id="startScreen" class="max-w-2xl mx-auto fade-in">
+            <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-500/15 border border-orange-500/30 text-orange-400 text-xs font-bold uppercase tracking-wider mb-4">
+                    <i class="fa-solid fa-graduation-cap"></i> LO / Sportkunde • Periode 2 Les 3
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-3">Welkom bij de interactieve les: Krachtvormen in Sport</h2>
+                <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-6">
+                    In deze digitale les doorloop je <strong>4 modules (7 rondes)</strong> over trainingsmethoden, spiervezels, de krachtpiramide en alle sporten uit jouw invuloefening. 
+                    Pas als alle vragen in een ronde 100% goed zijn beantwoord, wordt de volgende ronde ontgrendeld!
+                </p>
+
+                <!-- Waarschuwing: Geen AI toegestaan -->
+                <div class="bg-rose-500/10 border border-rose-500/40 rounded-2xl p-4 mb-6 flex items-start gap-3.5">
+                    <div class="w-9 h-9 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center shrink-0 mt-0.5">
+                        <i class="fa-solid fa-ban text-lg"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-rose-300 text-sm">Belangrijke spelregel: Gebruik van AI is niet toegestaan!</h3>
+                        <p class="text-xs sm:text-sm text-rose-200/90 mt-1 leading-relaxed">
+                            Maak deze opdracht zelfstandig met behulp van de lesstof. Je mag altijd de ingebouwde <strong>Theorie Spiekbrief</strong> rechtsboven raadplegen. Jouw aantal pogingen wordt geregistreerd op het eindcertificaat.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Overzicht Modules -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6 text-xs">
+                    <div class="bg-slate-800/60 border border-slate-700/70 rounded-xl p-3 flex items-center gap-3">
+                        <span class="w-7 h-7 rounded-lg bg-orange-500/20 text-orange-400 font-bold flex items-center justify-center shrink-0">M1</span>
+                        <div>
+                            <strong class="text-white block">Algemene/Specifieke Kracht & Spiervezels</strong>
+                            <span class="text-slate-400">Ronde 1 • Sorteren & Theoriequiz</span>
+                        </div>
+                    </div>
+                    <div class="bg-slate-800/60 border border-slate-700/70 rounded-xl p-3 flex items-center gap-3">
+                        <span class="w-7 h-7 rounded-lg bg-orange-500/20 text-orange-400 font-bold flex items-center justify-center shrink-0">M2</span>
+                        <div>
+                            <strong class="text-white block">De 9 Sporten uit het Werkblad</strong>
+                            <span class="text-slate-400">Ronde 2 t/m 5 • Krachtvorm, Waarom & Oefening</span>
+                        </div>
+                    </div>
+                    <div class="bg-slate-800/60 border border-slate-700/70 rounded-xl p-3 flex items-center gap-3">
+                        <span class="w-7 h-7 rounded-lg bg-orange-500/20 text-orange-400 font-bold flex items-center justify-center shrink-0">M3</span>
+                        <div>
+                            <strong class="text-white block">Krachtpiramide & 1RM-Calculator</strong>
+                            <span class="text-slate-400">Ronde 6 • Trainingsschema berekenen</span>
+                        </div>
+                    </div>
+                    <div class="bg-slate-800/60 border border-slate-700/70 rounded-xl p-3 flex items-center gap-3">
+                        <span class="w-7 h-7 rounded-lg bg-orange-500/20 text-orange-400 font-bold flex items-center justify-center shrink-0">M4</span>
+                        <div>
+                            <strong class="text-white block">Ontwerp je eigen sportcasus</strong>
+                            <span class="text-slate-400">Ronde 7 • Eigen sport toepassen + Certificaat</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Verplicht Naamveld & Startknop -->
+                <div class="space-y-4 pt-2 border-t border-slate-800">
+                    <div>
+                        <label for="studentNameInput" class="block text-sm font-bold text-white mb-1.5">
+                            Voor- en achternaam <span class="text-rose-400">*</span>
+                        </label>
+                        <input type="text" id="studentNameInput" placeholder="Bijv. Sam de Vries" 
+                            onkeydown="if(event.key === 'Enter') startLesson()"
+                            class="w-full px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 text-sm sm:text-base transition-all">
+                        <p id="nameErrorMsg" class="hidden text-xs text-rose-400 font-semibold mt-1.5 flex items-center gap-1.5">
+                            <i class="fa-solid fa-circle-exclamation"></i> Vul eerst je voor- en achternaam in om de les te starten.
+                        </p>
+                    </div>
+
+                    <button onclick="startLesson()" class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white font-bold text-base shadow-lg shadow-orange-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer">
+                        <span>Start de interactieve les</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             ACTIEVE LES SECTIE (Ronde 1 t/m 7)
+             ========================================== -->
+        <section id="quizSection" class="hidden fade-in">
+            <div class="mb-6">
+                <div class="flex flex-wrap items-center gap-2 mb-2">
+                    <span id="moduleBadge" class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                        Module 1
+                    </span>
+                    <span id="roundBadge" class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-orange-500/20 text-orange-400 border border-orange-500/30">
+                        Ronde 1 van 7
+                    </span>
+                </div>
+                <h2 id="roundTitle" class="text-2xl sm:text-3xl font-extrabold text-white">Titel</h2>
+                <p id="roundSubtitle" class="text-slate-400 text-sm sm:text-base mt-1">Subtitel</p>
+            </div>
+
+            <!-- Dynamische Ronde Inhoud -->
+            <div id="roundContentContainer" class="space-y-6">
+                <!-- Wordt gevuld per ronde -->
+            </div>
+
+            <!-- Feedback Melding Box -->
+            <div id="roundFeedbackBox" class="hidden mt-6 rounded-2xl p-4 sm:p-5 border transition-all">
+                <!-- Wordt dynamisch gevuld bij controle -->
+            </div>
+
+            <!-- Actie Knoppen onderaan ronde -->
+            <div class="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-slate-800">
+                <button id="prevRoundBtn" onclick="changeRound(-1)" class="hidden w-full sm:w-auto px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-sm transition-all flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-arrow-left"></i> Vorige ronde
+                </button>
+                <div class="flex-grow"></div>
+                <button id="checkAnswersBtn" onclick="validateCurrentRound()" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white font-bold text-sm sm:text-base shadow-lg shadow-orange-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-check-double"></i> Controleer antwoorden
+                </button>
+                <button id="nextRoundBtn" onclick="changeRound(1)" class="hidden w-full sm:w-auto px-7 py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold text-sm sm:text-base shadow-lg shadow-emerald-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer">
+                    <span>Volgende ronde</span> <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             EINDSCHERM: CERTIFICAAT, TABEL & EXPORT
+             ========================================== -->
+        <section id="summarySection" class="hidden fade-in">
+            <!-- Gepersonaliseerd Certificaat -->
+            <div class="print-card bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 border-2 border-emerald-500/50 rounded-3xl p-6 sm:p-8 mb-8 shadow-2xl relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-40 h-40 bg-emerald-500/10 rounded-full blur-3xl -mr-10 -mt-10 pointer-events-none"></div>
+                
+                <div class="flex flex-col md:flex-row items-center justify-between gap-6 border-b border-slate-700/80 pb-6 mb-6">
+                    <div class="flex items-center gap-4 text-center md:text-left flex-col md:flex-row">
+                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center text-3xl shadow-lg shadow-emerald-500/25 shrink-0">
+                            <i class="fa-solid fa-award"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-widest text-emerald-400">Certificaat van Voltooiing</span>
+                            <h2 class="print-text-dark text-2xl sm:text-3xl font-extrabold text-white mt-0.5" id="certStudentName">Naam Leerling</h2>
+                            <p class="text-xs sm:text-sm text-slate-400 mt-1">Heeft alle 4 modules (7 rondes) van <strong>Krachtvormen in Sport</strong> succesvol afgerond.</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2.5 w-full md:w-auto text-center">
+                        <div class="bg-slate-950/60 border border-slate-700/80 rounded-xl px-3.5 py-2.5">
+                            <span class="text-[11px] text-slate-400 block uppercase font-bold">Datum</span>
+                            <span id="certDate" class="print-text-dark text-xs sm:text-sm font-extrabold text-white">-</span>
+                        </div>
+                        <div class="bg-slate-950/60 border border-slate-700/80 rounded-xl px-3.5 py-2.5">
+                            <span class="text-[11px] text-slate-400 block uppercase font-bold">Modules</span>
+                            <span class="print-text-dark text-xs sm:text-sm font-extrabold text-emerald-400">4 / 4 (100%)</span>
+                        </div>
+                        <div class="bg-slate-950/60 border border-slate-700/80 rounded-xl px-3.5 py-2.5">
+                            <span class="text-[11px] text-slate-400 block uppercase font-bold">Foute pogingen</span>
+                            <span id="certAttempts" class="print-text-dark text-xs sm:text-sm font-extrabold text-amber-400">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Export & Actie Knoppen -->
+                <div class="flex flex-wrap items-center justify-between gap-3 no-print">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button onclick="downloadWordDoc()" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs sm:text-sm transition-all flex items-center gap-2 shadow-lg shadow-blue-600/20 cursor-pointer">
+                            <i class="fa-solid fa-file-word"></i> Download Word-werkblad (.doc)
+                        </button>
+                        <button onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs sm:text-sm transition-all flex items-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-print"></i> Print / Opslaan als PDF
+                        </button>
+                        <button onclick="copySummaryTable()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold text-xs sm:text-sm transition-all flex items-center gap-2 shadow-lg shadow-emerald-500/20 cursor-pointer">
+                            <i class="fa-solid fa-copy"></i> Kopieer tabel
+                        </button>
+                    </div>
+
+                    <button onclick="restartLesson()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs sm:text-sm border border-slate-700 transition-all flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-rotate-right"></i> Opnieuw starten
+                    </button>
+                </div>
+            </div>
+
+            <!-- Volledige Werkblad Tabel -->
+            <div class="print-card bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+                <div class="px-5 py-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="print-text-dark font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-table-list text-orange-400"></i> Ingevuld Werkblad: Krachtvormen in Sport
+                    </h3>
+                    <span class="text-xs text-slate-400">Inclusief voorbeeld & eigen sportcasus (11 sporten)</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-slate-800/80 text-slate-300 border-b border-slate-700 text-xs uppercase tracking-wider">
+                                <th class="py-3.5 px-4 font-bold">Sport</th>
+                                <th class="py-3.5 px-4 font-bold">Krachtvorm</th>
+                                <th class="py-3.5 px-4 font-bold">Waarom?</th>
+                                <th class="py-3.5 px-4 font-bold">Voorbeeld oefening(en)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="summaryTableBody" class="divide-y divide-slate-800 text-slate-200">
+                            <!-- Wordt gevuld via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Custom Toast Melding -->
+    <div id="toastNotification" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 bg-slate-800 border border-emerald-500/50 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-sm font-medium no-print">
+        <i class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+        <span id="toastText">Actie voltooid!</span>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. THEORIE DATA (Uit de PowerPoint)
+        // ==========================================
+        const theoryTabsData = [
+            {
+                id: 'vormen',
+                title: '5 Verschijningsvormen',
+                icon: 'fa-bolt',
+                render: () => `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div class="bg-slate-900/70 p-3.5 rounded-xl border border-slate-700/70">
+                            <div class="flex justify-between items-center mb-1">
+                                <strong class="text-orange-400">1. Maximale kracht</strong>
+                                <span class="text-[11px] bg-slate-800 px-2 py-0.5 rounded text-slate-300 font-bold">90–95% 1RM</span>
+                            </div>
+                            <p class="text-xs text-slate-300 leading-relaxed">De allergrootste kracht die een spier (eenmalig) kan ontwikkelen. Gewicht (of niet te overwinnen statische weerstand) staat centraal, niet de snelheid.</p>
+                        </div>
+                        <div class="bg-slate-900/70 p-3.5 rounded-xl border border-slate-700/70">
+                            <div class="flex justify-between items-center mb-1">
+                                <strong class="text-orange-400">2. Explosieve kracht</strong>
+                                <span class="text-[11px] bg-slate-800 px-2 py-0.5 rounded text-slate-300 font-bold">80–90% 1RM</span>
+                            </div>
+                            <p class="text-xs text-slate-300 leading-relaxed">De kracht die je <em>eenmalig</em> zo snel mogelijk kunt leveren. Combinatie van maximale snelheid & maximale kracht (CZS + spieren, concentrisch).</p>
+                        </div>
+                        <div class="bg-slate-900/70 p-3.5 rounded-xl border border-slate-700/70">
+                            <div class="flex justify-between items-center mb-1">
+                                <strong class="text-orange-400">3. Snelkracht</strong>
+                                <span class="text-[11px] bg-slate-800 px-2 py-0.5 rounded text-slate-300 font-bold">30–50% 1RM</span>
+                            </div>
+                            <p class="text-xs text-slate-300 leading-relaxed">Het vermogen om zo snel mogelijk <em>meerdere keren achter elkaar</em> kracht te leveren tegen een relatief lichte weerstand (uitvoeringssnelheid).</p>
+                        </div>
+                        <div class="bg-slate-900/70 p-3.5 rounded-xl border border-slate-700/70">
+                            <div class="flex justify-between items-center mb-1">
+                                <strong class="text-orange-400">4. Krachtuithoudingsvermogen</strong>
+                                <span class="text-[11px] bg-slate-800 px-2 py-0.5 rounded text-slate-300 font-bold">20–50% 1RM</span>
+                            </div>
+                            <p class="text-xs text-slate-300 leading-relaxed">Weerstand bieden aan algemene en lokale spiervermoeidheid (uitputting) bij langdurige belastingen met geringe krachtsinspanningen.</p>
+                        </div>
+                        <div class="bg-slate-900/70 p-3.5 rounded-xl border border-slate-700/70 md:col-span-2">
+                            <div class="flex justify-between items-center mb-1">
+                                <strong class="text-orange-400">5. Hypertrofie</strong>
+                                <span class="text-[11px] bg-slate-800 px-2 py-0.5 rounded text-slate-300 font-bold">65–75% (ST) / 90–95% (FT)</span>
+                            </div>
+                            <p class="text-xs text-slate-300 leading-relaxed">Trainen met als doel het vergroten van de spiermassa. Cosmetisch doel (uiterlijk) of sportief doel (zware wedstrijdbelasting opvangen). <strong>Slow twitch</strong> = wielrenner, <strong>Fast twitch</strong> = sprinter.</p>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 'algemeen_specifiek',
+                title: 'Algemeen vs. Specifiek & Snelheid',
+                icon: 'fa-arrows-split-up-and-left',
+                render: () => `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                        <div class="bg-slate-900/70 p-4 rounded-xl border border-slate-700/70">
+                            <h4 class="font-bold text-amber-400 text-sm mb-1.5">Algemene kracht</h4>
+                            <ul class="list-disc list-inside space-y-1 text-slate-300">
+                                <li>De kracht die de skeletspieren van het hele lichaam kunnen leveren.</li>
+                                <li>Basis van alle krachttraining: alle grote spiergroepen in evenwicht trainen (borst, rug, schouder, armen, benen, buik).</li>
+                                <li><em>Let op:</em> Alleen algemene kracht trainen kan een negatieve invloed hebben op de coördinatie (specifieke sporttechniek).</li>
+                            </ul>
+                        </div>
+                        <div class="bg-slate-900/70 p-4 rounded-xl border border-slate-700/70">
+                            <h4 class="font-bold text-emerald-400 text-sm mb-1.5">Specifieke kracht</h4>
+                            <ul class="list-disc list-inside space-y-1 text-slate-300">
+                                <li>De kracht van de spieren die gebruikt worden voor de specifieke sportbeweging en sportbelasting.</li>
+                                <li>Het bewegingspatroon van de krachtoefening komt overeen met de bewegingsstructuur van de sporttechniek.</li>
+                                <li>De energievoorziening tijdens de krachttraining komt overeen met die van de sportprestatie.</li>
+                            </ul>
+                        </div>
+                        <div class="bg-slate-900/70 p-3.5 rounded-xl border border-slate-700/70 md:col-span-2">
+                            <strong class="text-orange-400 block mb-1">Kracht versus Snelheid:</strong>
+                            <p class="text-slate-300">Hoe groter de weerstand, hoe geringer de snelheid (bijv. het laatste zware deel van een bench press gaat tergend langzaam). Voorbeelden: start bobsleeën (acceleratie + explosieve kracht), backhand drive tennis (handelingssnelheid + snelkracht), blokkeren volleybal (explosieve kracht + handelingssnelheid).</p>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 'belastingeisen',
+                title: 'Tabel Belastingeisen',
+                icon: 'fa-table',
+                render: () => `
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-slate-900 text-orange-400 border-b border-slate-700">
+                                    <th class="py-2 px-3">Trainingsmethode</th>
+                                    <th class="py-2 px-3">Intensiteit</th>
+                                    <th class="py-2 px-3">Omvang (Reps & Sets)</th>
+                                    <th class="py-2 px-3">Pauze</th>
+                                    <th class="py-2 px-3">Freq/week</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-700/70 text-slate-300">
+                                <tr><td class="py-2 px-3 font-bold text-white">Hypertrofie (slow twitch)</td><td class="py-2 px-3">65–75% 1RM</td><td class="py-2 px-3">6–12 reps • 3–5 sets</td><td class="py-2 px-3">1–2 min</td><td class="py-2 px-3">1–3 keer</td></tr>
+                                <tr><td class="py-2 px-3 font-bold text-white">Hypertrofie (fast twitch)</td><td class="py-2 px-3">90–95% 1RM</td><td class="py-2 px-3">1–3 reps • 1–3 sets</td><td class="py-2 px-3">&gt; 2 min</td><td class="py-2 px-3">1–2 keer</td></tr>
+                                <tr><td class="py-2 px-3 font-bold text-white">Maximale kracht</td><td class="py-2 px-3">90–95% 1RM</td><td class="py-2 px-3">1–3 reps • 4–8 sets</td><td class="py-2 px-3">2–4 min</td><td class="py-2 px-3">1–2 keer</td></tr>
+                                <tr><td class="py-2 px-3 font-bold text-white">Explosieve kracht</td><td class="py-2 px-3">80–90% 1RM</td><td class="py-2 px-3">3–6 reps • 3–5 sets</td><td class="py-2 px-3">90–120 sec</td><td class="py-2 px-3">1–2 keer</td></tr>
+                                <tr><td class="py-2 px-3 font-bold text-white">Snelkracht</td><td class="py-2 px-3">30–50% 1RM</td><td class="py-2 px-3">8–12 reps (snel) • 3–5 sets</td><td class="py-2 px-3">90–120 sec</td><td class="py-2 px-3">1–3 keer</td></tr>
+                                <tr><td class="py-2 px-3 font-bold text-white">Kracht UHV</td><td class="py-2 px-3">20–50% 1RM</td><td class="py-2 px-3">12–20 reps (matig snel) • 3–5 sets</td><td class="py-2 px-3">45 sec</td><td class="py-2 px-3">1–3 keer</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                `
+            },
+            {
+                id: 'piramide',
+                title: 'De Krachtpiramide',
+                icon: 'fa-pyramid',
+                render: () => {
+                    const levels = [
+                        { reps: "1 Herhaling", pct: "100%", w: "w-1/4" },
+                        { reps: "3 Herhalingen", pct: "95%", w: "w-1/3" },
+                        { reps: "5 Herhalingen", pct: "90%", w: "w-2/5" },
+                        { reps: "6 Herhalingen", pct: "85%", w: "w-1/2" },
+                        { reps: "8 Herhalingen", pct: "80%", w: "w-3/5" },
+                        { reps: "10 Herhalingen", pct: "75%", w: "w-2/3" },
+                        { reps: "12 Herhalingen", pct: "70%", w: "w-3/4" },
+                        { reps: "14 Herhalingen", pct: "65%", w: "w-5/6" },
+                        { reps: "17 Herhalingen", pct: "60%", w: "w-full" }
+                    ];
+                    return `
+                        <div class="space-y-1.5">
+                            <p class="text-xs text-slate-300 mb-2">Verband tussen het percentage van je <strong>1RM</strong> (One Repetition Maximum) en het maximaal haalbare aantal herhalingen:</p>
+                            ${levels.map(l => `
+                                <div class="flex items-center gap-3 text-xs">
+                                    <span class="w-28 text-right font-semibold text-slate-300 shrink-0">${l.reps}</span>
+                                    <div class="flex-grow bg-slate-900 rounded-lg overflow-hidden p-0.5 border border-slate-700/60">
+                                        <div class="${l.w} bg-gradient-to-r from-orange-500 to-amber-500 text-slate-950 font-extrabold px-2.5 py-0.5 rounded text-center">
+                                            ${l.pct}
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join("")}
+                        </div>
+                    `;
+                }
+            }
+        ];
+
+        // ==========================================
+        // 2. DATA VOOR ALLE 7 RONDES (4 MODULES)
+        // ==========================================
+        const strengthOptions = [
+            "Maximale kracht",
+            "Explosieve kracht",
+            "Snelkracht",
+            "Krachtuithoudingsvermogen",
+            "Hypertrofie"
+        ];
+
+        // Module 1 (Ronde 1) Data
+        const m1SortItems = [
+            { id: "s1", text: "Alle grote spiergroepen in evenwicht trainen als basis voor het hele lichaam", correct: "algemeen" },
+            { id: "s2", text: "Het bewegingspatroon van de oefening komt exact overeen met de sporttechniek (bijv. werpbeweging met elastiek)", correct: "specifiek" },
+            { id: "s3", text: "Algemene core-stability en basis squats om de romp en benen sterker te maken", correct: "algemeen" },
+            { id: "s4", text: "De energievoorziening tijdens de krachttraining komt overeen met die van de wedstrijdsprint", correct: "specifiek" },
+            { id: "s5", text: "Bankdrukken, lat pulldown en leg press om de algehele basisconditie van spieren te vergroten", correct: "algemeen" },
+            { id: "s6", text: "Overhead medicine ball throw vanuit de exacte afzetpositie van een speerwerper", correct: "specifiek" }
+        ];
+
+        const m1QuizQuestions = [
+            {
+                id: "q_fibers",
+                question: "1. Welk type spiervezels gebruikt een wielrenner vooral bij langdurige inspanning, en welk type een 100m sprinter?",
+                options: [
+                    { text: "Wielrenner: Slow twitch spiervezels • Sprinter: Fast twitch spiervezels", correct: true },
+                    { text: "Wielrenner: Fast twitch spiervezels • Sprinter: Slow twitch spiervezels", correct: false },
+                    { text: "Beide sporters gebruiken uitsluitend slow twitch spiervezels", correct: false }
+                ],
+                hint: "Kijk in de Theorie Spiekbrief bij '5 Verschijningsvormen' onder het kopje Hypertrofie."
+            },
+            {
+                id: "q_speed",
+                question: "2. Wat gebeurt er tijdens het laatste, zware deel van een bench press (bankdrukken) volgens het principe 'Kracht versus Snelheid'?",
+                options: [
+                    { text: "Hoe groter de weerstand, hoe geringer de snelheid (het gaat vaak tergend langzaam).", correct: true },
+                    { text: "Hoe groter de weerstand, hoe hoger de bewegingssnelheid automatisch wordt.", correct: false },
+                    { text: "De weerstand heeft geen enkele invloed op de uitvoeringssnelheid.", correct: false }
+                ],
+                hint: "Bekijk het tabblad 'Algemeen vs. Specifiek & Snelheid' in de Theorie Spiekbrief."
+            },
+            {
+                id: "q_static",
+                question: "3. Wat wordt in de lesstof verstaan onder 'Maximale statische kracht'?",
+                options: [
+                    { text: "Een niet te overwinnen weerstand vasthouden zonder dat de spierlengte verandert.", correct: true },
+                    { text: "Zo snel mogelijk 15 keer achter elkaar een licht gewicht uitstoten.", correct: false },
+                    { text: "Een concentrische contractie waarbij een licht gewicht razendsnel wordt versneld.", correct: false }
+                ],
+                hint: "Statisch betekent dat er geen beweging plaatsvindt (weerstand vasthouden i.p.v. overwinnen)."
+            }
+        ];
+
+        // Module 2 (Ronde 2 t/m 5): De 9 Sporten
+        const sportRoundsData = [
+            {
+                roundIndex: 1, // Ronde 2
+                module: "Module 2 • Werkblad Sporten",
+                title: "De Basis & Snelheid",
+                subtitle: "Let goed op het verschil tussen eenmalig explosief wegkomen en meerdere keren achter elkaar snel slaan.",
+                sports: [
+                    {
+                        id: "sprint",
+                        name: "Sprint (100m)",
+                        icon: "fa-person-running",
+                        correctType: "Explosieve kracht",
+                        hint: "Kijk naar de start vanuit de startblokken: je moet eenmalig zo snel mogelijk maximale snelheid en kracht combineren!",
+                        whyOptions: [
+                            { text: "Om eenmalig vanuit stilstand zo snel mogelijk te versnellen bij de start (combinatie maximale snelheid & maximale kracht).", correct: true },
+                            { text: "Om 100 meter lang verzuring tegen te gaan bij een zeer lage weerstand zonder te versnellen.", correct: false },
+                            { text: "Om tijdens de sprint zo zwaar mogelijke gewichten langzaam te verplaatsen.", correct: false }
+                        ],
+                        exerciseOptions: [
+                            { text: "Squat jumps of startblok-starts (80–90% 1RM, 3–6 herhalingen, 90–120 sec pauze).", correct: true },
+                            { text: "Bicep curls en leg extensions (65–75% 1RM, 12 herhalingen, 45 sec pauze).", correct: false },
+                            { text: "Planken van 3 minuten en rustig duurlopen (20% 1RM, 20 herhalingen).", correct: false }
+                        ]
+                    },
+                    {
+                        id: "tennis",
+                        name: "Tennis",
+                        icon: "fa-table-tennis-paddle-ball",
+                        correctType: "Snelkracht",
+                        hint: "Denk aan de presentatie: 'Een backhand drive bij tennis: handelingssnelheid en snelkracht'.",
+                        whyOptions: [
+                            { text: "Om tijdens een rally meerdere keren achter elkaar zo snel mogelijk kracht te leveren tegen een relatief lichte weerstand (handelingssnelheid).", correct: true },
+                            { text: "Om de spiermassa van de slagarm maximaal te vergroten voor een gespierd uiterlijk.", correct: false },
+                            { text: "Om één keer per wedstrijd een zo zwaar mogelijk object statisch vast te houden.", correct: false }
+                        ],
+                        exerciseOptions: [
+                            { text: "Medicine ball rotational throws of cable woodchoppers (30–50% 1RM, 8–12 snelle reps, 90–120 sec pauze).", correct: true },
+                            { text: "Zware deadlifts (95% 1RM, 1–2 herhalingen, 4 minuten pauze).", correct: false },
+                            { text: "Leg press met 20 herhalingen op een rustig tempo en 45 sec pauze.", correct: false }
+                        ]
+                    }
+                ]
+            },
+            {
+                roundIndex: 2, // Ronde 3
+                module: "Module 2 • Werkblad Sporten",
+                title: "Duur & Spiermassa",
+                subtitle: "Twee totaal verschillende doelen: langdurig volhouden tegen vermoeidheid versus het vergroten van spieromvang.",
+                sports: [
+                    {
+                        id: "roeien",
+                        name: "Roeien",
+                        icon: "fa-water",
+                        correctType: "Krachtuithoudingsvermogen",
+                        hint: "Een roeiwedstrijd duurt meerdere minuten waarbij je honderden halen maakt tegen waterweerstand.",
+                        whyOptions: [
+                            { text: "Om langdurig weerstand te bieden aan algemene en lokale spiervermoeidheid tijdens veel herhaalde haalbewegingen.", correct: true },
+                            { text: "Om slechts één keer een maximale haal te maken met 100% van je kracht.", correct: false },
+                            { text: "Om de spieren zo groot mogelijk te maken voor de jury op het podium.", correct: false }
+                        ],
+                        exerciseOptions: [
+                            { text: "Seated cable row of barbell row met hoge herhalingen (20–50% 1RM, 12–20 reps, 45 sec pauze).", correct: true },
+                            { text: "Box jumps (85% 1RM, 3 herhalingen, 2 minuten pauze).", correct: false },
+                            { text: "1RM Bench press (95% 1RM, 1 herhaling, 3 minuten pauze).", correct: false }
+                        ]
+                    },
+                    {
+                        id: "bodybuilding",
+                        name: "Bodybuilding",
+                        icon: "fa-child-reaching",
+                        correctType: "Hypertrofie",
+                        hint: "Het doel van bodybuilding is puur cosmetisch: het vergroten van de spiermassa.",
+                        whyOptions: [
+                            { text: "Het vergroten van de spiermassa (spiervezels dikker maken) met een cosmetisch doel voor het uiterlijk.", correct: true },
+                            { text: "Het verbeteren van de explosieve sprintsnelheid op de eerste 10 meter.", correct: false },
+                            { text: "Het zo snel mogelijk herhaaldelijk werpen van een lichte bal.", correct: false }
+                        ],
+                        exerciseOptions: [
+                            { text: "Bench press, bicep curls of lat pulldown (65–75% 1RM, 6–12 reps, 3–5 sets, 1–2 min pauze).", correct: true },
+                            { text: "Sprinten met weerstandselastiek (30% 1RM, 10 snelle reps, 90 sec pauze).", correct: false },
+                            { text: "Touwtjespringen voor 15 minuten achter elkaar zonder pauze.", correct: false }
+                        ]
+                    }
+                ]
+            },
+            {
+                roundIndex: 3, // Ronde 4
+                module: "Module 2 • Werkblad Sporten",
+                title: "Net & Ring",
+                subtitle: "Bij deze twee sporten draait alles om timing, handelingssnelheid en directe actie.",
+                sports: [
+                    {
+                        id: "volleybal",
+                        name: "Volleybal",
+                        icon: "fa-volleyball",
+                        correctType: "Explosieve kracht",
+                        hint: "Denk aan het blokkeren en smashen aan het net: eenmalig zo hoog en snel mogelijk afzetten.",
+                        whyOptions: [
+                            { text: "Om eenmalig zo snel en hoog mogelijk af te zetten bij een blok of smash (explosieve kracht + handelingssnelheid).", correct: true },
+                            { text: "Om 90 minuten lang zonder pauze lichte sprongetjes te maken tegen verzuring.", correct: false },
+                            { text: "Om een zwaar gewicht langzaam boven het hoofd uit te duwen.", correct: false }
+                        ],
+                        exerciseOptions: [
+                            { text: "Countermovement jumps of box jumps (80–90% 1RM, 3–6 reps, 90–120 sec pauze).", correct: true },
+                            { text: "Seated leg curl (65% 1RM, 12 langzame reps, 60 sec pauze).", correct: false },
+                            { text: "Roeiergometer voor 2000 meter op matig tempo.", correct: false }
+                        ]
+                    },
+                    {
+                        id: "boksen",
+                        name: "Boksen",
+                        icon: "fa-hand-fist",
+                        correctType: "Snelkracht",
+                        hint: "Een bokser geeft tijdens een ronde razendsnelle stootcombinaties achter elkaar met lichte handschoenen.",
+                        whyOptions: [
+                            { text: "Om meerdere keren achter elkaar zo snel mogelijk krachtige stootcombinaties uit te delen tegen een lichte weerstand.", correct: true },
+                            { text: "Om één keer per wedstrijd een zo zwaar mogelijk gewicht op te tillen.", correct: false },
+                            { text: "Om zo zwaar en gespierd mogelijk te worden zonder op snelheid te letten.", correct: false }
+                        ],
+                        exerciseOptions: [
+                            { text: "Stootzaktraining op snelheid of medicine ball chest pass (30–50% 1RM, 8–12 snelle reps, 90–120 sec pauze).", correct: true },
+                            { text: "Zware back squats (95% 1RM, 2 herhalingen, 4 minuten pauze).", correct: false },
+                            { text: "Kuitheffen (calf raises) met 20 langzame herhalingen.", correct: false }
+                        ]
+                    }
+                ]
+            },
+            {
+                roundIndex: 4, // Ronde 5
+                module: "Module 2 • Werkblad Sporten",
+                title: "De Laatste Sporten uit de Tabel",
+                subtitle: "Nog drie uitdagende sporten! Let bij turnen goed op de specifieke vorm van maximale kracht.",
+                sports: [
+                    {
+                        id: "wielrennen",
+                        name: "Wielrennen",
+                        icon: "fa-bicycle",
+                        correctType: "Krachtuithoudingsvermogen",
+                        hint: "Slow twitch spiervezels en langdurig weerstand bieden tegen verzuring in de bovenbenen.",
+                        whyOptions: [
+                            { text: "Om langdurig weerstand te bieden aan lokale spiervermoeidheid (verzuring in de benen) tijdens duizenden pedaalomwentelingen.", correct: true },
+                            { text: "Om één enkele explosieve sprong van 1 seconde te maken.", correct: false },
+                            { text: "Om maximale spiermassa in het bovenlichaam op te bouwen.", correct: false }
+                        ],
+                        exerciseOptions: [
+                            { text: "Squats of walking lunges met veel herhalingen (20–50% 1RM, 12–20 reps, 45 sec pauze).", correct: true },
+                            { text: "Power cleans (90% 1RM, 2 herhalingen, 3 minuten pauze).", correct: false },
+                            { text: "Overhead medicine ball slams (85% 1RM, 4 herhalingen, 2 minuten pauze).", correct: false }
+                        ]
+                    },
+                    {
+                        id: "turnen",
+                        name: "Turnen (ringen)",
+                        icon: "fa-ring",
+                        correctType: "Maximale kracht",
+                        hint: "Bij maximale kracht hoort ook 'maximale statische kracht' (zoals de kruishang aan de ringen vasthouden).",
+                        whyOptions: [
+                            { text: "Het eigen lichaamsgewicht statisch vasthouden in extreem zware posities (zoals een kruishang) zonder beweging.", correct: true },
+                            { text: "Zo snel mogelijk 20 keer achter elkaar op en neer springen aan de ringen.", correct: false },
+                            { text: "Het uithoudingsvermogen trainen om 30 minuten achter elkaar te hangen.", correct: false }
+                        ],
+                        exerciseOptions: [
+                            { text: "Ring holds (kruishang-progressies) of weighted pull-ups (90–95% 1RM, 1–3 reps, 2–4 min pauze).", correct: true },
+                            { text: "Lichte dumbbell flyes (30% 1RM, 15 snelle herhalingen, 45 sec pauze).", correct: false },
+                            { text: "30 minuten hardlopen op een loopband.", correct: false }
+                        ]
+                    },
+                    {
+                        id: "crossfit",
+                        name: "CrossFit",
+                        icon: "fa-stopwatch-20",
+                        correctType: "Krachtuithoudingsvermogen",
+                        hint: "Tijdens een CrossFit WOD voer je veel herhalingen van verschillende oefeningen achter elkaar uit tegen de klok.",
+                        whyOptions: [
+                            { text: "Om tijdens intensieve workouts veel herhalingen achter elkaar uit te voeren en weerstand te bieden aan algemene en lokale vermoeidheid.", correct: true },
+                            { text: "Om alleen maar één enkele 1RM lift te doen en daarna naar huis te gaan.", correct: false },
+                            { text: "Om uitsluitend de handelingssnelheid bij het slaan van een bal te verbeteren.", correct: false }
+                        ],
+                        exerciseOptions: [
+                            { text: "Thrusters, wall balls of kettlebell swings (20–50% 1RM, 12–20 reps, 45 sec pauze).", correct: true },
+                            { text: "1RM Deadlift poging met 5 minuten rust tussen de sets.", correct: false },
+                            { text: "Concentratie bicep curls op een bankje met 2 minuten rust.", correct: false }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        // ==========================================
+        // 3. APPLICATIE STATE
+        // ==========================================
+        const TOTAL_ROUNDS = 7;
+        let studentName = "";
+        let failedAttempts = 0;
+        let currentRoundIndex = 0; // 0 t/m 6
+        let unlockedRounds = [true, false, false, false, false, false, false];
+        let completedRounds = [false, false, false, false, false, false, false];
+        let activeTheoryTab = 0;
+        let isTheoryOpen = false;
+
+        // State per module
+        let m1SortAnswers = {}; // { s1: 'algemeen', ... }
+        let selectedSortChipId = null; // Voor klik-en-plaats op mobiel/desktop
+        let m1QuizAnswers = {}; // { q_fibers: 0, ... }
+        let sportAnswers = {}; // { sprint: { type: '...', why: 0, exercise: 1 } }
+        let calcState = {
+            oneRM: 100,
+            c1Weight: "", c1Reps: "", c1Rest: "",
+            c2Weight: "", c2Reps: "", c2Rest: ""
+        };
+        let customCase = {
+            sportName: "",
+            strengthType: "",
+            whyText: "",
+            exerciseText: ""
+        };
+
+        // ==========================================
+        // 4. INITIALISATIE & START LES
+        // ==========================================
+        document.addEventListener("DOMContentLoaded", () => {
+            initTheoryDrawer();
+        });
+
+        function startLesson() {
+            const input = document.getElementById("studentNameInput");
+            const val = input.value.trim();
+            if (val.length < 2) {
+                document.getElementById("nameErrorMsg").classList.remove("hidden");
+                input.classList.add("border-rose-500", "shake");
+                setTimeout(() => input.classList.remove("shake"), 400);
+                return;
+            }
+            studentName = val;
+            document.getElementById("headerStudentName").textContent = studentName;
+            document.getElementById("studentStatsBadge").classList.remove("hidden");
+            document.getElementById("studentStatsBadge").classList.add("flex");
+
+            document.getElementById("startScreen").classList.add("hidden");
+            document.getElementById("progressHeader").classList.remove("hidden");
+            document.getElementById("quizSection").classList.remove("hidden");
+
+            renderProgress();
+            renderCurrentRound();
+        }
+
+        function incrementFailedAttempts() {
+            failedAttempts++;
+            document.getElementById("headerAttemptCount").textContent = failedAttempts;
+            document.getElementById("mobileAttemptCount").textContent = failedAttempts;
+        }
+
+        // ==========================================
+        // 5. THEORIE DRAWER LOGICA
+        // ==========================================
+        function initTheoryDrawer() {
+            const tabsContainer = document.getElementById("theoryTabs");
+            tabsContainer.innerHTML = theoryTabsData.map((tab, index) => `
+                <button onclick="selectTheoryTab(${index})" id="theoryTab-${index}"
+                    class="px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all border flex items-center gap-1.5 cursor-pointer ${
+                        index === 0 
+                        ? 'bg-orange-500 text-white border-orange-400 shadow-md shadow-orange-500/20' 
+                        : 'bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700'
+                    }">
+                    <i class="fa-solid ${tab.icon}"></i>
+                    <span>${tab.title}</span>
+                </button>
+            `).join("");
+            renderTheoryContent(0);
+        }
+
+        function selectTheoryTab(index) {
+            activeTheoryTab = index;
+            theoryTabsData.forEach((tab, idx) => {
+                const btn = document.getElementById(`theoryTab-${idx}`);
+                if (idx === index) {
+                    btn.className = "px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all border flex items-center gap-1.5 cursor-pointer bg-orange-500 text-white border-orange-400 shadow-md shadow-orange-500/20";
+                } else {
+                    btn.className = "px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all border flex items-center gap-1.5 cursor-pointer bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700";
+                }
+            });
+            renderTheoryContent(index);
+        }
+
+        function renderTheoryContent(index) {
+            document.getElementById("theoryContent").innerHTML = theoryTabsData[index].render();
+        }
+
+        function toggleTheoryDrawer() {
+            isTheoryOpen = !isTheoryOpen;
+            const drawer = document.getElementById("theoryDrawer");
+            const chevron = document.getElementById("theoryChevron");
+            if (isTheoryOpen) {
+                drawer.classList.remove("hidden");
+                chevron.style.transform = "rotate(180deg)";
+            } else {
+                drawer.classList.add("hidden");
+                chevron.style.transform = "rotate(0deg)";
+            }
+        }
+
+        // ==========================================
+        // 6. VOORTGANG & NAVIGATIE
+        // ==========================================
+        function renderProgress() {
+            const completedCount = completedRounds.filter(Boolean).length;
+            const percent = Math.round((completedCount / TOTAL_ROUNDS) * 100);
+
+            document.getElementById("progressBar").style.width = `${percent}%`;
+            document.getElementById("progressPercent").textContent = `${percent}% voltooid`;
+
+            const isSummaryVisible = !document.getElementById("summarySection").classList.contains("hidden");
+            if (isSummaryVisible) {
+                document.getElementById("progressLabel").textContent = "Alle 4 modules voltooid!";
+            } else {
+                document.getElementById("progressLabel").textContent = `Ronde ${currentRoundIndex + 1} van ${TOTAL_ROUNDS}`;
+            }
+
+            const roundShortNames = ["R1: Basis", "R2: Sprint", "R3: Duur", "R4: Net", "R5: Overig", "R6: 1RM", "R7: Casus"];
+            const indicators = document.getElementById("roundIndicators");
+            let html = "";
+
+            for (let idx = 0; idx < TOTAL_ROUNDS; idx++) {
+                const isCompleted = completedRounds[idx];
+                const isCurrent = idx === currentRoundIndex && !isSummaryVisible;
+                const isUnlocked = unlockedRounds[idx];
+
+                let styleClass = "bg-slate-800/40 border-slate-800 text-slate-500 cursor-not-allowed";
+                let icon = `<i class="fa-solid fa-lock text-[10px]"></i>`;
+
+                if (isCompleted) {
+                    styleClass = "bg-emerald-500/15 border-emerald-500/40 text-emerald-400 cursor-pointer hover:bg-emerald-500/25";
+                    icon = `<i class="fa-solid fa-check text-xs"></i>`;
+                } else if (isCurrent) {
+                    styleClass = "bg-orange-500/20 border-orange-500 text-orange-400 cursor-pointer";
+                    icon = `<span class="w-2 h-2 rounded-full bg-orange-400 animate-pulse"></span>`;
+                } else if (isUnlocked) {
+                    styleClass = "bg-slate-800 border-slate-700 text-slate-300 cursor-pointer hover:bg-slate-700";
+                    icon = `<span class="text-xs">${idx + 1}</span>`;
+                }
+
+                html += `
+                    <button onclick="${isUnlocked ? `jumpToRound(${idx})` : ''}" class="py-1.5 px-2 rounded-xl border text-[11px] font-bold flex items-center justify-center gap-1 transition-all ${styleClass}">
+                        ${icon}
+                        <span class="truncate">${roundShortNames[idx]}</span>
+                    </button>
+                `;
+            }
+
+            // 8e knop: Eindcertificaat
+            const allDone = completedRounds.every(Boolean);
+            html += `
+                <button onclick="${allDone ? 'showSummary()' : ''}" class="py-1.5 px-2 rounded-xl border text-[11px] font-bold flex items-center justify-center gap-1 transition-all ${
+                    allDone 
+                    ? (isSummaryVisible ? 'bg-emerald-500 text-slate-950 border-emerald-400' : 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/25 cursor-pointer')
+                    : 'bg-slate-800/40 border-slate-800 text-slate-500 cursor-not-allowed'
+                }">
+                    <i class="fa-solid ${allDone ? 'fa-award' : 'fa-lock'} text-xs"></i>
+                    <span>Certificaat</span>
+                </button>
+            `;
+
+            indicators.innerHTML = html;
+        }
+
+        function jumpToRound(index) {
+            if (!unlockedRounds[index]) return;
+            document.getElementById("summarySection").classList.add("hidden");
+            document.getElementById("quizSection").classList.remove("hidden");
+            currentRoundIndex = index;
+            renderCurrentRound();
+            renderProgress();
+        }
+
+        function changeRound(delta) {
+            const target = currentRoundIndex + delta;
+            if (target >= 0 && target < TOTAL_ROUNDS && unlockedRounds[target]) {
+                currentRoundIndex = target;
+                renderCurrentRound();
+                renderProgress();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else if (target === TOTAL_ROUNDS && completedRounds.every(Boolean)) {
+                showSummary();
+            }
+        }
+
+        // ==========================================
+        // 7. RENDEREN VAN DE HUIDIGE RONDE
+        // ==========================================
+        function renderCurrentRound() {
+            const feedbackBox = document.getElementById("roundFeedbackBox");
+            feedbackBox.classList.add("hidden");
+            feedbackBox.innerHTML = "";
+
+            document.getElementById("prevRoundBtn").classList.toggle("hidden", currentRoundIndex === 0);
+            const isRoundDone = completedRounds[currentRoundIndex];
+            document.getElementById("checkAnswersBtn").classList.toggle("hidden", isRoundDone);
+            document.getElementById("nextRoundBtn").classList.toggle("hidden", !isRoundDone);
+            document.getElementById("nextRoundBtn").innerHTML = currentRoundIndex === TOTAL_ROUNDS - 1 
+                ? `<span>Naar Certificaat & Overzicht</span> <i class="fa-solid fa-award"></i>`
+                : `<span>Volgende ronde</span> <i class="fa-solid fa-arrow-right"></i>`;
+
+            document.getElementById("roundBadge").textContent = `Ronde ${currentRoundIndex + 1} van ${TOTAL_ROUNDS}`;
+
+            if (currentRoundIndex === 0) {
+                renderModule1();
+            } else if (currentRoundIndex >= 1 && currentRoundIndex <= 4) {
+                renderModule2(currentRoundIndex - 1);
+            } else if (currentRoundIndex === 5) {
+                renderModule3();
+            } else if (currentRoundIndex === 6) {
+                renderModule4();
+            }
+        }
+
+        // ------------------------------------------
+        // MODULE 1 (Ronde 1): Algemeen/Specifiek & Quiz
+        // ------------------------------------------
+        function renderModule1() {
+            document.getElementById("moduleBadge").textContent = "Module 1 • Trainingsprincipes";
+            document.getElementById("roundTitle").textContent = "Algemene vs. Specifieke Kracht & Spiervezels";
+            document.getElementById("roundSubtitle").textContent = "Deel A: Verdeel de 6 kenmerken/oefeningen in de juiste categorie. Deel B: Beantwoord de 3 theorievragen.";
+
+            const isDone = completedRounds[0];
+            const unassigned = m1SortItems.filter(item => !m1SortAnswers[item.id]);
+            const algemeenList = m1SortItems.filter(item => m1SortAnswers[item.id] === "algemeen");
+            const specifiekList = m1SortItems.filter(item => m1SortAnswers[item.id] === "specifiek");
+
+            const container = document.getElementById("roundContentContainer");
+            container.innerHTML = `
+                <!-- DEEL A: Sorteeropdracht -->
+                <div class="bg-slate-900 border ${isDone ? 'border-emerald-500/40' : 'border-slate-800'} rounded-2xl p-5 sm:p-6 shadow-xl">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-800">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-orange-400">Deel A • Sorteer-opdracht</span>
+                            <h3 class="text-lg font-extrabold text-white">Algemene Kracht vs. Specifieke Kracht (bijv. Speerwerpen & Sprint)</h3>
+                        </div>
+                        <span class="text-xs text-slate-400 bg-slate-800 px-3 py-1 rounded-lg">
+                            <i class="fa-solid fa-hand-pointer text-orange-400 mr-1"></i> Klik op een kaartje en klik op een vak (of sleep)
+                        </span>
+                    </div>
+
+                    <!-- Kaartjes om in te delen -->
+                    <div class="mb-5">
+                        <p class="text-xs font-semibold text-slate-400 mb-2">Nog in te delen kaartjes (${unassigned.length}):</p>
+                        <div class="flex flex-wrap gap-2 min-h-[48px] p-3 rounded-xl bg-slate-950/60 border border-dashed border-slate-700"
+                             ondragover="event.preventDefault()" ondrop="handleDrop(event, '')">
+                            ${unassigned.length === 0 ? `<span class="text-xs text-slate-500 italic">Alle kaartjes zijn ingedeeld!</span>` : ''}
+                            ${unassigned.map(item => `
+                                <div draggable="true" ondragstart="handleDragStart(event, '${item.id}')" onclick="selectSortChip('${item.id}')"
+                                    class="px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-medium cursor-pointer transition-all select-none ${
+                                        selectedSortChipId === item.id 
+                                        ? 'bg-orange-500 text-white border-orange-400 shadow-lg scale-[1.02]' 
+                                        : 'bg-slate-800 text-slate-200 border-slate-700 hover:border-orange-500/60'
+                                    }">
+                                    ${item.text}
+                                </div>
+                            `).join("")}
+                        </div>
+                    </div>
+
+                    <!-- Twee Drop-kolommen -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Kolom Algemeen -->
+                        <div onclick="placeSelectedChip('algemeen')" ondragover="event.preventDefault()" ondrop="handleDrop(event, 'algemeen')"
+                            class="rounded-2xl border-2 border-dashed ${selectedSortChipId ? 'border-amber-500/70 bg-amber-500/5 cursor-pointer' : 'border-slate-700 bg-slate-800/40'} p-4 transition-all min-h-[180px]">
+                            <div class="flex items-center justify-between mb-3">
+                                <h4 class="font-extrabold text-amber-400 text-sm flex items-center gap-2">
+                                    <i class="fa-solid fa-layer-group"></i> Algemene Kracht
+                                </h4>
+                                <span class="text-xs bg-slate-900 px-2 py-0.5 rounded text-slate-400">${algemeenList.length}</span>
+                            </div>
+                            <div class="space-y-2">
+                                ${algemeenList.map(item => `
+                                    <div id="sort-card-${item.id}" draggable="${!isDone}" ondragstart="handleDragStart(event, '${item.id}')" onclick="event.stopPropagation(); removeSortChip('${item.id}')"
+                                        class="p-3 rounded-xl border text-xs sm:text-sm flex items-start justify-between gap-2 transition-all ${
+                                            isDone ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-200' : 'bg-slate-800 border-slate-600 text-slate-200 hover:border-rose-400 cursor-pointer'
+                                        }">
+                                        <span>${item.text}</span>
+                                        ${!isDone ? '<i class="fa-solid fa-xmark text-slate-400 hover:text-rose-400 mt-0.5"></i>' : '<i class="fa-solid fa-check text-emerald-400 mt-0.5"></i>'}
+                                    </div>
+                                `).join("")}
+                            </div>
+                        </div>
+
+                        <!-- Kolom Specifiek -->
+                        <div onclick="placeSelectedChip('specifiek')" ondragover="event.preventDefault()" ondrop="handleDrop(event, 'specifiek')"
+                            class="rounded-2xl border-2 border-dashed ${selectedSortChipId ? 'border-emerald-500/70 bg-emerald-500/5 cursor-pointer' : 'border-slate-700 bg-slate-800/40'} p-4 transition-all min-h-[180px]">
+                            <div class="flex items-center justify-between mb-3">
+                                <h4 class="font-extrabold text-emerald-400 text-sm flex items-center gap-2">
+                                    <i class="fa-solid fa-bullseye"></i> Specifieke Kracht
+                                </h4>
+                                <span class="text-xs bg-slate-900 px-2 py-0.5 rounded text-slate-400">${specifiekList.length}</span>
+                            </div>
+                            <div class="space-y-2">
+                                ${specifiekList.map(item => `
+                                    <div id="sort-card-${item.id}" draggable="${!isDone}" ondragstart="handleDragStart(event, '${item.id}')" onclick="event.stopPropagation(); removeSortChip('${item.id}')"
+                                        class="p-3 rounded-xl border text-xs sm:text-sm flex items-start justify-between gap-2 transition-all ${
+                                            isDone ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-200' : 'bg-slate-800 border-slate-600 text-slate-200 hover:border-rose-400 cursor-pointer'
+                                        }">
+                                        <span>${item.text}</span>
+                                        ${!isDone ? '<i class="fa-solid fa-xmark text-slate-400 hover:text-rose-400 mt-0.5"></i>' : '<i class="fa-solid fa-check text-emerald-400 mt-0.5"></i>'}
+                                    </div>
+                                `).join("")}
+                            </div>
+                        </div>
+                    </div>
+                    <p id="sortErrorMsg" class="hidden text-xs text-rose-400 font-semibold mt-3 flex items-center gap-1.5">
+                        <i class="fa-solid fa-circle-exclamation"></i> <span></span>
+                    </p>
+                </div>
+
+                <!-- DEEL B: Theorie Quiz -->
+                <div class="bg-slate-900 border ${isDone ? 'border-emerald-500/40' : 'border-slate-800'} rounded-2xl p-5 sm:p-6 shadow-xl">
+                    <div class="mb-4 pb-3 border-b border-slate-800">
+                        <span class="text-xs font-bold uppercase tracking-wider text-orange-400">Deel B • Theorievragen</span>
+                        <h3 class="text-lg font-extrabold text-white">Spiervezels, Contracties & Kracht vs. Snelheid</h3>
+                    </div>
+
+                    <div class="space-y-6">
+                        ${m1QuizQuestions.map(q => {
+                            const selectedIdx = m1QuizAnswers[q.id];
+                            return `
+                            <div id="m1q-block-${q.id}">
+                                <p class="text-sm font-bold text-slate-200 mb-2.5">${q.question}</p>
+                                <div class="space-y-2">
+                                    ${q.options.map((opt, oIdx) => {
+                                        const isSel = selectedIdx === oIdx;
+                                        return `
+                                        <button type="button" onclick="selectM1Quiz('${q.id}', ${oIdx})"
+                                            class="m1q-btn-${q.id} w-full text-left p-3.5 rounded-xl border text-xs sm:text-sm transition-all flex items-start gap-3 cursor-pointer ${
+                                                isDone && opt.correct 
+                                                ? 'bg-emerald-500/15 border-emerald-500 text-emerald-200'
+                                                : isSel 
+                                                    ? 'bg-orange-500/15 border-orange-500 text-white' 
+                                                    : 'bg-slate-800/50 border-slate-700/70 text-slate-300 hover:bg-slate-800'
+                                            }" data-index="${oIdx}">
+                                            <span class="mt-0.5 w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${
+                                                (isDone && opt.correct) ? 'border-emerald-400 bg-emerald-500 text-slate-950' : isSel ? 'border-orange-400 bg-orange-500 text-white' : 'border-slate-500'
+                                            }">
+                                                ${(isSel || (isDone && opt.correct)) ? '<i class="fa-solid fa-check text-[9px]"></i>' : ''}
+                                            </span>
+                                            <span>${opt.text}</span>
+                                        </button>
+                                        `;
+                                    }).join("")}
+                                </div>
+                                <p id="m1q-err-${q.id}" class="hidden text-xs text-rose-400 font-semibold mt-2 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-circle-exclamation"></i> <span></span>
+                                </p>
+                            </div>
+                            `;
+                        }).join("")}
+                    </div>
+                </div>
+            `;
+        }
+
+        // Sorteer interactie handlers
+        function selectSortChip(id) {
+            if (completedRounds[0]) return;
+            selectedSortChipId = (selectedSortChipId === id) ? null : id;
+            renderModule1();
+        }
+
+        function placeSelectedChip(targetCategory) {
+            if (completedRounds[0] || !selectedSortChipId) return;
+            m1SortAnswers[selectedSortChipId] = targetCategory;
+            selectedSortChipId = null;
+            renderModule1();
+        }
+
+        function removeSortChip(id) {
+            if (completedRounds[0]) return;
+            delete m1SortAnswers[id];
+            selectedSortChipId = null;
+            renderModule1();
+        }
+
+        function handleDragStart(ev, id) {
+            ev.dataTransfer.setData("text/plain", id);
+        }
+
+        function handleDrop(ev, targetCategory) {
+            ev.preventDefault();
+            if (completedRounds[0]) return;
+            const id = ev.dataTransfer.getData("text/plain");
+            if (!id) return;
+            if (targetCategory === "") {
+                delete m1SortAnswers[id];
+            } else {
+                m1SortAnswers[id] = targetCategory;
+            }
+            selectedSortChipId = null;
+            renderModule1();
+        }
+
+        function selectM1Quiz(qId, idx) {
+            if (completedRounds[0]) return;
+            m1QuizAnswers[qId] = idx;
+            renderModule1();
+        }
+
+        // ------------------------------------------
+        // MODULE 2 (Ronde 2 t/m 5): De 9 Sporten
+        // ------------------------------------------
+        function renderModule2(sportRoundIdx) {
+            const roundData = sportRoundsData[sportRoundIdx];
+            document.getElementById("moduleBadge").textContent = roundData.module;
+            document.getElementById("roundTitle").textContent = roundData.title;
+            document.getElementById("roundSubtitle").textContent = roundData.subtitle;
+
+            const isDone = completedRounds[currentRoundIndex];
+            const container = document.getElementById("roundContentContainer");
+
+            container.innerHTML = roundData.sports.map((sport, sIdx) => {
+                if (!sportAnswers[sport.id]) {
+                    sportAnswers[sport.id] = { type: "", why: null, exercise: null };
+                }
+                const saved = sportAnswers[sport.id];
+
+                return `
+                <div id="card-${sport.id}" class="bg-slate-900 border ${isDone ? 'border-emerald-500/40' : 'border-slate-800'} rounded-2xl p-5 sm:p-6 shadow-xl transition-all">
+                    <div class="flex items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-800">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-11 h-11 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-orange-400 text-lg">
+                                <i class="fa-solid ${sport.icon}"></i>
+                            </div>
+                            <div>
+                                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Sport ${sIdx + 1} in deze ronde</span>
+                                <h3 class="text-xl font-extrabold text-white">${sport.name}</h3>
+                            </div>
+                        </div>
+                        <div id="statusBadge-${sport.id}" class="${isDone ? '' : 'hidden'} px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-bold flex items-center gap-1.5">
+                            <i class="fa-solid fa-circle-check"></i> Compleet
+                        </div>
+                    </div>
+
+                    <!-- Vraag 1 -->
+                    <div class="mb-6">
+                        <label class="block text-sm font-bold text-slate-200 mb-2.5">
+                            <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-orange-500/20 text-orange-400 text-xs mr-1.5">1</span>
+                            Welke verschijningsvorm van kracht speelt hier de hoofdrol?
+                        </label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                            ${strengthOptions.map(opt => {
+                                const isSel = saved.type === opt;
+                                return `
+                                <button type="button" onclick="selectSportType('${sport.id}', '${opt}')"
+                                    class="type-btn-${sport.id} text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold transition-all flex items-center justify-between cursor-pointer ${
+                                        isDone && opt === sport.correctType
+                                        ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300'
+                                        : isSel 
+                                            ? 'bg-orange-500/20 border-orange-500 text-white shadow-sm' 
+                                            : 'bg-slate-800/70 border-slate-700/80 text-slate-300 hover:bg-slate-800'
+                                    }" data-value="${opt}">
+                                    <span>${opt}</span>
+                                    <i class="fa-solid ${(isDone && opt === sport.correctType) ? 'fa-circle-check text-emerald-400' : isSel ? 'fa-circle-dot text-orange-400' : 'fa-circle text-slate-600'} text-xs"></i>
+                                </button>
+                                `;
+                            }).join("")}
+                        </div>
+                        <p id="q1-error-${sport.id}" class="hidden text-xs text-rose-400 font-semibold mt-2 flex items-center gap-1.5">
+                            <i class="fa-solid fa-circle-exclamation"></i> <span></span>
+                        </p>
+                    </div>
+
+                    <!-- Vraag 2 -->
+                    <div class="mb-6">
+                        <label class="block text-sm font-bold text-slate-200 mb-2.5">
+                            <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-orange-500/20 text-orange-400 text-xs mr-1.5">2</span>
+                            Waarom is deze krachtvorm belangrijk voor ${sport.name}?
+                        </label>
+                        <div class="space-y-2">
+                            ${sport.whyOptions.map((opt, wIdx) => {
+                                const isSel = saved.why === wIdx;
+                                return `
+                                <button type="button" onclick="selectSportChoice('${sport.id}', 'why', ${wIdx})"
+                                    class="why-btn-${sport.id} w-full text-left p-3.5 rounded-xl border text-xs sm:text-sm transition-all flex items-start gap-3 cursor-pointer ${
+                                        isDone && opt.correct
+                                        ? 'bg-emerald-500/15 border-emerald-500 text-emerald-200'
+                                        : isSel 
+                                            ? 'bg-orange-500/15 border-orange-500 text-white' 
+                                            : 'bg-slate-800/50 border-slate-700/70 text-slate-300 hover:bg-slate-800'
+                                    }" data-index="${wIdx}">
+                                    <span class="mt-0.5 w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${
+                                        (isDone && opt.correct) ? 'border-emerald-400 bg-emerald-500 text-slate-950' : isSel ? 'border-orange-400 bg-orange-500 text-white' : 'border-slate-500'
+                                    }">
+                                        ${(isSel || (isDone && opt.correct)) ? '<i class="fa-solid fa-check text-[9px]"></i>' : ''}
+                                    </span>
+                                    <span class="leading-relaxed">${opt.text}</span>
+                                </button>
+                                `;
+                            }).join("")}
+                        </div>
+                        <p id="q2-error-${sport.id}" class="hidden text-xs text-rose-400 font-semibold mt-2 flex items-center gap-1.5">
+                            <i class="fa-solid fa-circle-exclamation"></i> <span></span>
+                        </p>
+                    </div>
+
+                    <!-- Vraag 3 -->
+                    <div>
+                        <label class="block text-sm font-bold text-slate-200 mb-2.5">
+                            <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-orange-500/20 text-orange-400 text-xs mr-1.5">3</span>
+                            Welke voorbeeldoefening(en) & trainingsrichtlijn passen hierbij?
+                        </label>
+                        <div class="space-y-2">
+                            ${sport.exerciseOptions.map((opt, eIdx) => {
+                                const isSel = saved.exercise === eIdx;
+                                return `
+                                <button type="button" onclick="selectSportChoice('${sport.id}', 'exercise', ${eIdx})"
+                                    class="exercise-btn-${sport.id} w-full text-left p-3.5 rounded-xl border text-xs sm:text-sm transition-all flex items-start gap-3 cursor-pointer ${
+                                        isDone && opt.correct
+                                        ? 'bg-emerald-500/15 border-emerald-500 text-emerald-200'
+                                        : isSel 
+                                            ? 'bg-orange-500/15 border-orange-500 text-white' 
+                                            : 'bg-slate-800/50 border-slate-700/70 text-slate-300 hover:bg-slate-800'
+                                    }" data-index="${eIdx}">
+                                    <span class="mt-0.5 w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${
+                                        (isDone && opt.correct) ? 'border-emerald-400 bg-emerald-500 text-slate-950' : isSel ? 'border-orange-400 bg-orange-500 text-white' : 'border-slate-500'
+                                    }">
+                                        ${(isSel || (isDone && opt.correct)) ? '<i class="fa-solid fa-check text-[9px]"></i>' : ''}
+                                    </span>
+                                    <span class="leading-relaxed">${opt.text}</span>
+                                </button>
+                                `;
+                            }).join("")}
+                        </div>
+                        <p id="q3-error-${sport.id}" class="hidden text-xs text-rose-400 font-semibold mt-2 flex items-center gap-1.5">
+                            <i class="fa-solid fa-circle-exclamation"></i> <span></span>
+                        </p>
+                    </div>
+                </div>
+                `;
+            }).join("");
+        }
+
+        function selectSportType(sportId, value) {
+            if (completedRounds[currentRoundIndex]) return;
+            sportAnswers[sportId].type = value;
+            renderModule2(currentRoundIndex - 1);
+        }
+
+        function selectSportChoice(sportId, field, index) {
+            if (completedRounds[currentRoundIndex]) return;
+            sportAnswers[sportId][field] = index;
+            renderModule2(currentRoundIndex - 1);
+        }
+
+        // ------------------------------------------
+        // MODULE 3 (Ronde 6): 1RM & Krachtpiramide
+        // ------------------------------------------
+        function renderModule3() {
+            document.getElementById("moduleBadge").textContent = "Module 3 • Trainingsschema-bouwer";
+            document.getElementById("roundTitle").textContent = "De Krachtpiramide & 1RM-Calculator";
+            document.getElementById("roundSubtitle").textContent = "Gebruik de tabel Belastingeisen en de Krachtpiramide (in de Theorie Spiekbrief) om het juiste trainingsgewicht en schema te berekenen.";
+
+            const isDone = completedRounds[5];
+            const rm = calcState.oneRM;
+
+            // Dynamische opties op basis van gekozen 1RM (100, 120 of 80 kg)
+            const w85 = Math.round(rm * 0.85);
+            const w70 = Math.round(rm * 0.70);
+            const w40 = Math.round(rm * 0.40);
+            const w95 = Math.round(rm * 0.95);
+
+            const container = document.getElementById("roundContentContainer");
+            container.innerHTML = `
+                <!-- 1RM Selector Kaart -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-orange-400">Uitgangspunt Sporter</span>
+                            <h3 class="text-lg font-extrabold text-white">Kies het 1RM (One Repetition Maximum) voor de Squat</h3>
+                            <p class="text-xs text-slate-400 mt-0.5">Het maximale gewicht dat deze sporter 1 keer (100%) kan tillen.</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            ${[80, 100, 120].map(val => `
+                                <button type="button" onclick="setOneRM(${val})"
+                                    class="px-4 py-2.5 rounded-xl border text-sm font-extrabold transition-all cursor-pointer ${
+                                        rm === val 
+                                        ? 'bg-orange-500 text-white border-orange-400 shadow-lg shadow-orange-500/20' 
+                                        : 'bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700'
+                                    }">
+                                    ${val} kg
+                                </button>
+                            `).join("")}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Casus 1: Explosieve kracht -->
+                <div class="bg-slate-900 border ${isDone ? 'border-emerald-500/40' : 'border-slate-800'} rounded-2xl p-5 sm:p-6 shadow-xl">
+                    <div class="mb-4 pb-3 border-b border-slate-800 flex items-center justify-between">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Casus 1 • Explosieve kracht (bijv. Volleybal / Sprint)</span>
+                            <h4 class="text-base sm:text-lg font-extrabold text-white mt-0.5">Stel het schema samen bij een 1RM van <span class="text-orange-400">${rm} kg</span></h4>
+                        </div>
+                        <button type="button" onclick="if(!isTheoryOpen) toggleTheoryDrawer(); selectTheoryTab(2);" class="text-xs text-amber-400 hover:underline cursor-pointer">
+                            <i class="fa-solid fa-table mr-1"></i> Open tabel
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 mb-1.5">1. Trainingsgewicht (80–90% 1RM)</label>
+                            <select onchange="updateCalcField('c1Weight', this.value)" ${isDone ? 'disabled' : ''} class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none">
+                                <option value="">-- Kies gewicht --</option>
+                                <option value="wrong1" ${calcState.c1Weight === 'wrong1' ? 'selected' : ''}>${w40} kg (40% 1RM)</option>
+                                <option value="correct" ${calcState.c1Weight === 'correct' ? 'selected' : ''}>${w85} kg (85% 1RM)</option>
+                                <option value="wrong2" ${calcState.c1Weight === 'wrong2' ? 'selected' : ''}>${w95} kg (95% 1RM)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 mb-1.5">2. Aantal herhalingen (Omvang)</label>
+                            <select onchange="updateCalcField('c1Reps', this.value)" ${isDone ? 'disabled' : ''} class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none">
+                                <option value="">-- Kies herhalingen --</option>
+                                <option value="correct" ${calcState.c1Reps === 'correct' ? 'selected' : ''}>3–6 herhalingen</option>
+                                <option value="wrong1" ${calcState.c1Reps === 'wrong1' ? 'selected' : ''}>12–20 herhalingen</option>
+                                <option value="wrong2" ${calcState.c1Reps === 'wrong2' ? 'selected' : ''}>1–2 herhalingen</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 mb-1.5">3. Pauzetijd tussen sets</label>
+                            <select onchange="updateCalcField('c1Rest', this.value)" ${isDone ? 'disabled' : ''} class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none">
+                                <option value="">-- Kies pauze --</option>
+                                <option value="wrong1" ${calcState.c1Rest === 'wrong1' ? 'selected' : ''}>45 seconden</option>
+                                <option value="correct" ${calcState.c1Rest === 'correct' ? 'selected' : ''}>90–120 seconden</option>
+                                <option value="wrong2" ${calcState.c1Rest === 'wrong2' ? 'selected' : ''}>4 minuten</option>
+                            </select>
+                        </div>
+                    </div>
+                    <p id="c1Error" class="hidden text-xs text-rose-400 font-semibold mt-3 flex items-center gap-1.5">
+                        <i class="fa-solid fa-circle-exclamation"></i> <span></span>
+                    </p>
+                </div>
+
+                <!-- Casus 2: Hypertrofie (Slow twitch) -->
+                <div class="bg-slate-900 border ${isDone ? 'border-emerald-500/40' : 'border-slate-800'} rounded-2xl p-5 sm:p-6 shadow-xl">
+                    <div class="mb-4 pb-3 border-b border-slate-800 flex items-center justify-between">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Casus 2 • Hypertrofie Slow Twitch (Spiermassa opbouwen)</span>
+                            <h4 class="text-base sm:text-lg font-extrabold text-white mt-0.5">Stel het schema samen bij een 1RM van <span class="text-orange-400">${rm} kg</span></h4>
+                        </div>
+                        <button type="button" onclick="if(!isTheoryOpen) toggleTheoryDrawer(); selectTheoryTab(3);" class="text-xs text-emerald-400 hover:underline cursor-pointer">
+                            <i class="fa-solid fa-pyramid mr-1"></i> Open piramide
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 mb-1.5">1. Trainingsgewicht (65–75% 1RM)</label>
+                            <select onchange="updateCalcField('c2Weight', this.value)" ${isDone ? 'disabled' : ''} class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none">
+                                <option value="">-- Kies gewicht --</option>
+                                <option value="wrong1" ${calcState.c2Weight === 'wrong1' ? 'selected' : ''}>${w40} kg (40% 1RM)</option>
+                                <option value="wrong2" ${calcState.c2Weight === 'wrong2' ? 'selected' : ''}>${w95} kg (95% 1RM)</option>
+                                <option value="correct" ${calcState.c2Weight === 'correct' ? 'selected' : ''}>${w70} kg (70% 1RM)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 mb-1.5">2. Aantal herhalingen (Krachtpiramide 70%)</label>
+                            <select onchange="updateCalcField('c2Reps', this.value)" ${isDone ? 'disabled' : ''} class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none">
+                                <option value="">-- Kies herhalingen --</option>
+                                <option value="wrong1" ${calcState.c2Reps === 'wrong1' ? 'selected' : ''}>3 herhalingen</option>
+                                <option value="correct" ${calcState.c2Reps === 'correct' ? 'selected' : ''}>10–12 herhalingen (6–12 reps)</option>
+                                <option value="wrong2" ${calcState.c2Reps === 'wrong2' ? 'selected' : ''}>17–20 herhalingen</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 mb-1.5">3. Pauzetijd tussen sets</label>
+                            <select onchange="updateCalcField('c2Rest', this.value)" ${isDone ? 'disabled' : ''} class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none">
+                                <option value="">-- Kies pauze --</option>
+                                <option value="correct" ${calcState.c2Rest === 'correct' ? 'selected' : ''}>1–2 minuten</option>
+                                <option value="wrong1" ${calcState.c2Rest === 'wrong1' ? 'selected' : ''}>30 seconden</option>
+                                <option value="wrong2" ${calcState.c2Rest === 'wrong2' ? 'selected' : ''}>4 minuten</option>
+                            </select>
+                        </div>
+                    </div>
+                    <p id="c2Error" class="hidden text-xs text-rose-400 font-semibold mt-3 flex items-center gap-1.5">
+                        <i class="fa-solid fa-circle-exclamation"></i> <span></span>
+                    </p>
+                </div>
+            `;
+        }
+
+        function setOneRM(val) {
+            if (completedRounds[5]) return;
+            calcState.oneRM = val;
+            renderModule3();
+        }
+
+        function updateCalcField(field, val) {
+            if (completedRounds[5]) return;
+            calcState[field] = val;
+        }
+
+        // ------------------------------------------
+        // MODULE 4 (Ronde 7): Eigen Sportcasus
+        // ------------------------------------------
+        function renderModule4() {
+            document.getElementById("moduleBadge").textContent = "Module 4 • Eigen Toepassing";
+            document.getElementById("roundTitle").textContent = "Ontwerp je eigen sportcasus";
+            document.getElementById("roundSubtitle").textContent = "Kies een eigen sport (bijv. Voetbal, Judo, Zwemmen of Schaatsen) en pas de theorie zelfstandig toe. Deze wordt toegevoegd aan je eindtabel!";
+
+            const isDone = completedRounds[6];
+            const presets = ["Voetbal", "Judo", "Zwemmen (100m)", "Schaatsen (500m)", "Handbal"];
+
+            const container = document.getElementById("roundContentContainer");
+            container.innerHTML = `
+                <div class="bg-slate-900 border ${isDone ? 'border-emerald-500/40' : 'border-slate-800'} rounded-2xl p-5 sm:p-6 shadow-xl space-y-5">
+                    <!-- Stap 1: Sport kiezen -->
+                    <div>
+                        <label class="block text-sm font-bold text-white mb-2">
+                            <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-orange-500/20 text-orange-400 text-xs mr-1.5">1</span>
+                            Welke sport kies je? (Typ zelf of kies een suggestie)
+                        </label>
+                        <div class="flex flex-wrap gap-2 mb-2.5">
+                            ${presets.map(p => `
+                                <button type="button" onclick="setCustomSportPreset('${p}')" ${isDone ? 'disabled' : ''}
+                                    class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-300 transition-all cursor-pointer">
+                                    + ${p}
+                                </button>
+                            `).join("")}
+                        </div>
+                        <input type="text" id="customSportInput" value="${escapeHtml(customCase.sportName)}" oninput="customCase.sportName = this.value" ${isDone ? 'disabled' : ''}
+                            placeholder="Bijv. Voetbal (spits) of Judo..."
+                            class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none">
+                    </div>
+
+                    <!-- Stap 2: Krachtvorm kiezen -->
+                    <div>
+                        <label class="block text-sm font-bold text-white mb-2">
+                            <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-orange-500/20 text-orange-400 text-xs mr-1.5">2</span>
+                            Welke verschijningsvorm van kracht speelt hierbij een hoofdrol?
+                        </label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                            ${strengthOptions.map(opt => {
+                                const isSel = customCase.strengthType === opt;
+                                return `
+                                <button type="button" onclick="selectCustomStrength('${opt}')" ${isDone ? 'disabled' : ''}
+                                    class="text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold transition-all flex items-center justify-between cursor-pointer ${
+                                        isSel 
+                                        ? 'bg-orange-500/20 border-orange-500 text-white' 
+                                        : 'bg-slate-800/70 border-slate-700/80 text-slate-300 hover:bg-slate-800'
+                                    }">
+                                    <span>${opt}</span>
+                                    <i class="fa-solid ${isSel ? 'fa-circle-dot text-orange-400' : 'fa-circle text-slate-600'} text-xs"></i>
+                                </button>
+                                `;
+                            }).join("")}
+                        </div>
+                    </div>
+
+                    <!-- Stap 3: Waarom? -->
+                    <div>
+                        <label class="block text-sm font-bold text-white mb-2">
+                            <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-orange-500/20 text-orange-400 text-xs mr-1.5">3</span>
+                            Waarom is deze krachtvorm belangrijk voor deze sport? (Minimaal 15 tekens)
+                        </label>
+                        <textarea id="customWhyInput" rows="2" oninput="customCase.whyText = this.value" ${isDone ? 'disabled' : ''}
+                            placeholder="Leg uit waarom deze krachtvorm nodig is tijdens de wedstrijd..."
+                            class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none">${escapeHtml(customCase.whyText)}</textarea>
+                    </div>
+
+                    <!-- Stap 4: Oefening + Richtlijn -->
+                    <div>
+                        <label class="block text-sm font-bold text-white mb-2">
+                            <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-orange-500/20 text-orange-400 text-xs mr-1.5">4</span>
+                            Noem 1 of 2 oefeningen inclusief trainingsrichtlijn (reps, sets, pauze)
+                        </label>
+                        <input type="text" id="customExInput" value="${escapeHtml(customCase.exerciseText)}" oninput="customCase.exerciseText = this.value" ${isDone ? 'disabled' : ''}
+                            placeholder="Bijv. Box jumps (85% 1RM, 4 herhalingen, 4 sets, 2 min pauze)"
+                            class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none">
+                    </div>
+
+                    <p id="customCaseError" class="hidden text-xs text-rose-400 font-semibold flex items-center gap-1.5">
+                        <i class="fa-solid fa-circle-exclamation"></i> <span></span>
+                    </p>
+                </div>
+            `;
+        }
+
+        function setCustomSportPreset(name) {
+            if (completedRounds[6]) return;
+            customCase.sportName = name;
+            document.getElementById("customSportInput").value = name;
+        }
+
+        function selectCustomStrength(opt) {
+            if (completedRounds[6]) return;
+            customCase.strengthType = opt;
+            renderModule4();
+        }
+
+        // ==========================================
+        // 8. VALIDATIE PER RONDE (100% EIS)
+        // ==========================================
+        function validateCurrentRound() {
+            let isValid = false;
+            let errorMessage = "";
+
+            if (currentRoundIndex === 0) {
+                // Validate Module 1
+                const sortErr = document.getElementById("sortErrorMsg");
+                let sortOk = true;
+
+                if (Object.keys(m1SortAnswers).length < m1SortItems.length) {
+                    sortOk = false;
+                    sortErr.querySelector("span").textContent = "Deel eerst alle 6 kaartjes in bij Algemene Kracht of Specifieke Kracht.";
+                    sortErr.classList.remove("hidden");
+                } else {
+                    let wrongSortCount = 0;
+                    m1SortItems.forEach(item => {
+                        const cardEl = document.getElementById(`sort-card-${item.id}`);
+                        if (m1SortAnswers[item.id] !== item.correct) {
+                            wrongSortCount++;
+                            if (cardEl) cardEl.classList.add("border-rose-500", "bg-rose-500/15");
+                        } else {
+                            if (cardEl) cardEl.classList.add("border-emerald-500", "bg-emerald-500/15");
+                        }
+                    });
+                    if (wrongSortCount > 0) {
+                        sortOk = false;
+                        sortErr.querySelector("span").textContent = `Er staan nog ${wrongSortCount} kaartje(s) in de verkeerde kolom (rood gemarkeerd). Klik op een rood kaartje om het terug te plaatsen.`;
+                        sortErr.classList.remove("hidden");
+                    } else {
+                        sortErr.classList.add("hidden");
+                    }
+                }
+
+                let quizOk = true;
+                m1QuizQuestions.forEach(q => {
+                    const sel = m1QuizAnswers[q.id];
+                    const errEl = document.getElementById(`m1q-err-${q.id}`);
+                    if (sel === undefined) {
+                        quizOk = false;
+                        errEl.querySelector("span").textContent = "Kies een antwoord.";
+                        errEl.classList.remove("hidden");
+                    } else if (!q.options[sel].correct) {
+                        quizOk = false;
+                        errEl.querySelector("span").textContent = `Niet helemaal goed. Hint: ${q.hint}`;
+                        errEl.classList.remove("hidden");
+                    } else {
+                        errEl.classList.add("hidden");
+                    }
+                });
+
+                isValid = sortOk && quizOk;
+                errorMessage = "Controleer de rood gemarkeerde onderdelen in Deel A en/of Deel B om door te gaan.";
+
+            } else if (currentRoundIndex >= 1 && currentRoundIndex <= 4) {
+                // Validate Module 2 (Sports)
+                const roundData = sportRoundsData[currentRoundIndex - 1];
+                let allSportsOk = true;
+
+                roundData.sports.forEach(sport => {
+                    const ans = sportAnswers[sport.id];
+                    let sportOk = true;
+
+                    const q1Err = document.getElementById(`q1-error-${sport.id}`);
+                    if (!ans.type) {
+                        sportOk = false;
+                        q1Err.querySelector("span").textContent = "Kies eerst een krachtvorm.";
+                        q1Err.classList.remove("hidden");
+                    } else if (ans.type !== sport.correctType) {
+                        sportOk = false;
+                        q1Err.querySelector("span").textContent = `Niet helemaal! Hint: ${sport.hint}`;
+                        q1Err.classList.remove("hidden");
+                    } else {
+                        q1Err.classList.add("hidden");
+                    }
+
+                    const q2Err = document.getElementById(`q2-error-${sport.id}`);
+                    if (ans.why === null) {
+                        sportOk = false;
+                        q2Err.querySelector("span").textContent = "Selecteer een onderbouwing bij 'Waarom?'.";
+                        q2Err.classList.remove("hidden");
+                    } else if (!sport.whyOptions[ans.why].correct) {
+                        sportOk = false;
+                        q2Err.querySelector("span").textContent = "Deze reden past niet bij de juiste krachtvorm voor deze sport.";
+                        q2Err.classList.remove("hidden");
+                    } else {
+                        q2Err.classList.add("hidden");
+                    }
+
+                    const q3Err = document.getElementById(`q3-error-${sport.id}`);
+                    if (ans.exercise === null) {
+                        sportOk = false;
+                        q3Err.querySelector("span").textContent = "Kies een passende oefening en trainingsrichtlijn.";
+                        q3Err.classList.remove("hidden");
+                    } else if (!sport.exerciseOptions[ans.exercise].correct) {
+                        sportOk = false;
+                        q3Err.querySelector("span").textContent = "Let op de belastingeisen (reps, % 1RM en pauze) in de Theorie Spiekbrief!";
+                        q3Err.classList.remove("hidden");
+                    } else {
+                        q3Err.classList.add("hidden");
+                    }
+
+                    const card = document.getElementById(`card-${sport.id}`);
+                    if (!sportOk) {
+                        allSportsOk = false;
+                        card.classList.add("border-rose-500/50", "shake");
+                        setTimeout(() => card.classList.remove("shake"), 400);
+                    } else {
+                        card.classList.remove("border-rose-500/50", "border-slate-800");
+                        card.classList.add("border-emerald-500/50");
+                        document.getElementById(`statusBadge-${sport.id}`).classList.remove("hidden");
+                    }
+                });
+
+                isValid = allSportsOk;
+                errorMessage = "Nog niet alle antwoorden zijn goed. Verbeter de foutmeldingen hierboven en controleer opnieuw.";
+
+            } else if (currentRoundIndex === 5) {
+                // Validate Module 3 (1RM Calculator)
+                const c1Ok = calcState.c1Weight === "correct" && calcState.c1Reps === "correct" && calcState.c1Rest === "correct";
+                const c2Ok = calcState.c2Weight === "correct" && calcState.c2Reps === "correct" && calcState.c2Rest === "correct";
+
+                const c1Err = document.getElementById("c1Error");
+                if (!c1Ok) {
+                    c1Err.querySelector("span").textContent = "Controleer Casus 1 in de tabel Belastingeisen: Explosieve kracht = 80–90% 1RM, 3–6 reps, 90–120 sec pauze.";
+                    c1Err.classList.remove("hidden");
+                } else {
+                    c1Err.classList.add("hidden");
+                }
+
+                const c2Err = document.getElementById("c2Error");
+                if (!c2Ok) {
+                    c2Err.querySelector("span").textContent = "Controleer Casus 2 in de tabel & piramide: Hypertrofie (slow twitch) = 65–75% 1RM, 6–12 reps, 1–2 min pauze.";
+                    c2Err.classList.remove("hidden");
+                } else {
+                    c2Err.classList.add("hidden");
+                }
+
+                isValid = c1Ok && c2Ok;
+                errorMessage = "Eén of beide trainingsschema's kloppen nog niet helemaal. Gebruik de Theorie Spiekbrief!";
+
+            } else if (currentRoundIndex === 6) {
+                // Validate Module 4 (Custom Case)
+                const errEl = document.getElementById("customCaseError");
+                if (customCase.sportName.trim().length < 2) {
+                    errEl.querySelector("span").textContent = "Vul een geldige sportnaam in bij stap 1.";
+                    errEl.classList.remove("hidden");
+                } else if (!customCase.strengthType) {
+                    errEl.querySelector("span").textContent = "Selecteer een verschijningsvorm van kracht bij stap 2.";
+                    errEl.classList.remove("hidden");
+                } else if (customCase.whyText.trim().length < 15) {
+                    errEl.querySelector("span").textContent = "Geef een duidelijke uitleg bij stap 3 (minimaal 15 tekens).";
+                    errEl.classList.remove("hidden");
+                } else if (customCase.exerciseText.trim().length < 8) {
+                    errEl.querySelector("span").textContent = "Vul een passende oefening + trainingsrichtlijn in bij stap 4.";
+                    errEl.classList.remove("hidden");
+                } else {
+                    errEl.classList.add("hidden");
+                    isValid = true;
+                }
+                errorMessage = "Vul alle 4 de stappen van jouw eigen sportcasus volledig in.";
+            }
+
+            const feedbackBox = document.getElementById("roundFeedbackBox");
+            feedbackBox.classList.remove("hidden");
+
+            if (isValid) {
+                completedRounds[currentRoundIndex] = true;
+                if (currentRoundIndex + 1 < TOTAL_ROUNDS) {
+                    unlockedRounds[currentRoundIndex + 1] = true;
+                }
+
+                feedbackBox.className = "mt-6 rounded-2xl p-4 sm:p-5 border bg-emerald-500/15 border-emerald-500/40 text-emerald-200 fade-in";
+                feedbackBox.innerHTML = `
+                    <div class="flex items-start gap-3">
+                        <i class="fa-solid fa-circle-check text-emerald-400 text-xl mt-0.5"></i>
+                        <div>
+                            <h4 class="font-bold text-white text-base">Ronde ${currentRoundIndex + 1} is 100% goed!</h4>
+                            <p class="text-sm mt-0.5">Uitstekend werk, ${escapeHtml(studentName)}! Je kunt nu door naar de volgende stap.</p>
+                        </div>
+                    </div>
+                `;
+
+                renderCurrentRound();
+                document.getElementById("roundFeedbackBox").classList.remove("hidden");
+                renderProgress();
+
+                if (typeof confetti === "function") {
+                    confetti({ particleCount: 50, spread: 60, origin: { y: 0.75 } });
+                }
+            } else {
+                incrementFailedAttempts();
+                feedbackBox.className = "mt-6 rounded-2xl p-4 sm:p-5 border bg-rose-500/15 border-rose-500/40 text-rose-200 fade-in";
+                feedbackBox.innerHTML = `
+                    <div class="flex items-start gap-3">
+                        <i class="fa-solid fa-triangle-exclamation text-rose-400 text-xl mt-0.5"></i>
+                        <div>
+                            <h4 class="font-bold text-white text-base">Nog niet helemaal compleet</h4>
+                            <p class="text-sm mt-0.5">${errorMessage}</p>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // ==========================================
+        // 9. EINDSCHERM, CERTIFICAAT & EXPORT
+        // ==========================================
+        function getAllTableRows() {
+            const rows = [
+                {
+                    sport: "Gewichtheffen (Voorbeeld)",
+                    type: "Maximale kracht",
+                    why: "Eenmalig zo zwaar mogelijk gewicht tillen.",
+                    exercise: "Squat, Deadlift (2 herhalingen, 3 minuten pauze, 5 sets)."
+                }
+            ];
+
+            sportRoundsData.forEach(round => {
+                round.sports.forEach(sport => {
+                    rows.push({
+                        sport: sport.name,
+                        type: sport.correctType,
+                        why: sport.whyOptions.find(o => o.correct).text,
+                        exercise: sport.exerciseOptions.find(o => o.correct).text
+                    });
+                });
+            });
+
+            rows.push({
+                sport: `${customCase.sportName} (Eigen casus)`,
+                type: customCase.strengthType,
+                why: customCase.whyText,
+                exercise: customCase.exerciseText
+            });
+
+            return rows;
+        }
+
+        function showSummary() {
+            document.getElementById("quizSection").classList.add("hidden");
+            document.getElementById("summarySection").classList.remove("hidden");
+            renderProgress();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            // Vul certificaat
+            const today = new Date().toLocaleDateString('nl-NL', { day: '2-digit', month: '2-digit', year: 'numeric' });
+            document.getElementById("certStudentName").textContent = studentName;
+            document.getElementById("certDate").textContent = today;
+            document.getElementById("certAttempts").textContent = failedAttempts;
+
+            // Vul overzichtstabel
+            const rows = getAllTableRows();
+            const tbody = document.getElementById("summaryTableBody");
+            tbody.innerHTML = rows.map((r, idx) => `
+                <tr class="${idx === 0 ? 'bg-slate-800/30' : idx === rows.length - 1 ? 'bg-orange-500/10' : 'hover:bg-slate-800/40'} transition-colors">
+                    <td class="print-text-dark py-3.5 px-4 font-bold text-white">${escapeHtml(r.sport)}</td>
+                    <td class="py-3.5 px-4"><span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-bold">${escapeHtml(r.type)}</span></td>
+                    <td class="print-text-dark py-3.5 px-4 text-slate-300">${escapeHtml(r.why)}</td>
+                    <td class="print-text-dark py-3.5 px-4 text-slate-300">${escapeHtml(r.exercise)}</td>
+                </tr>
+            `).join("");
+
+            if (typeof confetti === "function") {
+                confetti({ particleCount: 130, spread: 85, origin: { y: 0.6 } });
+            }
+        }
+
+        function copySummaryTable() {
+            const rows = getAllTableRows();
+            let text = `Werkblad: Krachtvormen in Sport\nNaam: ${studentName} | Datum: ${document.getElementById("certDate").textContent} | Foutieve pogingen: ${failedAttempts}\n\n`;
+            text += "Sport\tKrachtvorm\tWaarom?\tVoorbeeld oefening(en)\n";
+            rows.forEach(r => {
+                text += `${r.sport}\t${r.type}\t${r.why}\t${r.exercise}\n`;
+            });
+
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.position = "fixed";
+            textArea.style.left = "-9999px";
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand("copy");
+                showToast("Volledige tabel gekopieerd naar je klembord!");
+            } catch (err) {
+                showToast("Kopiëren mislukt, gebruik de Word-downloadknop.");
+            }
+            document.body.removeChild(textArea);
+        }
+
+        function downloadWordDoc() {
+            const rows = getAllTableRows();
+            const today = document.getElementById("certDate").textContent;
+            const tableRowsHtml = rows.map(r => `
+                <tr>
+                    <td style="border:1px solid #333; padding:8px; font-weight:bold;">${escapeHtml(r.sport)}</td>
+                    <td style="border:1px solid #333; padding:8px;">${escapeHtml(r.type)}</td>
+                    <td style="border:1px solid #333; padding:8px;">${escapeHtml(r.why)}</td>
+                    <td style="border:1px solid #333; padding:8px;">${escapeHtml(r.exercise)}</td>
+                </tr>
+            `).join("");
+
+            const docContent = `
+                <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+                <head><meta charset='utf-8'><title>Invuloefening Krachtvormen in Sport</title></head>
+                <body style="font-family: Arial, sans-serif; line-height: 1.4;">
+                    <h1 style="color:#ea580c;">Invuloefening: Krachtvormen in Sport</h1>
+                    <p><strong>Naam leerling:</strong> ${escapeHtml(studentName)}<br>
+                    <strong>Datum voltooid:</strong> ${today}<br>
+                    <strong>Behaald resultaat:</strong> Alle 4 modules (7 rondes) 100% voltooid (Aantal foutieve pogingen: ${failedAttempts})</p>
+                    <table style="border-collapse: collapse; width: 100%; margin-top: 15px; font-size: 11pt;">
+                        <thead>
+                            <tr style="background-color: #f1f5f9;">
+                                <th style="border:1px solid #333; padding:8px; text-align:left;">Sport</th>
+                                <th style="border:1px solid #333; padding:8px; text-align:left;">Krachtvorm</th>
+                                <th style="border:1px solid #333; padding:8px; text-align:left;">Waarom?</th>
+                                <th style="border:1px solid #333; padding:8px; text-align:left;">Voorbeeld oefening(en)</th>
+                            </tr>
+                        </thead>
+                        <tbody>${tableRowsHtml}</tbody>
+                    </table>
+                </body>
+                </html>
+            `;
+
+            const blob = new Blob(['\ufeff', docContent], { type: 'application/msword' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            const safeName = studentName.replace(/[^a-z0-9]/gi, '_').toLowerCase();
+            link.download = `Krachtvormen_in_Sport_${safeName}.doc`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast("Word-bestand (.doc) wordt gedownload!");
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById("toastNotification");
+            document.getElementById("toastText").textContent = message;
+            toast.classList.remove("translate-y-24", "opacity-0");
+            setTimeout(() => {
+                toast.classList.add("translate-y-24", "opacity-0");
+            }, 3500);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return "";
+            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        }
+
+        function restartLesson() {
+            failedAttempts = 0;
+            currentRoundIndex = 0;
+            unlockedRounds = [true, false, false, false, false, false, false];
+            completedRounds = [false, false, false, false, false, false, false];
+            m1SortAnswers = {};
+            selectedSortChipId = null;
+            m1QuizAnswers = {};
+            sportAnswers = {};
+            calcState = { oneRM: 100, c1Weight: "", c1Reps: "", c1Rest: "", c2Weight: "", c2Reps: "", c2Rest: "" };
+            customCase = { sportName: "", strengthType: "", whyText: "", exerciseText: "" };
+
+            document.getElementById("headerAttemptCount").textContent = "0";
+            document.getElementById("mobileAttemptCount").textContent = "0";
+            document.getElementById("summarySection").classList.add("hidden");
+            document.getElementById("quizSection").classList.remove("hidden");
+
+            renderProgress();
+            renderCurrentRound();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
