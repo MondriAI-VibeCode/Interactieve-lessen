@@ -86,7 +86,7 @@
             type="text"
             id="searchInput"
             oninput="handleSearch(this.value)"
-            placeholder="Zoek vak, les of thema..."
+            placeholder="Zoek vak, periode of les..."
             class="w-full pl-9 pr-4 py-2 text-sm bg-slate-100 border border-transparent focus:bg-white focus:border-purple-500 rounded-xl outline-none transition"
           />
           <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -109,7 +109,7 @@
           <div id="adminActiveBar" class="hidden items-center gap-2">
             <span class="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-100 px-3 py-1.5 rounded-xl border border-emerald-200">
               <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-              Beheermodus actief (sleep tegels om te ordenen)
+              Beheermodus actief
             </span>
             <button
               onclick="logoutAdmin()"
@@ -133,7 +133,7 @@
           type="text"
           id="mobileSearchInput"
           oninput="handleSearch(this.value)"
-          placeholder="Zoek vak, les of thema..."
+          placeholder="Zoek vak, periode of les..."
           class="w-full pl-9 pr-4 py-2 text-sm bg-slate-100 border border-transparent focus:bg-white focus:border-purple-500 rounded-xl outline-none transition"
         />
         <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -143,7 +143,7 @@
     </div>
   </header>
 
-  <!-- Cloud Error / Diagnostic Banner -->
+  <!-- Cloud Error Banner -->
   <div id="cloudDiagnosticBanner" class="hidden bg-rose-50 border-b border-rose-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
       <div class="flex items-start gap-2.5 text-sm text-rose-900">
@@ -151,18 +151,13 @@
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
         </svg>
         <div>
-          <p class="font-bold">Cloud-verbinding (Firebase) nog niet actief — lokale weergave ingeladen</p>
-          <p id="cloudDiagnosticText" class="text-xs text-rose-700 mt-0.5">Controleer of Firestore Database is aangemaakt in Firebase.</p>
+          <p class="font-bold">Cloud-verbinding (Firebase) niet actief — lokale weergave ingeladen</p>
+          <p id="cloudDiagnosticText" class="text-xs text-rose-700 mt-0.5">Controleer de verbinding met Firestore.</p>
         </div>
       </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <button onclick="openFirewallHelpModal()" class="text-xs font-bold bg-rose-600 text-white px-3 py-1.5 rounded-lg hover:bg-rose-700 transition">
-          Oplossen in 2 stappen
-        </button>
-        <button onclick="retryCloudConnection()" class="text-xs font-semibold bg-white border border-rose-300 text-rose-800 px-3 py-1.5 rounded-lg hover:bg-rose-100 transition">
-          Opnieuw proberen
-        </button>
-      </div>
+      <button onclick="retryCloudConnection()" class="text-xs font-semibold bg-white border border-rose-300 text-rose-800 px-3 py-1.5 rounded-lg hover:bg-rose-100 transition shrink-0">
+        Opnieuw proberen
+      </button>
     </div>
   </div>
 
@@ -170,7 +165,7 @@
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
     <!-- Breadcrumb & Action Bar -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
       <div>
         <nav id="breadcrumbNav" class="flex items-center gap-2 text-sm font-medium text-slate-500 mb-1">
           <button onclick="navigateToSubjects()" class="hover:text-purple-700 transition flex items-center gap-1">
@@ -186,7 +181,7 @@
           Kies een vakgebied
         </h2>
         <p id="pageSubtitle" class="text-slate-500 text-sm sm:text-base mt-1">
-          Klik op een vak om de bijbehorende lessen, thema's en interactieve scripts te openen.
+          Klik op een vak om een periode te kiezen en de bijbehorende lessen en scripts te openen.
         </p>
       </div>
 
@@ -215,6 +210,17 @@
         </button>
 
         <button
+          id="addPeriodBtn"
+          onclick="openPeriodModal()"
+          class="hidden inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-white border-2 border-purple-600 text-purple-700 hover:bg-purple-50 transition shadow-sm"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+          </svg>
+          Periode toevoegen
+        </button>
+
+        <button
           id="addLessonBtn"
           onclick="openLessonModal()"
           class="hidden inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r from-orange-500 to-pink-600 text-white hover:opacity-95 transition shadow-md"
@@ -224,17 +230,19 @@
           </svg>
           Nieuwe lestegel toevoegen
         </button>
+      </div>
+    </div>
 
-        <button
-          onclick="openFirewallHelpModal()"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-white border border-slate-200 text-slate-600 hover:text-purple-700 hover:border-purple-200 transition shadow-sm"
-          title="Uitleg over Firebase Cloud-opslag"
-        >
-          <svg class="w-4 h-4 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path>
-          </svg>
-          <span class="hidden sm:inline">Cloud-status & Hulp</span>
-        </button>
+    <!-- Period Selector Bar (visible inside a Subject) -->
+    <div id="periodSelectorBar" class="hidden mb-8 bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-purple-700 bg-purple-100 px-3 py-1.5 rounded-xl">
+            Periode kiezen
+          </span>
+          <span class="text-xs text-slate-500 hidden sm:inline">Filter lessen op periode binnen dit vak</span>
+        </div>
+        <div id="periodTabsList" class="flex flex-wrap items-center gap-2"></div>
       </div>
     </div>
 
@@ -262,7 +270,7 @@
       </div>
       <div id="noSearchResults" class="hidden text-center py-16 bg-white rounded-3xl border border-slate-200/80">
         <p class="text-lg font-bold text-slate-700">Geen resultaten gevonden</p>
-        <p class="text-sm text-slate-500 mt-1">Probeer een andere zoekterm voor een vak, les of thema.</p>
+        <p class="text-sm text-slate-500 mt-1">Probeer een andere zoekterm voor een vak, periode, les of thema.</p>
       </div>
     </section>
 
@@ -275,7 +283,7 @@
       </div>
       <h3 id="emptyStateTitle" class="text-lg font-bold text-slate-800">Nog geen items toegevoegd</h3>
       <p id="emptyStateSubtitle" class="text-sm text-slate-500 max-w-md mx-auto mt-1">
-        Log in via de knop <strong>Beheer</strong> rechtsboven om vakken en interactieve lestegels aan te maken.
+        Log in via de knop <strong>Beheer</strong> rechtsboven om vakken, periodes en interactieve lestegels aan te maken.
       </p>
     </div>
 
@@ -316,7 +324,7 @@
             class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-purple-600 focus:ring-2 focus:ring-purple-200 outline-none transition text-slate-900"
           />
           <p id="loginErrorMsg" class="hidden text-xs font-semibold text-rose-600 mt-2">
-            Onjuist wachtwoord. Probeer het opnieuw.
+            Onjuist wachtwoord of geen toegang tot beheergegevens in Firestore.
           </p>
         </div>
 
@@ -324,7 +332,7 @@
           <button type="button" onclick="closeLoginModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
             Annuleren
           </button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-purple-700 text-white hover:bg-purple-800 transition shadow-md">
+          <button type="submit" id="loginSubmitBtn" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-purple-700 text-white hover:bg-purple-800 transition shadow-md">
             Inloggen als beheerder
           </button>
         </div>
@@ -392,7 +400,48 @@
     </div>
   </div>
 
-  <!-- 3. Lesson Tile Add / Edit Modal -->
+  <!-- 3. Period Add Modal (Per Subject) -->
+  <div id="periodModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-100 animate-fade-in">
+      <div class="flex items-center justify-between mb-5">
+        <div>
+          <h3 class="text-xl font-extrabold text-slate-900">Periode toevoegen</h3>
+          <p id="periodModalSubjectLabel" class="text-xs font-semibold text-purple-700 mt-0.5"></p>
+        </div>
+        <button onclick="closePeriodModal()" class="text-slate-400 hover:text-slate-600 p-1">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <form onsubmit="savePeriod(event)" class="space-y-4">
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-1.5">Naam van de periode *</label>
+          <input
+            type="text"
+            id="periodNameInput"
+            required
+            placeholder="Bijv. Periode 1, Periode 2, Blok A..."
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-purple-600 focus:ring-2 focus:ring-purple-200 outline-none transition"
+          />
+        </div>
+
+        <div id="existingPeriodsList" class="space-y-1.5 pt-1"></div>
+
+        <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closePeriodModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+            Sluiten
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-purple-700 text-white hover:bg-purple-800 transition shadow-md">
+            Periode opslaan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. Lesson Tile Add / Edit Modal -->
   <div id="lessonModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
     <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-6 sm:p-8 shadow-2xl border border-slate-100 animate-fade-in">
       <div class="flex items-center justify-between mb-5">
@@ -424,15 +473,24 @@
           </div>
 
           <div>
-            <label class="block text-sm font-bold text-slate-700 mb-1.5">Welk thema wordt besproken? *</label>
-            <input
-              type="text"
-              id="lessonThemeInput"
+            <label class="block text-sm font-bold text-slate-700 mb-1.5">Periode *</label>
+            <select
+              id="lessonPeriodInput"
               required
-              placeholder="Bijv. Karvonen-formule & duurtraining"
-              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-purple-600 focus:ring-2 focus:ring-purple-200 outline-none transition"
-            />
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-purple-600 focus:ring-2 focus:ring-purple-200 outline-none transition bg-white font-semibold text-slate-800"
+            ></select>
           </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-1.5">Welk thema wordt besproken? *</label>
+          <input
+            type="text"
+            id="lessonThemeInput"
+            required
+            placeholder="Bijv. Karvonen-formule & duurtraining"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-purple-600 focus:ring-2 focus:ring-purple-200 outline-none transition"
+          />
         </div>
 
         <div>
@@ -521,55 +579,6 @@
     </div>
   </div>
 
-  <!-- 4. Firebase / Cloud Storage Guide Modal -->
-  <div id="firewallHelpModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl border border-slate-100 animate-fade-in">
-      <div class="flex items-center justify-between mb-4">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path>
-            </svg>
-          </div>
-          <div>
-            <h3 class="text-xl font-extrabold text-slate-900">Cloud-opslag (Firebase Firestore)</h3>
-            <p class="text-xs text-slate-500">Gekoppeld aan project: <strong>lessen-opslag</strong></p>
-          </div>
-        </div>
-        <button onclick="closeFirewallHelpModal()" class="text-slate-400 hover:text-slate-600 p-1">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-          </svg>
-        </button>
-      </div>
-
-      <div class="space-y-4 text-sm text-slate-600 leading-relaxed">
-        <div class="p-4 rounded-2xl bg-purple-50 border border-purple-100 text-purple-900">
-          <strong>Volgorde aanpassen:</strong> Log in via <strong>Beheer</strong> (`mon1234!`). Je kunt daarna zowel vakken als lestegels slepen met je muis of verplaatsen met de pijltjesknoppen. De volgorde wordt direct in Firebase opgeslagen.
-        </div>
-
-        <h4 class="font-bold text-slate-900 text-base pt-2">Toegangsrechten (Rules) in Firebase:</h4>
-        <pre class="p-3 rounded-xl bg-slate-900 text-emerald-300 text-xs overflow-x-auto font-mono">rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /{document=**} {
-      allow read, write: if true;
-    }
-  }
-}</pre>
-      </div>
-
-      <div class="flex justify-end gap-2 mt-6 pt-4 border-t border-slate-100">
-        <button onclick="retryCloudConnection(); closeFirewallHelpModal();" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-purple-100 text-purple-800 hover:bg-purple-200 transition">
-          Verbinding opnieuw testen
-        </button>
-        <button onclick="closeFirewallHelpModal()" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-slate-900 text-white hover:bg-slate-800 transition">
-          Sluiten
-        </button>
-      </div>
-    </div>
-  </div>
-
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
     <div class="bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-semibold">
@@ -588,6 +597,7 @@ service cloud.firestore {
       doc,
       setDoc,
       deleteDoc,
+      getDoc,
       getDocs,
       onSnapshot,
       writeBatch
@@ -605,14 +615,15 @@ service cloud.firestore {
     };
 
     const SUBJECT_ICONS = ['🏃', '⚽', '💪', '🧠', '❤️', '🥗', '🏋️', '🩹', '📋', '🎯', '🤖', '🚴'];
+    const DEFAULT_PERIODS = ['Periode 1', 'Periode 2', 'Periode 3', 'Periode 4'];
 
     const DEFAULT_SUBJECTS = [
-      { id: 'vak-anatomie', name: 'Anatomie & Fysiologie', description: 'Spieren, botten, hart-longsysteem en energiesystemen', icon: '❤️', color: 'rose', order: 0 },
-      { id: 'vak-trainingsleer', name: 'Trainingsleer', description: 'Supercompensatie, trainingsprincipes en periodisering', icon: '💪', color: 'orange', order: 1 },
-      { id: 'vak-sportpsychologie', name: 'Sportpsychologie & Coaching', description: 'Motivatie, groepsdynamica en coachen van sporters', icon: '🧠', color: 'purple', order: 2 },
-      { id: 'vak-ehbo', name: 'EHBO & Blessurepreventie', description: 'Eerste hulp bij sportongevallen, tapen en herstel', icon: '🩹', color: 'teal', order: 3 },
-      { id: 'vak-ai-sport', name: 'AI & Sportinnovatie', description: 'Slimme data-analyse, wearables en AI-toepassingen in de sport', icon: '🤖', color: 'blue', order: 4 },
-      { id: 'vak-lob', name: 'Loopbaan & Burgerschap', description: 'Beroepshouding, reflectie en stagevoorbereiding (BPV)', icon: '🎯', color: 'magenta', order: 5 }
+      { id: 'vak-anatomie', name: 'Anatomie & Fysiologie', description: 'Spieren, botten, hart-longsysteem en energiesystemen', icon: '❤️', color: 'rose', periods: [...DEFAULT_PERIODS], order: 0 },
+      { id: 'vak-trainingsleer', name: 'Trainingsleer', description: 'Supercompensatie, trainingsprincipes en periodisering', icon: '💪', color: 'orange', periods: [...DEFAULT_PERIODS], order: 1 },
+      { id: 'vak-sportpsychologie', name: 'Sportpsychologie & Coaching', description: 'Motivatie, groepsdynamica en coachen van sporters', icon: '🧠', color: 'purple', periods: [...DEFAULT_PERIODS], order: 2 },
+      { id: 'vak-ehbo', name: 'EHBO & Blessurepreventie', description: 'Eerste hulp bij sportongevallen, tapen en herstel', icon: '🩹', color: 'teal', periods: [...DEFAULT_PERIODS], order: 3 },
+      { id: 'vak-ai-sport', name: 'AI & Sportinnovatie', description: 'Slimme data-analyse, wearables en AI-toepassingen in de sport', icon: '🤖', color: 'blue', periods: [...DEFAULT_PERIODS], order: 4 },
+      { id: 'vak-lob', name: 'Loopbaan & Burgerschap', description: 'Beroepshouding, reflectie en stagevoorbereiding (BPV)', icon: '🎯', color: 'magenta', periods: [...DEFAULT_PERIODS], order: 5 }
     ];
 
     const SAMPLE_INTERACTIVE_SCRIPT = `<!DOCTYPE html>
@@ -666,15 +677,16 @@ service cloud.firestore {
 </html>`;
 
     const DEFAULT_LESSONS = [
-      { id: 'les-1', subjectId: 'vak-anatomie', title: 'Les 1: Het Skelet & Gewrichten', theme: 'Bouw en functie van het menselijk bewegingsapparaat', contentType: 'url', url: 'https://www.roc-mondriaan.nl', scriptContent: '', color: 'rose', order: 0 },
-      { id: 'les-2', subjectId: 'vak-trainingsleer', title: 'Les 1: Interactieve Hartslagzone Calculator', theme: 'Karvonen-formule & trainingszones (ingebouwd script voorbeeld)', contentType: 'script', url: '', scriptContent: SAMPLE_INTERACTIVE_SCRIPT, color: 'teal', order: 0 },
-      { id: 'les-3', subjectId: 'vak-trainingsleer', title: 'Les 2: Wet van Supercompensatie', theme: 'Balans tussen belasting, herstel en prestatieverbetering', contentType: 'url', url: 'https://www.roc-mondriaan.nl', scriptContent: '', color: 'amber', order: 1 },
-      { id: 'les-4', subjectId: 'vak-ai-sport', title: 'Les 1: AI-Prompting voor Trainingsschema’s', theme: 'Kritisch kijken naar door AI gegenereerde sportschema’s', contentType: 'url', url: 'https://www.roc-mondriaan.nl', scriptContent: '', color: 'blue', order: 0 }
+      { id: 'les-1', subjectId: 'vak-anatomie', period: 'Periode 1', title: 'Les 1: Het Skelet & Gewrichten', theme: 'Bouw en functie van het menselijk bewegingsapparaat', contentType: 'url', url: 'https://www.roc-mondriaan.nl', scriptContent: '', color: 'rose', order: 0 },
+      { id: 'les-2', subjectId: 'vak-trainingsleer', period: 'Periode 1', title: 'Les 1: Interactieve Hartslagzone Calculator', theme: 'Karvonen-formule & trainingszones (ingebouwd script voorbeeld)', contentType: 'script', url: '', scriptContent: SAMPLE_INTERACTIVE_SCRIPT, color: 'teal', order: 0 },
+      { id: 'les-3', subjectId: 'vak-trainingsleer', period: 'Periode 2', title: 'Les 2: Wet van Supercompensatie', theme: 'Balans tussen belasting, herstel en prestatieverbetering', contentType: 'url', url: 'https://www.roc-mondriaan.nl', scriptContent: '', color: 'amber', order: 1 },
+      { id: 'les-4', subjectId: 'vak-ai-sport', period: 'Periode 1', title: 'Les 1: AI-Prompting voor Trainingsschema’s', theme: 'Kritisch kijken naar door AI gegenereerde sportschema’s', contentType: 'url', url: 'https://www.roc-mondriaan.nl', scriptContent: '', color: 'blue', order: 0 }
     ];
 
     let subjects = [];
     let lessons = [];
     let currentSubjectId = null;
+    let currentPeriod = 'ALL';
     let isAdmin = sessionStorage.getItem('mondriaan_lsb_admin') === 'true';
     let searchQuery = '';
     let useCloud = false;
@@ -683,9 +695,8 @@ service cloud.firestore {
     let unsubscribeSubjects = null;
     let unsubscribeLessons = null;
 
-    // Drag & Drop State
     let draggedId = null;
-    let draggedType = null; // 'subject' | 'lesson'
+    let draggedType = null;
 
     const YOUR_FIREBASE_CONFIG = {
       apiKey: "AIzaSyAEra8yjWngx8Bm31EkUUt81E8XFAW3qxI",
@@ -697,6 +708,13 @@ service cloud.firestore {
       appId: "1:394896650861:web:13ace4254eb43bb6eb4564",
       measurementId: "G-QEJC0M9B8G"
     };
+
+    function normalizeSubjectPeriods(subject) {
+      const periods = Array.isArray(subject.periods) && subject.periods.length > 0
+        ? subject.periods
+        : [...DEFAULT_PERIODS];
+      return { ...subject, periods };
+    }
 
     async function initStorage() {
       if (unsubscribeSubjects) { unsubscribeSubjects(); unsubscribeSubjects = null; }
@@ -743,12 +761,14 @@ service cloud.firestore {
       if (typeof __firebase_config !== 'undefined' && __firebase_config) {
         return {
           subjectsRef: collection(db, 'artifacts', appId, 'public', 'data', 'subjects'),
-          lessonsRef: collection(db, 'artifacts', appId, 'public', 'data', 'lessons')
+          lessonsRef: collection(db, 'artifacts', appId, 'public', 'data', 'lessons'),
+          configDocRef: doc(db, 'artifacts', appId, 'public', 'data', 'config', 'admin')
         };
       }
       return {
         subjectsRef: collection(db, 'mondriaan_lsb_subjects'),
-        lessonsRef: collection(db, 'mondriaan_lsb_lessons')
+        lessonsRef: collection(db, 'mondriaan_lsb_lessons'),
+        configDocRef: doc(db, 'config', 'admin')
       };
     }
 
@@ -757,7 +777,7 @@ service cloud.firestore {
       let resolvedInitial = false;
       const connectionTimeout = setTimeout(() => {
         if (!resolvedInitial) {
-          handleCloudFailure("Time-out bij ophalen uit Firestore. Controleer of Firestore Database is aangemaakt in Firebase Console.");
+          handleCloudFailure("Time-out bij ophalen uit Firestore.");
         }
       }, 5000);
 
@@ -776,13 +796,16 @@ service cloud.firestore {
         }
 
         unsubscribeSubjects = onSnapshot(subjectsRef, (snapshot) => {
-          subjects = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+          subjects = snapshot.docs.map(d => normalizeSubjectPeriods({ id: d.id, ...d.data() }));
           subjects.sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
           renderCurrentView();
         }, (err) => handleCloudFailure(err.message));
 
         unsubscribeLessons = onSnapshot(lessonsRef, (snapshot) => {
-          lessons = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+          lessons = snapshot.docs.map(d => {
+            const data = d.data();
+            return { id: d.id, period: data.period || 'Periode 1', ...data };
+          });
           lessons.sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
           renderCurrentView();
         });
@@ -791,9 +814,9 @@ service cloud.firestore {
         clearTimeout(connectionTimeout);
         let friendlyMsg = err.message || "Toegang geweigerd of database ontbreekt.";
         if (err.code === 'permission-denied') {
-          friendlyMsg = "Toegang geweigerd (Permission Denied). Zet in Firestore onder 'Rules' allow read, write: if true;";
+          friendlyMsg = "Toegang geweigerd (Permission Denied) in Firestore.";
         } else if (err.code === 'not-found' || friendlyMsg.includes('not found')) {
-          friendlyMsg = "Firestore Database bestaat nog niet. Klik in Firebase op Build > Firestore Database > Create database.";
+          friendlyMsg = "Firestore Database bestaat nog niet.";
         }
         handleCloudFailure(friendlyMsg);
       }
@@ -824,10 +847,10 @@ service cloud.firestore {
       const savedSubjects = localStorage.getItem('mondriaan_lsb_subjects');
       const savedLessons = localStorage.getItem('mondriaan_lsb_lessons');
       if (savedSubjects && savedLessons) {
-        subjects = JSON.parse(savedSubjects);
-        lessons = JSON.parse(savedLessons);
+        subjects = JSON.parse(savedSubjects).map(normalizeSubjectPeriods);
+        lessons = JSON.parse(savedLessons).map(l => ({ period: 'Periode 1', ...l }));
       } else {
-        subjects = [...DEFAULT_SUBJECTS];
+        subjects = DEFAULT_SUBJECTS.map(normalizeSubjectPeriods);
         lessons = [...DEFAULT_LESSONS];
         saveToLocalStorage();
       }
@@ -852,7 +875,7 @@ service cloud.firestore {
       }
     }
 
-    // ==================== REORDERING LOGIC (DRAG & DROP + ARROWS) ====================
+    // ==================== REORDERING LOGIC ====================
     window.handleDragStart = function(event, id, type) {
       if (!isAdmin) return;
       draggedId = id;
@@ -965,13 +988,14 @@ service cloud.firestore {
 
     // ==================== CRUD OPERATIONS ====================
     async function persistSubject(subjectObj) {
+      const normalized = normalizeSubjectPeriods(subjectObj);
       if (useCloud && db) {
         const { subjectsRef } = getCollectionRefs();
-        await setDoc(doc(subjectsRef, subjectObj.id), subjectObj);
+        await setDoc(doc(subjectsRef, normalized.id), normalized);
       } else {
-        const idx = subjects.findIndex(s => s.id === subjectObj.id);
-        if (idx >= 0) subjects[idx] = subjectObj;
-        else subjects.push(subjectObj);
+        const idx = subjects.findIndex(s => s.id === normalized.id);
+        if (idx >= 0) subjects[idx] = normalized;
+        else subjects.push(normalized);
         saveToLocalStorage();
         renderCurrentView();
       }
@@ -1023,6 +1047,9 @@ service cloud.firestore {
       updateAdminUI();
 
       if (searchQuery.trim().length > 0) {
+        document.getElementById('periodSelectorBar').classList.add('hidden');
+        document.getElementById('addPeriodBtn').classList.add('hidden');
+        document.getElementById('addLessonBtn').classList.add('hidden');
         renderSearchResults();
         return;
       }
@@ -1030,6 +1057,8 @@ service cloud.firestore {
       document.getElementById('searchResultsSection').classList.add('hidden');
 
       if (!currentSubjectId) {
+        document.getElementById('periodSelectorBar').classList.add('hidden');
+        document.getElementById('addPeriodBtn').classList.add('hidden');
         renderSubjectsView();
       } else {
         renderLessonsView(currentSubjectId);
@@ -1055,8 +1084,8 @@ service cloud.firestore {
 
       document.getElementById('pageTitle').textContent = 'Kies een vakgebied';
       document.getElementById('pageSubtitle').textContent = isAdmin
-        ? 'Sleep de vaktegels of gebruik de pijltjes om de volgorde te bepalen.'
-        : 'Klik op een vak om de bijbehorende lessen, thema’s en interactieve scripts te openen.';
+        ? 'Klik op een vak om periodes en lessen te beheren, of sleep tegels om de volgorde te wijzigen.'
+        : 'Klik op een vak om een periode te kiezen en de bijbehorende lessen en scripts te openen.';
 
       if (subjects.length === 0) {
         grid.classList.add('hidden');
@@ -1073,6 +1102,7 @@ service cloud.firestore {
     function createSubjectCardHTML(subject, idx = 0, total = 1, allowReorder = true) {
       const palette = TILE_COLORS[subject.color] || TILE_COLORS.purple;
       const lessonCount = lessons.filter(l => l.subjectId === subject.id).length;
+      const periodCount = (subject.periods || DEFAULT_PERIODS).length;
       const draggableAttrs = (isAdmin && allowReorder)
         ? `draggable="true" ondragstart="handleDragStart(event, '${subject.id}', 'subject')" ondragend="handleDragEnd(event)" ondragover="handleDragOver(event, '${subject.id}', 'subject')" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, '${subject.id}', 'subject')"`
         : '';
@@ -1094,7 +1124,7 @@ service cloud.firestore {
                 </span>
               ` : ''}
               <span class="px-3 py-1 rounded-full text-xs font-bold bg-black/20 text-white backdrop-blur-sm">
-                ${lessonCount} ${lessonCount === 1 ? 'les' : 'lessen'}
+                ${periodCount} ${periodCount === 1 ? 'periode' : 'periodes'} · ${lessonCount} ${lessonCount === 1 ? 'les' : 'lessen'}
               </span>
             </div>
           </div>
@@ -1111,7 +1141,7 @@ service cloud.firestore {
 
             <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
               <span class="inline-flex items-center gap-1.5 text-sm font-bold text-purple-700 group-hover:translate-x-1 transition-transform">
-                Open lessen
+                Kies periode & lessen
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
                 </svg>
@@ -1159,6 +1189,53 @@ service cloud.firestore {
       `;
     }
 
+    function renderPeriodSelector(subject) {
+      const bar = document.getElementById('periodSelectorBar');
+      const list = document.getElementById('periodTabsList');
+      bar.classList.remove('hidden');
+
+      const periods = subject.periods || DEFAULT_PERIODS;
+      const allSubjectLessons = lessons.filter(l => l.subjectId === subject.id);
+
+      const allBtnClass = currentPeriod === 'ALL'
+        ? 'bg-purple-700 text-white shadow-sm'
+        : 'bg-slate-100 text-slate-700 hover:bg-purple-50 hover:text-purple-700';
+
+      let html = `
+        <button
+          type="button"
+          onclick="selectPeriod('${subject.id}', 'ALL')"
+          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${allBtnClass}"
+        >
+          Alle periodes (${allSubjectLessons.length})
+        </button>
+      `;
+
+      html += periods.map(p => {
+        const count = allSubjectLessons.filter(l => l.period === p).length;
+        const active = currentPeriod === p;
+        const cls = active
+          ? 'bg-purple-700 text-white shadow-sm'
+          : 'bg-slate-100 text-slate-700 hover:bg-purple-50 hover:text-purple-700';
+        return `
+          <button
+            type="button"
+            onclick="selectPeriod('${subject.id}', '${escapeAttr(p)}')"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${cls}"
+          >
+            ${escapeHTML(p)} (${count})
+          </button>
+        `;
+      }).join('');
+
+      list.innerHTML = html;
+    }
+
+    window.selectPeriod = function(subjectId, periodName) {
+      currentPeriod = periodName;
+      renderLessonsView(subjectId);
+    };
+
     function renderLessonsView(subjectId) {
       const subject = subjects.find(s => s.id === subjectId);
       if (!subject) {
@@ -1175,36 +1252,46 @@ service cloud.firestore {
       document.getElementById('backToSubjectsBtn').classList.remove('hidden');
 
       if (isAdmin) {
+        document.getElementById('addPeriodBtn').classList.remove('hidden');
         document.getElementById('addLessonBtn').classList.remove('hidden');
       } else {
+        document.getElementById('addPeriodBtn').classList.add('hidden');
         document.getElementById('addLessonBtn').classList.add('hidden');
       }
 
       document.getElementById('breadcrumbSeparator').classList.remove('hidden');
       const bcCurrent = document.getElementById('breadcrumbCurrent');
       bcCurrent.classList.remove('hidden');
-      bcCurrent.textContent = subject.name;
+      bcCurrent.textContent = currentPeriod === 'ALL' ? subject.name : `${subject.name} · ${currentPeriod}`;
 
       document.getElementById('pageTitle').innerHTML = `${subject.icon || '📚'} ${escapeHTML(subject.name)}`;
-      document.getElementById('pageSubtitle').textContent = isAdmin
-        ? 'Sleep de lestegels of gebruik de pijltjes om de lesvolgorde te wijzigen.'
-        : (subject.description || 'Klik op een tegel om het interactieve script op een nieuwe pagina te starten.');
+      document.getElementById('pageSubtitle').textContent = currentPeriod === 'ALL'
+        ? 'Kies een periode hierboven om te filteren, of open direct een lestegel.'
+        : `Lessen en scripts binnen ${currentPeriod} voor ${subject.name}.`;
+
+      renderPeriodSelector(subject);
 
       const subjectLessons = lessons.filter(l => l.subjectId === subjectId);
+      const visibleLessons = currentPeriod === 'ALL'
+        ? subjectLessons
+        : subjectLessons.filter(l => l.period === currentPeriod);
 
-      if (subjectLessons.length === 0) {
+      if (visibleLessons.length === 0) {
         lessonsGrid.classList.add('hidden');
         emptyState.classList.remove('hidden');
-        document.getElementById('emptyStateTitle').textContent = `Nog geen lessen voor ${subject.name}`;
+        document.getElementById('emptyStateTitle').textContent = currentPeriod === 'ALL'
+          ? `Nog geen lessen voor ${subject.name}`
+          : `Nog geen lessen in ${currentPeriod} voor ${subject.name}`;
         document.getElementById('emptyStateSubtitle').textContent = isAdmin
-          ? 'Klik rechtsboven op "Nieuwe lestegel toevoegen" om een les, thema en koppeling of script in te voeren.'
-          : 'Er zijn nog geen interactieve lessen toegevoegd aan dit vak.';
+          ? 'Klik rechtsboven op "Nieuwe lestegel toevoegen" of "Periode toevoegen".'
+          : 'Er zijn nog geen lessen beschikbaar in deze periode.';
         return;
       }
 
       emptyState.classList.add('hidden');
       lessonsGrid.classList.remove('hidden');
-      lessonsGrid.innerHTML = subjectLessons.map((lesson, idx) => createLessonCardHTML(lesson, false, idx, subjectLessons.length, true)).join('');
+      const allowReorder = isAdmin && currentPeriod === 'ALL';
+      lessonsGrid.innerHTML = visibleLessons.map((lesson, idx) => createLessonCardHTML(lesson, false, idx, visibleLessons.length, allowReorder)).join('');
     }
 
     function createLessonCardHTML(lesson, showSubjectBadge = false, idx = 0, total = 1, allowReorder = true) {
@@ -1212,9 +1299,10 @@ service cloud.firestore {
       const subject = subjects.find(s => s.id === lesson.subjectId);
       const isEmbeddedScript = lesson.contentType === 'script' && lesson.scriptContent;
 
-      const badgeLabel = showSubjectBadge && subject
+      const periodTag = lesson.period ? `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-black/20 text-white backdrop-blur-sm">${escapeHTML(lesson.period)}</span>` : '';
+      const typeTag = showSubjectBadge && subject
         ? `${subject.icon} ${escapeHTML(subject.name)}`
-        : (isEmbeddedScript ? '⚡ Ingebouwd Script' : '🌐 Externe Website');
+        : (isEmbeddedScript ? '⚡ Script' : '🌐 Link');
 
       const draggableAttrs = (isAdmin && allowReorder)
         ? `draggable="true" ondragstart="handleDragStart(event, '${lesson.id}', 'lesson')" ondragend="handleDragEnd(event)" ondragover="handleDragOver(event, '${lesson.id}', 'lesson')" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, '${lesson.id}', 'lesson')"`
@@ -1228,14 +1316,17 @@ service cloud.firestore {
         >
           <div>
             <div class="flex items-start justify-between gap-2 mb-3">
-              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-white/20 backdrop-blur-sm border border-white/25">
-                ${badgeLabel}
-              </span>
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${periodTag}
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-white/20 backdrop-blur-sm border border-white/25">
+                  ${typeTag}
+                </span>
+              </div>
 
-              <div class="flex items-center gap-1.5">
+              <div class="flex items-center gap-1.5 shrink-0">
                 ${isAdmin && allowReorder ? `
-                  <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-black/20 text-white cursor-grab active:cursor-grabbing" title="Sleep tegel">
-                    ⠿ Sleep
+                  <span class="px-2 py-1 rounded-full text-[11px] font-bold bg-black/20 text-white cursor-grab active:cursor-grabbing" title="Sleep tegel">
+                    ⠿
                   </span>
                 ` : ''}
                 <div class="w-9 h-9 rounded-xl bg-white/20 group-hover:bg-white group-hover:text-slate-900 flex items-center justify-center transition">
@@ -1315,13 +1406,17 @@ service cloud.firestore {
       document.getElementById('searchResultsSection').classList.remove('hidden');
 
       document.getElementById('pageTitle').textContent = `Zoekresultaten voor "${searchQuery}"`;
-      document.getElementById('pageSubtitle').textContent = 'Directe treffers binnen vakken, lessen en thema’s.';
+      document.getElementById('pageSubtitle').textContent = 'Directe treffers binnen vakken, periodes, lessen en thema’s.';
 
       const matchedSubjects = subjects.filter(s =>
-        s.name.toLowerCase().includes(q) || (s.description && s.description.toLowerCase().includes(q))
+        s.name.toLowerCase().includes(q) ||
+        (s.description && s.description.toLowerCase().includes(q)) ||
+        (s.periods && s.periods.some(p => p.toLowerCase().includes(q)))
       );
       const matchedLessons = lessons.filter(l =>
-        l.title.toLowerCase().includes(q) || l.theme.toLowerCase().includes(q)
+        l.title.toLowerCase().includes(q) ||
+        l.theme.toLowerCase().includes(q) ||
+        (l.period && l.period.toLowerCase().includes(q))
       );
 
       const sContainer = document.getElementById('searchSubjectsContainer');
@@ -1388,6 +1483,7 @@ service cloud.firestore {
       document.getElementById('searchInput').value = '';
       document.getElementById('mobileSearchInput').value = '';
       currentSubjectId = subjectId;
+      currentPeriod = 'ALL';
       renderCurrentView();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
@@ -1397,6 +1493,7 @@ service cloud.firestore {
       document.getElementById('searchInput').value = '';
       document.getElementById('mobileSearchInput').value = '';
       currentSubjectId = null;
+      currentPeriod = 'ALL';
       renderCurrentView();
     };
 
@@ -1434,17 +1531,46 @@ service cloud.firestore {
       document.getElementById('loginModal').classList.remove('flex');
     };
 
-    window.handleAdminLogin = function(e) {
+    // Password is read from Firestore (config/admin -> { password: "..." }), defaulting to "mon1234!" if not yet set
+    window.handleAdminLogin = async function(e) {
       e.preventDefault();
       const pw = document.getElementById('adminPasswordInput').value;
-      if (pw === 'mon1234!') {
-        isAdmin = true;
-        sessionStorage.setItem('mondriaan_lsb_admin', 'true');
-        closeLoginModal();
-        renderCurrentView();
-        showToast('Ingelogd in de beheersmodule');
-      } else {
-        document.getElementById('loginErrorMsg').classList.remove('hidden');
+      const errEl = document.getElementById('loginErrorMsg');
+      const submitBtn = document.getElementById('loginSubmitBtn');
+      errEl.classList.add('hidden');
+
+      if (!useCloud || !db) {
+        errEl.textContent = 'Geen verbinding met Firestore om het beheerderswachtwoord te controleren.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      try {
+        const { configDocRef } = getCollectionRefs();
+        const snap = await getDoc(configDocRef);
+        let storedPassword = snap.exists() ? snap.data()?.password : null;
+
+        if (!storedPassword) {
+          storedPassword = 'mon1234!';
+          await setDoc(configDocRef, { password: storedPassword }, { merge: true });
+        }
+
+        if (pw === storedPassword) {
+          isAdmin = true;
+          sessionStorage.setItem('mondriaan_lsb_admin', 'true');
+          closeLoginModal();
+          renderCurrentView();
+          showToast('Ingelogd in de beheersmodule');
+        } else {
+          errEl.textContent = 'Onjuist wachtwoord.';
+          errEl.classList.remove('hidden');
+        }
+      } catch (err) {
+        errEl.textContent = 'Kon beheerderswachtwoord niet verifiëren in Firestore.';
+        errEl.classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
       }
     };
 
@@ -1545,6 +1671,7 @@ service cloud.firestore {
         description,
         icon,
         color,
+        periods: existingObj ? (existingObj.periods || [...DEFAULT_PERIODS]) : [...DEFAULT_PERIODS],
         order: existingObj ? existingObj.order : subjects.length
       };
 
@@ -1562,6 +1689,95 @@ service cloud.firestore {
       }
     };
 
+    // ==================== PERIOD MANAGEMENT PER SUBJECT ====================
+    window.openPeriodModal = function() {
+      if (!isAdmin || !currentSubjectId) return;
+      const subject = subjects.find(s => s.id === currentSubjectId);
+      if (!subject) return;
+
+      document.getElementById('periodModalSubjectLabel').textContent = `Vak: ${subject.name}`;
+      document.getElementById('periodNameInput').value = '';
+      renderExistingPeriodsInModal(subject);
+
+      const modal = document.getElementById('periodModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('periodNameInput').focus(), 100);
+    };
+
+    window.closePeriodModal = function() {
+      document.getElementById('periodModal').classList.add('hidden');
+      document.getElementById('periodModal').classList.remove('flex');
+    };
+
+    function renderExistingPeriodsInModal(subject) {
+      const container = document.getElementById('existingPeriodsList');
+      const periods = subject.periods || DEFAULT_PERIODS;
+      container.innerHTML = `
+        <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Huidige periodes</p>
+        <div class="flex flex-wrap gap-1.5">
+          ${periods.map(p => `
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold bg-purple-50 text-purple-800 border border-purple-200">
+              ${escapeHTML(p)}
+              ${periods.length > 1 ? `
+                <button type="button" onclick="removePeriodFromSubject('${subject.id}', '${escapeAttr(p)}')" class="text-rose-600 hover:text-rose-800 font-extrabold" title="Verwijder periode">×</button>
+              ` : ''}
+            </span>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    window.savePeriod = async function(e) {
+      e.preventDefault();
+      if (!isAdmin || !currentSubjectId) return;
+      const subject = subjects.find(s => s.id === currentSubjectId);
+      if (!subject) return;
+
+      const newPeriod = document.getElementById('periodNameInput').value.trim();
+      if (!newPeriod) return;
+
+      const periods = [...(subject.periods || DEFAULT_PERIODS)];
+      if (!periods.includes(newPeriod)) {
+        periods.push(newPeriod);
+        await persistSubject({ ...subject, periods });
+        currentPeriod = newPeriod;
+        showToast(`Periode "${newPeriod}" toegevoegd`);
+      } else {
+        showToast('Deze periode bestaat al voor dit vak.');
+      }
+
+      document.getElementById('periodNameInput').value = '';
+      renderExistingPeriodsInModal({ ...subject, periods });
+    };
+
+    window.removePeriodFromSubject = async function(subjectId, periodName) {
+      if (!isAdmin) return;
+      const subject = subjects.find(s => s.id === subjectId);
+      if (!subject) return;
+
+      const periods = (subject.periods || DEFAULT_PERIODS).filter(p => p !== periodName);
+      if (periods.length === 0) return;
+
+      await persistSubject({ ...subject, periods });
+      if (currentPeriod === periodName) {
+        currentPeriod = 'ALL';
+      }
+      renderExistingPeriodsInModal({ ...subject, periods });
+      showToast(`Periode "${periodName}" verwijderd`);
+    };
+
+    function populateLessonPeriodSelect(subject, selectedPeriod) {
+      const select = document.getElementById('lessonPeriodInput');
+      const periods = subject.periods && subject.periods.length > 0 ? subject.periods : [...DEFAULT_PERIODS];
+      const chosen = selectedPeriod && periods.includes(selectedPeriod)
+        ? selectedPeriod
+        : (currentPeriod !== 'ALL' && periods.includes(currentPeriod) ? currentPeriod : periods[0]);
+
+      select.innerHTML = periods.map(p => `<option value="${escapeAttr(p)}" ${p === chosen ? 'selected' : ''}>${escapeHTML(p)}</option>`).join('');
+    }
+
+    // ==================== LESSON MODAL & CRUD ====================
     window.switchLessonContentType = function(type) {
       document.getElementById('lessonTypeInput').value = type;
       const tabUrl = document.getElementById('tabTypeUrl');
@@ -1609,7 +1825,9 @@ service cloud.firestore {
     window.openLessonModal = function(lessonId = null) {
       if (!isAdmin || !currentSubjectId) return;
       const subject = subjects.find(s => s.id === currentSubjectId);
-      document.getElementById('lessonModalSubjectLabel').textContent = `Vak: ${subject ? subject.name : ''}`;
+      if (!subject) return;
+
+      document.getElementById('lessonModalSubjectLabel').textContent = `Vak: ${subject.name}`;
 
       const modal = document.getElementById('lessonModal');
       if (lessonId) {
@@ -1621,6 +1839,7 @@ service cloud.firestore {
         document.getElementById('lessonUrlInput').value = l.url || '';
         document.getElementById('lessonScriptInput').value = l.scriptContent || '';
         document.getElementById('lessonColorInput').value = l.color || 'teal';
+        populateLessonPeriodSelect(subject, l.period);
         switchLessonContentType(l.contentType === 'script' ? 'script' : 'url');
         renderPickers('🏃', 'purple', l.color || 'teal');
       } else {
@@ -1630,6 +1849,7 @@ service cloud.firestore {
         document.getElementById('lessonThemeInput').value = '';
         document.getElementById('lessonUrlInput').value = '';
         document.getElementById('lessonScriptInput').value = '';
+        populateLessonPeriodSelect(subject, null);
         switchLessonContentType('url');
         const colorKeys = Object.keys(TILE_COLORS);
         const randomColor = colorKeys[lessons.length % colorKeys.length];
@@ -1652,6 +1872,7 @@ service cloud.firestore {
 
       const existingId = document.getElementById('editLessonId').value;
       const title = document.getElementById('lessonTitleInput').value.trim();
+      const period = document.getElementById('lessonPeriodInput').value || 'Periode 1';
       const theme = document.getElementById('lessonThemeInput').value.trim();
       const contentType = document.getElementById('lessonTypeInput').value;
       const url = document.getElementById('lessonUrlInput').value.trim();
@@ -1679,6 +1900,7 @@ service cloud.firestore {
       const lessonObj = {
         id: existingId || 'les-' + Date.now(),
         subjectId: currentSubjectId,
+        period,
         title,
         theme,
         contentType,
@@ -1702,16 +1924,6 @@ service cloud.firestore {
       }
     };
 
-    window.openFirewallHelpModal = function() {
-      document.getElementById('firewallHelpModal').classList.remove('hidden');
-      document.getElementById('firewallHelpModal').classList.add('flex');
-    };
-
-    window.closeFirewallHelpModal = function() {
-      document.getElementById('firewallHelpModal').classList.add('hidden');
-      document.getElementById('firewallHelpModal').classList.remove('flex');
-    };
-
     function showToast(msg) {
       const toast = document.getElementById('toast');
       document.getElementById('toastMessage').textContent = msg;
@@ -1729,6 +1941,11 @@ service cloud.firestore {
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#039;');
+    }
+
+    function escapeAttr(str) {
+      if (!str) return '';
+      return str.replace(/'/g, "\\'").replace(/"/g, '&quot;');
     }
 
     initStorage();
