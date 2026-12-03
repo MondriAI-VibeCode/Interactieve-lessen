@@ -1,0 +1,2225 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scheidsrechter Schoolbasketbal | MBO Sport &amp; Bewegen Niv. 3</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- jsPDF voor het genereren van het officiële liggende A4 PDF-certificaat -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        .basketball-pattern {
+            background-color: #0F172A;
+            background-image: radial-gradient(rgba(234, 88, 12, 0.16) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Print fallback als jsPDF CDN niet bereikbaar is */
+        @media print {
+            body * { visibility: hidden; }
+            #certificate-print-area, #certificate-print-area * { visibility: visible; }
+            #certificate-print-area {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                border: none !important;
+                box-shadow: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col antialiased selection:bg-orange-200 selection:text-orange-900">
+
+    <!-- BOVENBALK / HEADER -->
+    <header class="basketball-pattern text-white shadow-lg border-b-4 border-orange-600 sticky top-0 z-30">
+        <div class="max-w-5xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-orange-600 flex items-center justify-center shadow-md shrink-0">
+                    <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M5.6 5.6c3.5 3.5 3.5 9.3 0 12.8"/>
+                        <path d="M18.4 5.6c-3.5 3.5-3.5 9.3 0 12.8"/>
+                        <line x1="2" y1="12" x2="22" y2="12"/>
+                        <line x1="12" y1="2" x2="12" y2="22"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-tight">
+                        Scheidsrechter Schoolbasketbal
+                    </h1>
+                    <p class="text-xs sm:text-sm text-orange-300 font-medium">
+                        MBO Niveau 3 Sport &amp; Bewegen • Leerjaar 3
+                    </p>
+                </div>
+            </div>
+
+            <!-- Student badge (zichtbaar zodra ingelogd) -->
+            <div id="header-student-info" class="hidden items-center gap-3 bg-slate-800/95 border border-slate-700 px-3.5 py-2 rounded-xl text-sm">
+                <div class="w-2.5 h-2.5 rounded-full bg-emerald-400"></div>
+                <div>
+                    <span id="display-student-name" class="font-bold text-white block leading-none"></span>
+                    <span id="display-student-class" class="text-xs text-slate-400"></span>
+                </div>
+                <button id="btn-change-user" type="button" class="ml-2 text-xs text-orange-400 hover:text-orange-300 underline font-semibold cursor-pointer">
+                    Wijzig
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- HOOFDCONTENT CONTAINER -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- MELDINGENBANNER (Vervangt alert() voor foutmeldingen/meldingen) -->
+        <div id="toast-message" class="hidden mb-6 p-4 rounded-xl border font-medium text-sm flex items-center justify-between shadow-sm fade-in" role="alert">
+            <span id="toast-text"></span>
+            <button id="btn-close-toast" type="button" class="ml-4 font-bold opacity-75 hover:opacity-100 text-lg leading-none cursor-pointer">&times;</button>
+        </div>
+
+        <!-- ===================================================================== -->
+        <!-- SECTIE 1: STARTSCHERM & STUDENTGEGEVENS                               -->
+        <!-- ===================================================================== -->
+        <section id="section-welcome" class="fade-in max-w-2xl mx-auto">
+            <div class="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+                <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-orange-950 p-6 sm:p-8 text-white">
+                    <span class="inline-block px-3 py-1 rounded-full bg-orange-600/30 border border-orange-500/50 text-orange-300 text-xs font-bold uppercase tracking-wider mb-3">
+                        E-Learning &amp; Certificering
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold mb-2">
+                        Klaar om het veld op te stappen met de fluit?
+                    </h2>
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                        Als 3e-jaars student Sport &amp; Bewegen (niveau 3) ga je schoolbasketbalwedstrijden fluiten en de wedstrijdtafel bemannen. Bestudeer eerst alle toernooiregels en haal daarna jouw officiële certificaat.
+                    </p>
+                </div>
+
+                <div class="p-6 sm:p-8">
+                    <!-- Stappenplan -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-8">
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                            <div class="text-orange-600 font-extrabold text-base mb-1">1. Leerstof (4/4)</div>
+                            <p class="text-xs text-slate-600">Lees alle 4 onderdelen en bevestig onderaan elke tekst dat je deze hebt gelezen.</p>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                            <div class="text-orange-600 font-extrabold text-base mb-1">2. Toets (20/20)</div>
+                            <p class="text-xs text-slate-600">Beantwoord 20 willekeurige vragen uit een bank van 46 vragen 100% foutloos.</p>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                            <div class="text-orange-600 font-extrabold text-base mb-1">3. Certificaat</div>
+                            <p class="text-xs text-slate-600">Geslaagd? Download direct jouw officiële A4 PDF-scheidsrechterscertificaat.</p>
+                        </div>
+                    </div>
+
+                    <!-- Formulier Naam & Klas -->
+                    <form id="student-form" class="space-y-4" novalidate>
+                        <div>
+                            <label for="student-name" class="block text-sm font-bold text-slate-700 mb-1.5">
+                                Volledige voor- en achternaam <span class="text-orange-600">*</span>
+                            </label>
+                            <input type="text" id="student-name" placeholder="Bijv. Samira de Vries"
+                                class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-orange-500 focus:ring-2 focus:ring-orange-200 outline-none transition text-slate-900 font-medium">
+                            <p class="text-xs text-slate-500 mt-1">Deze naam komt exact zo op jouw officiële PDF-certificaat te staan.</p>
+                        </div>
+
+                        <div>
+                            <label for="student-class" class="block text-sm font-bold text-slate-700 mb-1.5">
+                                Klas / Opleidingsgroep <span class="text-orange-600">*</span>
+                            </label>
+                            <input type="text" id="student-class" placeholder="Bijv. SB3A / Niveau 3"
+                                class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-orange-500 focus:ring-2 focus:ring-orange-200 outline-none transition text-slate-900 font-medium">
+                        </div>
+
+                        <div class="pt-2">
+                            <button type="submit"
+                                class="w-full py-3.5 px-6 rounded-xl bg-orange-600 hover:bg-orange-700 active:scale-[0.99] text-white font-bold text-base shadow-lg shadow-orange-600/25 transition flex items-center justify-center gap-2 cursor-pointer">
+                                <span>Start met de leerstof</span>
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- SECTIE 2: LEERMODULE (4 TABBLADEN + VERPLICHTE LEESBEVESTIGING)        -->
+        <!-- ===================================================================== -->
+        <section id="section-learning" class="hidden fade-in">
+            <div class="bg-white rounded-2xl shadow-lg border border-slate-200 p-5 sm:p-7 mb-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-5 mb-6">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-orange-600">Leermodule Toernooi &amp; Spelregels</span>
+                        <h2 class="text-2xl font-extrabold text-slate-900">Handboek Schoolbasketbal Toernooi</h2>
+                        <p class="text-sm text-slate-600 mt-1">
+                            Lees alle 4 onderdelen door en bevestig onderaan elk onderdeel dat je de tekst hebt gelezen. Daarna kun je de toets starten.
+                        </p>
+                    </div>
+                    <div class="flex flex-col sm:items-end gap-2 shrink-0">
+                        <!-- Voortgangsindicator voor leesbevestiging -->
+                        <div class="bg-slate-900 text-white rounded-xl px-4 py-2.5 text-xs shadow-sm w-full sm:w-auto">
+                            <div class="flex items-center justify-between gap-4 mb-1.5">
+                                <span class="font-bold text-slate-300">Leesvoortgang:</span>
+                                <span id="reading-progress-text" class="font-extrabold text-orange-400">0 van de 4 onderdelen gelezen</span>
+                            </div>
+                            <div class="w-full sm:w-52 bg-slate-700 rounded-full h-2 overflow-hidden">
+                                <div id="reading-progress-bar" class="bg-emerald-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div class="bg-orange-50 border border-orange-200 rounded-xl px-3.5 py-1.5 text-[11px] text-orange-900 w-full sm:w-auto">
+                            <strong>Toetsnorm: 100% (20/20)</strong> • Foutje? 20 nieuwe vragen!
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Module Navigatie Tabs -->
+                <div class="flex flex-wrap gap-2 mb-6" role="tablist" aria-label="Leermodule hoofdstukken">
+                    <button type="button" data-tab="0" id="tab-btn-0"
+                        class="tab-btn px-4 py-2.5 rounded-xl text-sm font-bold transition bg-slate-900 text-white shadow-sm cursor-pointer flex items-center gap-2">
+                        <span id="tab-check-0" class="w-5 h-5 rounded-full border border-slate-500 flex items-center justify-center text-[11px]">1</span>
+                        <span>Toernooiorganisatie &amp; Wedstrijdtafel</span>
+                        <span class="px-1.5 py-0.5 text-[10px] rounded bg-orange-600 text-white uppercase">Accent</span>
+                    </button>
+                    <button type="button" data-tab="1" id="tab-btn-1"
+                        class="tab-btn px-4 py-2.5 rounded-xl text-sm font-bold transition bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer flex items-center gap-2">
+                        <span id="tab-check-1" class="w-5 h-5 rounded-full border border-slate-400 flex items-center justify-center text-[11px]">2</span>
+                        <span>De 9 Toernooi-spelregels</span>
+                        <span class="px-1.5 py-0.5 text-[10px] rounded bg-orange-600 text-white uppercase">Accent</span>
+                    </button>
+                    <button type="button" data-tab="2" id="tab-btn-2"
+                        class="tab-btn px-4 py-2.5 rounded-xl text-sm font-bold transition bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer flex items-center gap-2">
+                        <span id="tab-check-2" class="w-5 h-5 rounded-full border border-slate-400 flex items-center justify-center text-[11px]">3</span>
+                        <span>Basiskennis Schoolbasketbal</span>
+                    </button>
+                    <button type="button" data-tab="3" id="tab-btn-3"
+                        class="tab-btn px-4 py-2.5 rounded-xl text-sm font-bold transition bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer flex items-center gap-2">
+                        <span id="tab-check-3" class="w-5 h-5 rounded-full border border-slate-400 flex items-center justify-center text-[11px]">4</span>
+                        <span>Officiële Handgebaren</span>
+                    </button>
+                </div>
+
+                <!-- =============================================================== -->
+                <!-- TAB 0: TOERNOOIORGANISATIE & WEDSTRIJDTAFEL (ACCENT)            -->
+                <!-- =============================================================== -->
+                <div id="tab-panel-0" class="tab-panel space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 text-orange-600 font-extrabold text-lg">
+                            <span class="w-8 h-8 rounded-lg bg-orange-100 flex items-center justify-center">1</span>
+                            <h3>Toernooiorganisatie &amp; Wedstrijdtafel</h3>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-orange-100 text-orange-800 text-xs font-extrabold uppercase tracking-wider">
+                            Toernooi-afspraken Accent
+                        </span>
+                    </div>
+
+                    <!-- Kerncijfers Toernooi -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div class="bg-slate-900 text-white p-4 rounded-xl text-center">
+                            <span class="text-2xl sm:text-3xl font-extrabold text-orange-400 block">4</span>
+                            <span class="text-xs text-slate-300 font-medium">Wedstrijdvelden tegelijk</span>
+                        </div>
+                        <div class="bg-slate-900 text-white p-4 rounded-xl text-center">
+                            <span class="text-2xl sm:text-3xl font-extrabold text-orange-400 block">2 / veld</span>
+                            <span class="text-xs text-slate-300 font-medium">Scheidsrechters (8 totaal)</span>
+                        </div>
+                        <div class="bg-slate-900 text-white p-4 rounded-xl text-center">
+                            <span class="text-2xl sm:text-3xl font-extrabold text-orange-400 block">2</span>
+                            <span class="text-xs text-slate-300 font-medium">Studenten wedstrijdtafel</span>
+                        </div>
+                        <div class="bg-slate-900 text-white p-4 rounded-xl text-center">
+                            <span class="text-2xl sm:text-3xl font-extrabold text-orange-400 block">Wissel</span>
+                            <span class="text-xs text-slate-300 font-medium">Doorwisselen tafel &amp; veld</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <h4 class="font-bold text-slate-900 text-base">4 Velden, 2 Scheidsrechters &amp; Doorwisselen</h4>
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-orange-100 text-orange-800">Belangrijk</span>
+                            </div>
+                            <ul class="text-sm text-slate-700 space-y-2.5 list-disc pl-5">
+                                <li><strong>4 velden tegelijk:</strong> Tijdens het schoolbasketbaltoernooi wordt er op 4 velden parallel gespeeld.</li>
+                                <li><strong>2 scheidsrechters per veld:</strong> Elk veld wordt geleid door 2 studenten (samen 8 scheidsrechters tegelijk actief).</li>
+                                <li><strong>Doorwisselen tussen tafel en fluiten:</strong> Studenten wisselen gedurende het toernooi onderling door, zodat <em>niet</em> steeds hetzelfde tweetal bij de wedstrijdtafel zit en iedereen ervaring opdoet op het veld én achter de tafel.</li>
+                            </ul>
+                        </div>
+
+                        <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <h4 class="font-bold text-slate-900 text-base">Taken van de 2 Studenten bij de Wedstrijdtafel</h4>
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-orange-100 text-orange-800">Belangrijk</span>
+                            </div>
+                            <p class="text-xs text-slate-500">De 2 studenten aan de wedstrijdtafel hebben 4 vaste kerntaken:</p>
+                            <ul class="text-sm text-slate-700 space-y-2 list-disc pl-5">
+                                <li><strong>1. Tijd bijhouden:</strong> De centrale wedstrijdtijd voor alle 4 de velden strak bewaken.</li>
+                                <li><strong>2. Muziek regelen (= start/stopsignaal):</strong> De muziek zorgt niet alleen voor sfeer, maar is ook het officiële <em>start- en stopsignaal</em> voor alle 4 de velden tegelijk!</li>
+                                <li><strong>3. Wedstrijdbriefjes ophalen:</strong> Direct na afloop van elke speelronde de ingevulde wedstrijdbriefjes bij de velden ophalen.</li>
+                                <li><strong>4. Scores verwerken in Tournify:</strong> Alle uitslagen direct invoeren in het digitale toernooisysteem <strong>Tournify</strong>.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="bg-orange-50 border-l-4 border-orange-600 p-5 rounded-r-xl text-sm text-slate-800 space-y-1.5">
+                        <strong class="text-orange-950 text-base block">Houding op het veld: "Er kort op zitten!"</strong>
+                        <p class="leading-relaxed">
+                            Zit <strong>er kort op</strong> (dicht op het spel staan, scherp fluiten en direct ingrijpen). Zodra je fluit, doe je direct twee dingen:
+                        </p>
+                        <ol class="list-decimal pl-5 font-semibold text-orange-950 space-y-1 pt-1">
+                            <li><strong>Direct aangeven waarvoor je fluit:</strong> Maak het juiste handgebaar en benoem kort de overtreding of fout.</li>
+                            <li><strong>Direct aangeven voor wie de bal is:</strong> Wijs met gestrekte arm duidelijk de nieuwe speelrichting aan.</li>
+                        </ol>
+                    </div>
+
+                    <!-- Leesbevestiging Onderdeel 1 -->
+                    <div id="read-box-0" class="mt-6 p-4 sm:p-5 rounded-xl bg-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-slate-700">
+                        <label class="flex items-start sm:items-center gap-3 cursor-pointer select-none">
+                            <input type="checkbox" id="read-checkbox-0" data-read-idx="0"
+                                class="read-checkbox w-5 h-5 mt-0.5 sm:mt-0 rounded border-slate-500 text-emerald-500 focus:ring-emerald-500 cursor-pointer shrink-0">
+                            <span class="text-sm font-semibold">
+                                Ik heb <strong>Onderdeel 1 (Toernooiorganisatie &amp; Wedstrijdtafel)</strong> volledig gelezen en begrepen.
+                            </span>
+                        </label>
+                        <button type="button" id="read-btn-0" data-confirm-idx="0"
+                            class="confirm-read-btn px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs sm:text-sm transition shrink-0 cursor-pointer">
+                            Bevestig dat ik Onderdeel 1 heb gelezen &rarr;
+                        </button>
+                    </div>
+                </div>
+
+                <!-- =============================================================== -->
+                <!-- TAB 1: DE 9 TOERNOOI-SPELREGELS (ACCENT)                        -->
+                <!-- =============================================================== -->
+                <div id="tab-panel-1" class="tab-panel hidden space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 text-orange-600 font-extrabold text-lg">
+                            <span class="w-8 h-8 rounded-lg bg-orange-100 flex items-center justify-center">2</span>
+                            <h3>De 9 Toernooi-spelregels (Hoofdfocus)</h3>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-orange-100 text-orange-800 text-xs font-extrabold uppercase tracking-wider">
+                            Toernooiregels Accent
+                        </span>
+                    </div>
+
+                    <p class="text-sm text-slate-600">
+                        Dit zijn de 9 officiële spelregels die tijdens het schoolbasketbaltoernooi gelden:
+                    </p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <!-- Regel 1 -->
+                        <div class="bg-slate-50 p-4 rounded-xl border-2 border-orange-200/80 shadow-sm flex flex-col justify-between">
+                            <div>
+                                <span class="inline-block px-2 py-0.5 rounded bg-orange-600 text-white text-xs font-extrabold mb-2">1. Second dribble</span>
+                                <h4 class="font-extrabold text-slate-900 text-base mb-1">Tweemaal dribbelen</h4>
+                                <p class="text-sm text-slate-700 leading-relaxed">
+                                    Wanneer een speler stopt met dribbelen (de bal met twee handen pakt of laat rusten) en daarna opnieuw begint te dribbelen, of met twee handen tegelijk dribbelt.
+                                </p>
+                            </div>
+                            <div class="mt-3 pt-2.5 border-t border-slate-200 text-xs font-semibold text-slate-800">
+                                Beslissing: Overtreding &rarr; bal uitnemen voor de tegenpartij.
+                            </div>
+                        </div>
+
+                        <!-- Regel 2 -->
+                        <div class="bg-slate-50 p-4 rounded-xl border-2 border-emerald-200 shadow-sm flex flex-col justify-between">
+                            <div>
+                                <span class="inline-block px-2 py-0.5 rounded bg-emerald-600 text-white text-xs font-extrabold mb-2">2. Uit de handen slaan mag</span>
+                                <h4 class="font-extrabold text-slate-900 text-base mb-1">Schoon de bal tikken toegestaan</h4>
+                                <p class="text-sm text-slate-700 leading-relaxed">
+                                    Een verdediger mag de bal schoon uit de handen van een tegenstander slaan/tikken. Dit is tijdens het toernooi toegestaan!
+                                </p>
+                            </div>
+                            <div class="mt-3 pt-2.5 border-t border-slate-200 text-xs font-semibold text-slate-800">
+                                Let op: Raak je daarbij de armen of handen van de speler, dan is het wel fysiek contact (fout).
+                            </div>
+                        </div>
+
+                        <!-- Regel 3 -->
+                        <div class="bg-slate-50 p-4 rounded-xl border-2 border-orange-200/80 shadow-sm flex flex-col justify-between">
+                            <div>
+                                <span class="inline-block px-2 py-0.5 rounded bg-orange-600 text-white text-xs font-extrabold mb-2">3. Back court</span>
+                                <h4 class="font-extrabold text-slate-900 text-base mb-1">Terugspelen naar eigen helft</h4>
+                                <p class="text-sm text-slate-700 leading-relaxed">
+                                    Zodra de aanvallende partij de bal over de middenlijn op de aanvalshelft heeft, mag de bal niet teruggespeeld of teruggedribbeld worden naar de eigen helft.
+                                </p>
+                            </div>
+                            <div class="mt-3 pt-2.5 border-t border-slate-200 text-xs font-semibold text-slate-800">
+                                Beslissing: Overtreding &rarr; bal uitnemen voor de tegenpartij.
+                            </div>
+                        </div>
+
+                        <!-- Regel 4 -->
+                        <div class="bg-slate-50 p-4 rounded-xl border-2 border-orange-200/80 shadow-sm flex flex-col justify-between">
+                            <div>
+                                <span class="inline-block px-2 py-0.5 rounded bg-orange-600 text-white text-xs font-extrabold mb-2">4. Up and down</span>
+                                <h4 class="font-extrabold text-slate-900 text-base mb-1">Op en neer met de bal</h4>
+                                <p class="text-sm text-slate-700 leading-relaxed">
+                                    Een speler springt met de bal omhoog voor een schot of pass, twijfelt en landt weer met de voeten op de vloer zonder de bal te hebben losgelaten.
+                                </p>
+                            </div>
+                            <div class="mt-3 pt-2.5 border-t border-slate-200 text-xs font-semibold text-slate-800">
+                                Beslissing: Loopovertreding ('up and down') &rarr; bal voor de tegenstander.
+                            </div>
+                        </div>
+
+                        <!-- Regel 5 -->
+                        <div class="bg-slate-50 p-4 rounded-xl border-2 border-orange-200/80 shadow-sm flex flex-col justify-between">
+                            <div>
+                                <span class="inline-block px-2 py-0.5 rounded bg-orange-600 text-white text-xs font-extrabold mb-2">5. Bal uitnemen achter de lijn</span>
+                                <h4 class="font-extrabold text-slate-900 text-base mb-1">Volledig buiten het veld staan</h4>
+                                <p class="text-sm text-slate-700 leading-relaxed">
+                                    Bij een inname na een uitbal of overtreding moet de speler met beide voeten achter (buiten) de lijn staan en mag hij niet op of over de lijn stappen tijdens het ingooien.
+                                </p>
+                            </div>
+                            <div class="mt-3 pt-2.5 border-t border-slate-200 text-xs font-semibold text-slate-800">
+                                Beslissing: Stapt de innemer op/over de lijn, dan gaat de bal naar de tegenpartij.
+                            </div>
+                        </div>
+
+                        <!-- Regel 6 -->
+                        <div class="bg-slate-50 p-4 rounded-xl border-2 border-orange-200/80 shadow-sm flex flex-col justify-between">
+                            <div>
+                                <span class="inline-block px-2 py-0.5 rounded bg-orange-600 text-white text-xs font-extrabold mb-2">6. Gescoord is onder de basket uitnemen</span>
+                                <h4 class="font-extrabold text-slate-900 text-base mb-1">Direct hervatten achter achterlijn</h4>
+                                <p class="text-sm text-slate-700 leading-relaxed">
+                                    Na een geldige score neemt het team dat de score tegen kreeg de bal direct uit achter de achterlijn onder de basket (zonder tussenkomst van de scheidsrechter).
+                                </p>
+                            </div>
+                            <div class="mt-3 pt-2.5 border-t border-slate-200 text-xs font-semibold text-slate-800">
+                                Praktijk: De uitnemer mag achter de achterlijn zijwaarts bewegen vóór de pass.
+                            </div>
+                        </div>
+
+                        <!-- Regel 7 -->
+                        <div class="bg-slate-50 p-4 rounded-xl border-2 border-orange-200/80 shadow-sm flex flex-col justify-between">
+                            <div>
+                                <span class="inline-block px-2 py-0.5 rounded bg-orange-600 text-white text-xs font-extrabold mb-2">7. Geen fysiek contact</span>
+                                <h4 class="font-extrabold text-slate-900 text-base mb-1">Contactloos &amp; sportief spel</h4>
+                                <p class="text-sm text-slate-700 leading-relaxed">
+                                    Tijdens het toernooi is fysiek contact verboden: duwen, vasthouden, tegen iemand aanlopen, blokken met het lichaam of op de armen slaan wordt direct afgefloten.
+                                </p>
+                            </div>
+                            <div class="mt-3 pt-2.5 border-t border-slate-200 text-xs font-semibold text-slate-800">
+                                Beslissing: Direct fluiten &rarr; bal voor de tegenpartij.
+                            </div>
+                        </div>
+
+                        <!-- Regel 8 -->
+                        <div class="bg-slate-50 p-4 rounded-xl border-2 border-orange-200/80 shadow-sm flex flex-col justify-between">
+                            <div>
+                                <span class="inline-block px-2 py-0.5 rounded bg-orange-600 text-white text-xs font-extrabold mb-2">8. Onder de knie = voetbal</span>
+                                <h4 class="font-extrabold text-slate-900 text-base mb-1">Duidelijke grens bij de knie</h4>
+                                <p class="text-sm text-slate-700 leading-relaxed">
+                                    Komt de bal tegen een voet, enkel of scheenbeen (alles onder de knie), dan is dat 'voetbal'. Boven de knie (bovenbeen) is géén voetbal.
+                                </p>
+                            </div>
+                            <div class="mt-3 pt-2.5 border-t border-slate-200 text-xs font-semibold text-slate-800">
+                                Beslissing: Overtreding ('voetbal') &rarr; bal uitnemen voor de tegenpartij.
+                            </div>
+                        </div>
+
+                        <!-- Regel 9 -->
+                        <div class="bg-slate-50 p-4 rounded-xl border-2 border-red-200 shadow-sm flex flex-col justify-between">
+                            <div>
+                                <span class="inline-block px-2 py-0.5 rounded bg-red-600 text-white text-xs font-extrabold mb-2">9. Grove overtreding = vrije worp</span>
+                                <h4 class="font-extrabold text-slate-900 text-base mb-1">Direct straffen met vrije worp</h4>
+                                <p class="text-sm text-slate-700 leading-relaxed">
+                                    Bij een grove of gevaarlijke overtreding (bijv. hard duwen, een speler van achteren vastgrijpen of een schutter onderuit halen) volgt een vrije worp voor de benadeelde speler.
+                                </p>
+                            </div>
+                            <div class="mt-3 pt-2.5 border-t border-slate-200 text-xs font-semibold text-slate-800">
+                                Beslissing: Fout gebaar + vrije worp toekennen.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Leesbevestiging Onderdeel 2 -->
+                    <div id="read-box-1" class="mt-6 p-4 sm:p-5 rounded-xl bg-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-slate-700">
+                        <label class="flex items-start sm:items-center gap-3 cursor-pointer select-none">
+                            <input type="checkbox" id="read-checkbox-1" data-read-idx="1"
+                                class="read-checkbox w-5 h-5 mt-0.5 sm:mt-0 rounded border-slate-500 text-emerald-500 focus:ring-emerald-500 cursor-pointer shrink-0">
+                            <span class="text-sm font-semibold">
+                                Ik heb <strong>Onderdeel 2 (De 9 Toernooi-spelregels)</strong> volledig gelezen en begrepen.
+                            </span>
+                        </label>
+                        <button type="button" id="read-btn-1" data-confirm-idx="1"
+                            class="confirm-read-btn px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs sm:text-sm transition shrink-0 cursor-pointer">
+                            Bevestig dat ik Onderdeel 2 heb gelezen &rarr;
+                        </button>
+                    </div>
+                </div>
+
+                <!-- =============================================================== -->
+                <!-- TAB 2: BASISKENNIS SCHOOLBASKETBAL                              -->
+                <!-- =============================================================== -->
+                <div id="tab-panel-2" class="tab-panel hidden space-y-5">
+                    <div class="flex items-center gap-2 text-orange-600 font-extrabold text-lg">
+                        <span class="w-8 h-8 rounded-lg bg-orange-100 flex items-center justify-center">3</span>
+                        <h3>Basiskennis Schoolbasketbal</h3>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-3">
+                            <h4 class="font-bold text-slate-900 text-base">Uitbal &amp; Maximaal 2 Passen</h4>
+                            <ul class="text-sm text-slate-700 space-y-2.5 list-disc pl-5">
+                                <li><strong>Uitbal op de lijn:</strong> De zijlijnen en achterlijnen horen <em>niet</em> bij het speelveld. Raakt de bal de lijn of de vloer daarbuiten, of staat een speler met bal met een voet op of over de lijn, dan is de bal <strong>uit</strong>.</li>
+                                <li><strong>Maximaal 2 passen na vangen:</strong> Na het vangen van de bal tijdens het lopen/rennen mag een speler maximaal 2 passen (contacten met de vloer) maken om te stoppen, te passen of te schieten. Bij een 3e pas zonder te dribbelen fluit je een loopfout.</li>
+                                <li><strong>Held ball (sprongbalsituatie):</strong> Houden twee tegenstanders de bal tegelijk stevig vast zonder dat één hem los krijgt, dan fluit je direct af en geef je een inname vanaf de zijlijn.</li>
+                            </ul>
+                        </div>
+
+                        <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-3">
+                            <h4 class="font-bold text-slate-900 text-base">Puntentelling &amp; Samenwerking 2 Scheidsrechters</h4>
+                            <ul class="text-sm text-slate-700 space-y-2.5 list-disc pl-5">
+                                <li><strong>1 punt:</strong> Een benutte vrije worp vanaf de vrijeworplijn.</li>
+                                <li><strong>2 punten:</strong> Een velddoelpunt van binnen of <em>op</em> de driepuntslijn.</li>
+                                <li><strong>3 punten:</strong> Een velddoelpunt waarbij de schutter vóór zijn sprong met beide voeten volledig <strong>buiten (achter)</strong> de driepuntslijn stond.</li>
+                                <li><strong>Samenwerking 2 scheidsrechters:</strong> Verdeel het veld diagonaal: één staat op de achterlijn onder de basket (Lead) en de ander staat schuin achter de aanval (Trail). Zo houd je samen overzicht en oogcontact.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Leesbevestiging Onderdeel 3 -->
+                    <div id="read-box-2" class="mt-6 p-4 sm:p-5 rounded-xl bg-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-slate-700">
+                        <label class="flex items-start sm:items-center gap-3 cursor-pointer select-none">
+                            <input type="checkbox" id="read-checkbox-2" data-read-idx="2"
+                                class="read-checkbox w-5 h-5 mt-0.5 sm:mt-0 rounded border-slate-500 text-emerald-500 focus:ring-emerald-500 cursor-pointer shrink-0">
+                            <span class="text-sm font-semibold">
+                                Ik heb <strong>Onderdeel 3 (Basiskennis Schoolbasketbal)</strong> volledig gelezen en begrepen.
+                            </span>
+                        </label>
+                        <button type="button" id="read-btn-2" data-confirm-idx="2"
+                            class="confirm-read-btn px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs sm:text-sm transition shrink-0 cursor-pointer">
+                            Bevestig dat ik Onderdeel 3 heb gelezen &rarr;
+                        </button>
+                    </div>
+                </div>
+
+                <!-- =============================================================== -->
+                <!-- TAB 3: OFFICIËLE HANDGEBAREN                                    -->
+                <!-- =============================================================== -->
+                <div id="tab-panel-3" class="tab-panel hidden space-y-5">
+                    <div class="flex items-center gap-2 text-orange-600 font-extrabold text-lg">
+                        <span class="w-8 h-8 rounded-lg bg-orange-100 flex items-center justify-center">4</span>
+                        <h3>Officiële Handgebaren</h3>
+                    </div>
+
+                    <p class="text-sm text-slate-600">
+                        Door de muziek en de 4 velden tegelijk in de zaal zijn heldere handgebaren onmisbaar. Zo ziet iedereen op het veld meteen wat je beslist:
+                    </p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
+                        <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                            <strong class="text-orange-600 block mb-1">1. Klok stoppen / Overtreding</strong>
+                            <p class="text-slate-700 text-xs leading-relaxed">
+                                Eén arm recht omhoog met een <strong>open hand en gestrekte vingers</strong>. Gebruik dit bij alle spelregelovertredingen zoals <em>second dribble, back court, up and down, uitbal en voetbal</em>.
+                            </p>
+                        </div>
+                        <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                            <strong class="text-orange-600 block mb-1">2. Fout (Fysiek contact)</strong>
+                            <p class="text-slate-700 text-xs leading-relaxed">
+                                Eén arm recht omhoog met een <strong>gebalde vuist</strong>. Gebruik dit bij <em>fysiek contact (duwen, vasthouden, op de arm slaan) en grove overtredingen</em>.
+                            </p>
+                        </div>
+                        <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                            <strong class="text-orange-600 block mb-1">3. Speelrichting wijzen</strong>
+                            <p class="text-slate-700 text-xs leading-relaxed">
+                                Direct na je fluitsignaal en overtredingsgebaar wijs je met een <strong>gestrekte arm horizontaal</strong> in de aanvalsrichting van het team dat de bal mag uitnemen.
+                            </p>
+                        </div>
+                        <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                            <strong class="text-orange-600 block mb-1">4. Gebaar: Second dribble</strong>
+                            <p class="text-slate-700 text-xs leading-relaxed">
+                                Beide open, platte handen om en om <strong>op en neer bewegen</strong> (deppende dribbelbeweging) voor je lichaam.
+                            </p>
+                        </div>
+                        <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                            <strong class="text-orange-600 block mb-1">5. Gebaar: Loopfout / Up &amp; down</strong>
+                            <p class="text-slate-700 text-xs leading-relaxed">
+                                Beide gebalde vuisten <strong>om elkaar heen draaien</strong> voor de borst.
+                            </p>
+                        </div>
+                        <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                            <strong class="text-orange-600 block mb-1">6. Gebaar: 2 Punten / Voetbal / Back court</strong>
+                            <p class="text-slate-700 text-xs leading-relaxed">
+                                <strong>2 punten:</strong> 2 vingers omhoog en pols knikken.<br>
+                                <strong>Voetbal:</strong> met wijsvinger naar je voet/onderbeen wijzen.<br>
+                                <strong>Back court:</strong> arm zwaaiend van voor naar achter bewegen.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Leesbevestiging Onderdeel 4 -->
+                    <div id="read-box-3" class="mt-6 p-4 sm:p-5 rounded-xl bg-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-slate-700">
+                        <label class="flex items-start sm:items-center gap-3 cursor-pointer select-none">
+                            <input type="checkbox" id="read-checkbox-3" data-read-idx="3"
+                                class="read-checkbox w-5 h-5 mt-0.5 sm:mt-0 rounded border-slate-500 text-emerald-500 focus:ring-emerald-500 cursor-pointer shrink-0">
+                            <span class="text-sm font-semibold">
+                                Ik heb <strong>Onderdeel 4 (Officiële Handgebaren)</strong> volledig gelezen en begrepen.
+                            </span>
+                        </label>
+                        <button type="button" id="read-btn-3" data-confirm-idx="3"
+                            class="confirm-read-btn px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs sm:text-sm transition shrink-0 cursor-pointer">
+                            Bevestig dat ik Onderdeel 4 heb gelezen &#10003;
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Knop om door te gaan naar de Toets (vergrendeld tot alle 4 onderdelen gelezen zijn) -->
+                <div class="mt-8 pt-6 border-t border-slate-200 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+                    <div id="quiz-unlock-status" class="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 flex-1">
+                        <strong class="block font-bold">Toets is nog vergrendeld (0/4 gelezen)</strong>
+                        <span class="text-xs">Nog openstaand: <strong>1. Toernooiorganisatie &amp; Wedstrijdtafel, 2. De 9 Toernooi-spelregels, 3. Basiskennis Schoolbasketbal, 4. Officiële Handgebaren</strong>.</span>
+                    </div>
+                    <button type="button" id="btn-start-quiz" disabled
+                        class="w-full lg:w-auto py-3.5 px-7 rounded-xl bg-slate-300 text-slate-500 font-extrabold text-base transition flex items-center justify-center gap-2 cursor-not-allowed shrink-0">
+                        <svg id="btn-start-quiz-lock" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                        </svg>
+                        <span>Start de Toets (20 vragen)</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- SECTIE 3: DE TOETS (20 WILLEKEURIGE VRAGEN, GEEN SPIEKMOGELIJKHEID)     -->
+        <!-- ===================================================================== -->
+        <section id="section-quiz" class="hidden fade-in max-w-3xl mx-auto">
+            <!-- Voortgang & Status -->
+            <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-4 sm:p-5 mb-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold">
+                            Poging #<span id="quiz-attempt-number">1</span>
+                        </span>
+                        <span id="quiz-category-badge" class="px-2.5 py-1 rounded-lg bg-orange-100 text-orange-800 text-xs font-bold">
+                            Categorie
+                        </span>
+                    </div>
+                    <span class="text-sm font-extrabold text-slate-800">
+                        Vraag <span id="quiz-current-num" class="text-orange-600">1</span> van 20
+                    </span>
+                </div>
+                <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+                    <div id="quiz-progress-bar" class="bg-orange-600 h-2.5 rounded-full transition-all duration-300" style="width: 5%"></div>
+                </div>
+            </div>
+
+            <!-- Vraagkaart -->
+            <div class="bg-white rounded-2xl shadow-xl border border-slate-200 p-6 sm:p-8">
+                <h3 id="quiz-question-text" class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug mb-6">
+                    Vraagtekst
+                </h3>
+
+                <!-- Antwoordopties -->
+                <div id="quiz-options-container" class="space-y-3 mb-8" role="radiogroup" aria-label="Antwoordmogelijkheden">
+                </div>
+
+                <!-- Navigatieknoppen onderaan vraag -->
+                <div class="flex items-center justify-between gap-3 pt-4 border-t border-slate-200">
+                    <button type="button" id="btn-prev-question"
+                        class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 font-bold text-sm transition disabled:opacity-40 disabled:pointer-events-none cursor-pointer">
+                        &larr; Vorige
+                    </button>
+
+                    <div class="text-xs text-slate-400 hidden sm:block">
+                        Beantwoord alle 20 vragen (100% nodig om te slagen)
+                    </div>
+
+                    <button type="button" id="btn-next-question"
+                        class="px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow transition cursor-pointer">
+                        Volgende vraag &rarr;
+                    </button>
+
+                    <button type="button" id="btn-submit-quiz"
+                        class="hidden px-6 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-extrabold text-sm shadow-lg shadow-orange-600/25 transition cursor-pointer">
+                        Toets inleveren &amp; Nakijken
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- SECTIE 4A: UITSLAG - NIET GESLAAGD (< 20/20)                          -->
+        <!-- ===================================================================== -->
+        <section id="section-result-fail" class="hidden fade-in max-w-3xl mx-auto">
+            <div class="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden mb-6">
+                <div class="bg-slate-900 p-6 sm:p-8 text-white border-b-4 border-amber-500">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-bold uppercase tracking-wider mb-2">
+                                Nog niet geslaagd
+                            </span>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold">
+                                Je hebt <span id="fail-score" class="text-amber-400">0</span> van de 20 vragen goed
+                            </h2>
+                            <p class="text-slate-300 text-sm mt-1">
+                                Om het certificaat te halen moet je alle 20 vragen (100%) foutloos beantwoorden. Bekijk hieronder je fouten en start een nieuwe poging!
+                            </p>
+                        </div>
+                        <div class="w-20 h-20 rounded-2xl bg-slate-800 border-2 border-amber-500 flex flex-col items-center justify-center shrink-0">
+                            <span id="fail-percentage" class="text-xl font-extrabold text-amber-400">0%</span>
+                            <span class="text-[10px] uppercase tracking-wider text-slate-400">Score</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-6 sm:p-8">
+                    <div class="flex flex-col sm:flex-row gap-3 mb-8">
+                        <button type="button" id="btn-retry-quiz"
+                            class="flex-1 py-3.5 px-5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-extrabold text-sm shadow-lg shadow-orange-600/25 transition cursor-pointer">
+                            Nieuwe poging (20 nieuwe willekeurige vragen)
+                        </button>
+                        <button type="button" id="btn-back-to-learning"
+                            class="py-3.5 px-5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm border border-slate-300 transition cursor-pointer">
+                            Terug naar de leerstof
+                        </button>
+                    </div>
+
+                    <h3 class="text-lg font-extrabold text-slate-900 mb-4 flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>
+                        Overzicht van jouw fout beantwoorde vragen (<span id="wrong-count-label">0</span>)
+                    </h3>
+
+                    <div id="wrong-answers-list" class="space-y-4">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- SECTIE 4B: UITSLAG - GESLAAGD (20/20 = 100%) & PDF CERTIFICAAT        -->
+        <!-- ===================================================================== -->
+        <section id="section-result-pass" class="hidden fade-in max-w-4xl mx-auto">
+            <div class="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+                <div class="bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-700 p-6 sm:p-8 text-white text-center">
+                    <div class="w-16 h-16 rounded-full bg-white/20 mx-auto flex items-center justify-center mb-3">
+                        <svg class="w-9 h-9 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                        </svg>
+                    </div>
+                    <span class="inline-block px-3 py-1 rounded-full bg-white/20 text-xs font-extrabold uppercase tracking-wider mb-2">
+                        100% Score Behaald (20 / 20 goed)
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold">
+                        Gefeliciteerd, <span id="pass-student-name">Student</span>!
+                    </h2>
+                    <p class="text-emerald-100 text-sm sm:text-base max-w-xl mx-auto mt-1">
+                        Je hebt alle 20 vragen foutloos beantwoord en bent nu gecertificeerd om schoolbasketbalwedstrijden te leiden.
+                    </p>
+                </div>
+
+                <div class="p-6 sm:p-8">
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8">
+                        <button type="button" id="btn-download-pdf"
+                            class="w-full sm:w-auto py-4 px-8 rounded-xl bg-orange-600 hover:bg-orange-700 active:scale-[0.99] text-white font-extrabold text-base shadow-xl shadow-orange-600/30 transition flex items-center justify-center gap-3 cursor-pointer">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                            </svg>
+                            <span>Download PDF Certificaat</span>
+                        </button>
+
+                        <button type="button" id="btn-new-practice-after-pass"
+                            class="w-full sm:w-auto py-3.5 px-5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm border border-slate-300 transition cursor-pointer">
+                            Nog een oefenronde doen
+                        </button>
+                    </div>
+
+                    <!-- Officiële Visuele Certificaat Preview (tevens print fallback) -->
+                    <div class="mb-2 text-center text-xs font-bold uppercase tracking-wider text-slate-400">
+                        Voorbeeld van jouw officiële certificaat (A4 Liggend)
+                    </div>
+                    <div id="certificate-print-area" class="border-4 border-slate-900 rounded-xl p-2 bg-slate-50 shadow-inner max-w-3xl mx-auto">
+                        <div class="border-2 border-orange-500 rounded-lg p-6 sm:p-10 bg-white text-center relative overflow-hidden">
+                            <div class="absolute top-0 left-0 w-16 h-16 bg-orange-600 -translate-x-8 -translate-y-8 rotate-45"></div>
+                            <div class="absolute bottom-0 right-0 w-16 h-16 bg-slate-900 translate-x-8 translate-y-8 rotate-45"></div>
+
+                            <p class="text-xs font-extrabold uppercase tracking-[0.2em] text-orange-600 mb-1">
+                                Opleiding Sport en Bewegen • Niveau 3 (Leerjaar 3)
+                            </p>
+                            <h3 class="text-xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-4">
+                                CERTIFICAAT SCHEIDSRECHTER SCHOOLBASKETBAL
+                            </h3>
+
+                            <div class="w-24 h-1 bg-orange-500 mx-auto mb-5 rounded-full"></div>
+
+                            <p class="text-sm text-slate-600 mb-2">Hierbij wordt verklaard dat</p>
+
+                            <div id="cert-preview-name" class="text-2xl sm:text-3xl font-extrabold text-slate-900 border-b-2 border-slate-300 inline-block px-8 pb-1 mb-1">
+                                Naam Student
+                            </div>
+                            <div id="cert-preview-class" class="text-xs font-bold text-slate-500 mb-5">
+                                Klas: SB3A
+                            </div>
+
+                            <p class="text-xs sm:text-sm text-slate-700 max-w-xl mx-auto leading-relaxed mb-7">
+                                de theoretische spelregeltoets basketbal foutloos (<strong>20 van de 20 vragen, 100%</strong>) heeft afgerond en daarmee beschikt over voldoende spelregelkennis om schoolbasketbalwedstrijden zelfstandig en reglementair te leiden.
+                            </p>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-4 border-t border-slate-200 text-xs text-slate-600 items-end">
+                                <div class="text-left">
+                                    <span class="block text-slate-400">Datum behaald:</span>
+                                    <strong id="cert-preview-date" class="text-slate-800 text-sm">03-12-2026</strong>
+                                    <span class="block text-[11px] text-slate-400 mt-1">Certificaat ID: <span id="cert-preview-id" class="font-mono">SB-2026-0000</span></span>
+                                </div>
+
+                                <div class="flex justify-center">
+                                    <div class="w-16 h-16 rounded-full border-2 border-orange-600 bg-orange-50 flex flex-col items-center justify-center text-orange-700 font-extrabold text-[10px] leading-tight rotate-[-6deg] shadow-sm">
+                                        <span>100%</span>
+                                        <span>GESLAAGD</span>
+                                        <span>20 / 20</span>
+                                    </div>
+                                </div>
+
+                                <div class="text-right">
+                                    <div class="border-b border-slate-400 h-8 mb-1"></div>
+                                    <strong class="text-slate-800 block">Handtekening Docent</strong>
+                                    <span class="text-[11px] text-slate-500">Vakgroep Sport &amp; Bewegen</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-900 text-slate-400 text-xs py-4 px-4 text-center border-t border-slate-800 mt-auto">
+        <p>E-Learning &amp; Toetsmodule Schoolbasketbal • MBO Niveau 3 Sport en Bewegen (Leerjaar 3)</p>
+    </footer>
+
+    <!-- ========================================================================= -->
+    <!-- JAVASCRIPT: VOLLEDIGE APPLICATIELOGICA (46 VRAGEN, LEESCHECK & PDF)       -->
+    <!-- ========================================================================= -->
+    <script>
+        (function () {
+            "use strict";
+
+            /**
+             * 1. VRAGENBANK (46 UNIEKE VRAGEN)
+             * Focus op de toernooiorganisatie, wedstrijdtafel en de 9 specifieke toernooi-spelregels,
+             * aangevuld met essentiële basiskennis en handgebaren.
+             */
+            const QUESTION_BANK = [
+                // --- DEEL A: TOERNOOIORGANISATIE & WEDSTRIJDTAFEL (12 VRAGEN) ---
+                {
+                    id: 1,
+                    category: "Toernooiorganisatie",
+                    question: "Op hoeveel velden wordt er tijdens het schoolbasketbaltoernooi tegelijk gespeeld en hoeveel studenten fluiten er per veld?",
+                    options: [
+                        "Op 4 velden tegelijk, met 2 studenten als scheidsrechter per veld (8 scheidsrechters tegelijk actief).",
+                        "Op 2 velden tegelijk, met 4 studenten als scheidsrechter per veld.",
+                        "Op 4 velden tegelijk, met 1 student als scheidsrechter per veld.",
+                        "Op 3 velden tegelijk, met 2 studenten en 1 docent per veld."
+                    ],
+                    correctIndex: 0,
+                    explanation: "Tijdens het toernooi wordt er op 4 velden tegelijk gespeeld en staan op elk veld 2 studenten als scheidsrechter."
+                },
+                {
+                    id: 2,
+                    category: "Toernooiorganisatie",
+                    question: "Hoeveel studenten bemannen tijdens het toernooi de wedstrijdtafel?",
+                    options: [
+                        "2 studenten.",
+                        "1 student.",
+                        "4 studenten (1 per veld).",
+                        "Alleen de docenten."
+                    ],
+                    correctIndex: 0,
+                    explanation: "Er staan telkens 2 studenten bij de wedstrijdtafel om alle centrale taken uit te voeren."
+                },
+                {
+                    id: 3,
+                    category: "Toernooiorganisatie",
+                    question: "Welke 4 taken voeren de 2 studenten bij de wedstrijdtafel uit tijdens het toernooi?",
+                    options: [
+                        "Tijd bijhouden, muziek regelen (start/stopsignaal), wedstrijdbriefjes ophalen en scores verwerken in Tournify.",
+                        "Alleen de muziek aanzetten, water uitdelen, ballen oppompen en de zaal opruimen.",
+                        "Wissels goedkeuren op het veld, gele kaarten uitdelen, tijd bijhouden en coachen.",
+                        "Alleen de scores op een whiteboard schrijven en de fluitjes schoonmaken."
+                    ],
+                    correctIndex: 0,
+                    explanation: "De 2 studenten aan de wedstrijdtafel houden de tijd bij, regelen de muziek, halen de wedstrijdbriefjes op bij de velden en voeren de scores in Tournify in."
+                },
+                {
+                    id: 4,
+                    category: "Toernooiorganisatie",
+                    question: "Welke dubbele functie heeft de muziek die door de wedstrijdtafel wordt geregeld?",
+                    options: [
+                        "De muziek zorgt voor sfeer én dient tegelijk als centraal start- en stopsignaal voor alle wedstrijden.",
+                        "De muziek mag alleen aan tijdens de pauze; tijdens het spelen is het doodstil.",
+                        "De muziek geeft aan wanneer een speler een vrije worp mag nemen.",
+                        "De muziek geeft aan dat de 24-secondenklok bijna afloopt."
+                    ],
+                    correctIndex: 0,
+                    explanation: "De wedstrijdtafel regelt de muziek; het starten en stoppen van de muziek is het officiële start- en stopsignaal voor alle 4 de velden."
+                },
+                {
+                    id: 5,
+                    category: "Toernooiorganisatie",
+                    question: "In welk digitaal toernooisysteem verwerken de studenten van de wedstrijdtafel de uitslagen van de wedstrijdbriefjes?",
+                    options: [
+                        "Tournify.",
+                        "Sportlink.",
+                        "Kahoot.",
+                        "Excel Offline."
+                    ],
+                    correctIndex: 0,
+                    explanation: "De 2 studenten bij de wedstrijdtafel halen de wedstrijdbriefjes op en verwerken de scores direct in Tournify."
+                },
+                {
+                    id: 6,
+                    category: "Toernooiorganisatie",
+                    question: "Blijft tijdens het hele toernooi hetzelfde tweetal studenten achter de wedstrijdtafel zitten?",
+                    options: [
+                        "Nee, studenten wisselen gedurende het toernooi door tussen fluiten op het veld en de wedstrijdtafel.",
+                        "Ja, de 2 beste studenten blijven de hele dag bij de wedstrijdtafel zitten.",
+                        "Nee, na elke 2 minuten wisselen alle spelers en scheidsrechters van veld.",
+                        "Ja, alleen studenten zonder fluitje zitten de hele dag achter de tafel."
+                    ],
+                    correctIndex: 0,
+                    explanation: "Studenten wisselen tijdens het toernooi door, zodat niet de hele tijd hetzelfde tweetal bij de wedstrijdtafel staat en iedereen zowel fluit als tafelt."
+                },
+                {
+                    id: 7,
+                    category: "Toernooiorganisatie",
+                    question: "Wat wordt bedoeld met de instructie dat scheidsrechters 'er kort op moeten zitten'?",
+                    options: [
+                        "Dicht op het spel staan, scherp opletten, direct fluiten bij overtredingen en gelijk aangeven waarvoor je fluit en voor wie de bal is.",
+                        "Op een stoel heel dicht naast de zijlijn gaan zitten tijdens het fluiten.",
+                        "De spelers zo min mogelijk laten spelen door elke 5 seconden af te fluiten.",
+                        "Alleen fluiten als een speler heel hard schreeuwt."
+                    ],
+                    correctIndex: 0,
+                    explanation: "'Kort erop zitten' betekent dicht op de actie bewegen, direct ingrijpen en meteen duidelijk maken waarvoor je fluit en welke kant de bal op gaat."
+                },
+                {
+                    id: 8,
+                    category: "Toernooiorganisatie",
+                    question: "Je fluit tijdens een toernooiwedstrijd voor een overtreding. Welke twee acties moet je direct na je fluitsignaal uitvoeren?",
+                    options: [
+                        "Gelijk aangeven waarvoor je fluit (gebaar/benoemen) én gelijk wijzen voor wie de bal is (speelrichting).",
+                        "Eerst naar de wedstrijdtafel lopen om het te melden en daarna pas naar de spelers kijken.",
+                        "De bal oppakken en zelf naar de basket dribbelen.",
+                        "Wachten tot de aanvoerders onderling hebben overlegd wie de bal krijgt."
+                    ],
+                    correctIndex: 0,
+                    explanation: "Na het fluiten geef je direct met gebaar en stem aan waarvoor je fluit én wijs je meteen de richting aan voor wie de bal is."
+                },
+                {
+                    id: 9,
+                    category: "Toernooiorganisatie",
+                    question: "De muziek stopt vanuit de wedstrijdtafel terwijl een aanvaller op veld 3 net aan een dribbel begint. Wat betekent dit?",
+                    options: [
+                        "De speeltijd van deze ronde is voorbij (stopsignaal); je fluit direct af voor het einde van de wedstrijd.",
+                        "Er is een technische storing; je laat gewoon doorspelen tot iemand scoort.",
+                        "Het is tijd voor een verplichte time-out van 3 minuten.",
+                        "Alleen veld 1 moet stoppen, veld 3 mag doorspelen."
+                    ],
+                    correctIndex: 0,
+                    explanation: "De muziek is het officiële start- en stopsignaal van het toernooi. Zodra de muziek stopt, is de wedstrijd afgelopen."
+                },
+                {
+                    id: 10,
+                    category: "Toernooiorganisatie",
+                    question: "Waarom is het ophalen van de wedstrijdbriefjes direct na afloop van een speelronde door de wedstrijdtafel zo belangrijk?",
+                    options: [
+                        "Zodat de scores direct in Tournify verwerkt kunnen worden en de volgende ronde op tijd kan starten.",
+                        "Omdat de briefjes anders wegwaaien door de airconditioning.",
+                        "Zodat de scheidsrechters de briefjes mee naar huis kunnen nemen.",
+                        "Omdat alleen de winnende ploeg het briefje mag inleveren."
+                    ],
+                    correctIndex: 0,
+                    explanation: "De 2 studenten van de wedstrijdtafel halen de wedstrijdbriefjes op bij alle 4 de velden om de uitslagen direct in Tournify te verwerken."
+                },
+                {
+                    id: 11,
+                    category: "Toernooiorganisatie",
+                    question: "Hoeveel studenten zijn er tijdens een speelronde in totaal actief in een officiële toernooifunctie (scheidsrechters + wedstrijdtafel samen)?",
+                    options: [
+                        "10 studenten (8 scheidsrechters op de 4 velden + 2 studenten bij de wedstrijdtafel).",
+                        "6 studenten (4 scheidsrechters + 2 bij de wedstrijdtafel).",
+                        "8 studenten (6 scheidsrechters + 2 bij de wedstrijdtafel).",
+                        "12 studenten (8 scheidsrechters + 4 bij de wedstrijdtafel)."
+                    ],
+                    correctIndex: 0,
+                    explanation: "4 velden × 2 scheidsrechters = 8 scheidsrechters, plus 2 studenten aan de wedstrijdtafel maakt samen 10 studenten."
+                },
+                {
+                    id: 12,
+                    category: "Toernooiorganisatie",
+                    question: "Wat doe je als je tijdens het toernooi net een ronde hebt gefloten en volgens het rooster nu aan de beurt bent voor de wedstrijdtafel?",
+                    options: [
+                        "Je wisselt netjes door met het tweetal dat bij de wedstrijdtafel zat, zodat zij het veld op kunnen om te fluiten.",
+                        "Je blijft gewoon op je eigen veld staan omdat je dat veld nu gewend bent.",
+                        "Je gaat op de tribune zitten tot het toernooi voorbij is.",
+                        "Je geeft je fluitje aan een speler van het winnende team."
+                    ],
+                    correctIndex: 0,
+                    explanation: "Tijdens het toernooi wordt er doorgewisseld tussen de velden en de wedstrijdtafel, zodat niet steeds hetzelfde tweetal bij de tafel zit."
+                },
+
+                // --- DEEL B: DE 9 TOERNOOI-SPELREGELS (20 VRAGEN) ---
+                {
+                    id: 13,
+                    category: "Toernooi-spelregels",
+                    question: "Een leerling dribbelt richting de basket, stopt en pakt de bal met twee handen vast. Omdat niemand vrij loopt, stuitert hij de bal opnieuw op de grond en dribbelt verder. Wat fluit je?",
+                    options: [
+                        "Second dribble (tweemaal dribbelen); overtreding, bal uitnemen voor de tegenstander.",
+                        "Up and down; vrije worp voor de tegenstander.",
+                        "Doorspelen, dit mag zolang je binnen 3 seconden past.",
+                        "Back court; sprongbal in het midden."
+                    ],
+                    correctIndex: 0,
+                    explanation: "Na het stoppen van een dribbel mag een speler niet opnieuw beginnen met dribbelen. Dit is een 'second dribble' (overtreding)."
+                },
+                {
+                    id: 14,
+                    category: "Toernooi-spelregels",
+                    question: "Een speler stuitert de bal tijdens het dribbelen met twee handen tegelijk op de vloer. Hoe noemen we deze overtreding op het toernooi?",
+                    options: [
+                        "Second dribble; direct fluiten en bal uitnemen achter de lijn voor de tegenstander.",
+                        "Uit de handen slaan; doorspelen.",
+                        "Grove overtreding; 2 vrije worpen voor de tegenstander.",
+                        "Onder de knie / voetbal; sprongbal."
+                    ],
+                    correctIndex: 0,
+                    explanation: "Dribbelen met twee handen tegelijk of opnieuw starten na een gestopte dribbel valt onder 'second dribble' en levert balbezit voor de tegenpartij op."
+                },
+                {
+                    id: 15,
+                    category: "Toernooi-spelregels",
+                    question: "Een aanvaller houdt de bal vast voor zijn lichaam. Een verdediger slaat de bal met een snelle, schone tik uit de handen van de aanvaller zonder zijn armen te raken. Wat beslis je?",
+                    options: [
+                        "Doorspelen! Uit de handen slaan mag tijdens het toernooi zolang er geen fysiek contact is.",
+                        "Direct fluiten voor fysiek contact; bal voor de aanvaller.",
+                        "Direct fluiten voor een grove overtreding; vrije worp voor de aanvaller.",
+                        "Fluiten voor een sprongbal."
+                    ],
+                    correctIndex: 0,
+                    explanation: "Volgens de toernooiregels mag je de bal schoon uit de handen van een tegenstander slaan, mits je daarbij geen fysiek contact maakt."
+                },
+                {
+                    id: 16,
+                    category: "Toernooi-spelregels",
+                    question: "Wanneer is 'uit de handen slaan' NIET toegestaan tijdens het schoolbasketbaltoernooi?",
+                    options: [
+                        "Wanneer de verdediger daarbij op de handen, polsen of armen van de tegenstander slaat (fysiek contact).",
+                        "Het is nooit toegestaan om de bal uit iemands handen te slaan.",
+                        "Alleen wanneer de aanvaller op zijn eigen verdedigingshelft staat.",
+                        "Alleen in de laatste minuut van de wedstrijd."
+                    ],
+                    correctIndex: 0,
+                    explanation: "Uit de handen slaan mag alleen als je zuiver de bal raakt. Zodra je de armen of handen van de speler raakt, overtreed je de regel 'geen fysiek contact'."
+                },
+                {
+                    id: 17,
+                    category: "Toernooi-spelregels",
+                    question: "Team Rood is op de aanvalshelft en zoekt een opening. Onder druk van de verdediging dribbelt de speler van Team Rood terug over de middenlijn naar zijn eigen verdedigingshelft. Wat fluit je?",
+                    options: [
+                        "Back court (terugspelen naar eigen helft); overtreding, bal voor de tegenstander.",
+                        "Up and down; bal voor de tegenstander.",
+                        "Doorspelen, een dribbelaar mag altijd terug naar zijn eigen helft.",
+                        "Second dribble; vrije worp voor de tegenstander."
+                    ],
+                    correctIndex: 0,
+                    explanation: "Zodra de aanvallende partij op de aanvalshelft is, mag de bal niet teruggespeeld of teruggedribbeld worden naar de eigen helft ('back court')."
+                },
+                {
+                    id: 18,
+                    category: "Toernooi-spelregels",
+                    question: "Team Blauw valt aan op de aanvalshelft. Een aanvaller passt de bal terug over de middenlijn naar zijn eigen verdedigingshelft waar een medespeler hem oppakt. Wat is de juiste beslissing?",
+                    options: [
+                        "Back court! Je fluit direct af voor terugspelen over de middenlijn en geeft de bal aan de tegenstander.",
+                        "Doorspelen zolang niemand de bal met zijn voet raakt.",
+                        "Grove overtreding; 1 vrije worp voor de tegenstander.",
+                        "De bal moet opnieuw worden uitgenomen onder de eigen basket."
+                    ],
+                    correctIndex: 0,
+                    explanation: "Het terugspelen van de bal van de aanvalshelft naar de eigen verdedigingshelft is een 'back court'-overtreding."
+                },
+                {
+                    id: 19,
+                    category: "Toernooi-spelregels",
+                    question: "Een aanvaller springt met de bal in zijn handen omhoog voor een sprongschot, ziet dat hij geblokt gaat worden, houdt de bal vast en landt weer met beide voeten op de vloer. Hoe heet deze overtreding?",
+                    options: [
+                        "Up and down (op en neer springen met de bal zonder los te laten); bal voor de tegenstander.",
+                        "Second dribble; bal voor de tegenstander.",
+                        "Back court; bal voor de tegenstander.",
+                        "Toegestane schijnbeweging; doorspelen."
+                    ],
+                    correctIndex: 0,
+                    explanation: "Omhoog springen met de bal en weer neerkomen zonder de bal te hebben losgelaten heet 'up and down' en is een overtreding."
+                },
+                {
+                    id: 20,
+                    category: "Toernooi-spelregels",
+                    question: "Wat moet een speler die met de bal omhoog springt doen om een 'up and down'-overtreding te voorkomen?",
+                    options: [
+                        "De bal in de lucht loslaten (schieten of passen) voordat hij weer met zijn voeten op de grond landt.",
+                        "De bal tijdens het landen hard op de grond stuiteren.",
+                        "Met één voet tegelijk landen.",
+                        "De bal achter zijn rug doorgeven nadat hij geland is."
+                    ],
+                    correctIndex: 0,
+                    explanation: "Als je met de bal in je handen opspringt, moet de bal je handen verlaten hebben voordat je weer op de vloer landt."
+                },
+                {
+                    id: 21,
+                    category: "Toernooi-spelregels",
+                    question: "De bal gaat over de zijlijn uit. Een leerling wil de bal snel uitnemen, maar gaat met één voet precies op de witte zijlijn staan terwijl hij de bal ingooit. Wat beslis je?",
+                    options: [
+                        "Foutieve inname: je moet de bal altijd achter de lijn uitnemen. Het balbezit gaat naar de tegenstander.",
+                        "Doorspelen, één voet op de lijn is toegestaan bij een inname.",
+                        "Je geeft de speler een grove overtreding en 2 vrije worpen.",
+                        "Je laat de inname 3 keer opnieuw doen tot het lukt."
+                    ],
+                    correctIndex: 0,
+                    explanation: "De regel luidt: 'Bal uitnemen achter de lijn'. De voeten moeten volledig achter de lijn blijven tijdens het ingooien."
+                },
+                {
+                    id: 22,
+                    category: "Toernooi-spelregels",
+                    question: "Waar en hoe wordt het spel hervat nadat een team een geldig velddoelpunt (score) heeft gemaakt?",
+                    options: [
+                        "Het team dat de score tegen kreeg neemt de bal uit vanachter de achterlijn onder de basket.",
+                        "Beide teams gaan terug naar het midden voor een nieuwe sprongbal.",
+                        "Het team dat heeft gescoord mag de bal opnieuw uitnemen vanaf de zijlijn.",
+                        "De scheidsrechter gooit de bal vanaf de middenlijn omhoog."
+                    ],
+                    correctIndex: 0,
+                    explanation: "De toernooiregel is: 'Gescoord is onder de basket uitnemen'. De verdedigende ploeg stapt achter de achterlijn onder de basket en passt de bal het veld in."
+                },
+                {
+                    id: 23,
+                    category: "Toernooi-spelregels",
+                    question: "Moet de scheidsrechter na een geldige score eerst de bal aanraken voordat het andere team onder de basket mag uitnemen?",
+                    options: [
+                        "Nee, na een score mag de verdedigende partij de bal direct achter de achterlijn onder de basket uitnemen.",
+                        "Ja, de scheidsrechter moet de bal altijd eerst vasthouden en aangeven.",
+                        "Alleen als het een driepunter was.",
+                        "Ja, anders telt het doelpunt niet."
+                    ],
+                    correctIndex: 0,
+                    explanation: "Na een score neemt de tegenstander de bal direct uit achter de achterlijn onder de basket zonder tussenkomst van de scheidsrechter."
+                },
+                {
+                    id: 24,
+                    category: "Toernooi-spelregels",
+                    question: "Hoe streng ben je tijdens het schoolbasketbaltoernooi op lichamelijk contact tussen spelers?",
+                    options: [
+                        "Heel streng: de regel is 'geen fysiek contact'. Duwen, vasthouden of op de arm slaan fluit je direct af.",
+                        "Alleen harde overtredingen waarbij iemand valt fluit je af; duwen en trekken hoort erbij.",
+                        "Fysiek contact mag zolang je binnen de driepuntslijn staat.",
+                        "Je laat de spelers zelf bepalen of iets een fout was."
+                    ],
+                    correctIndex: 0,
+                    explanation: "Voor het toernooi geldt expliciet: 'Geen fysiek contact'. Je zit er kort op en fluit contact direct af."
+                },
+                {
+                    id: 25,
+                    category: "Toernooi-spelregels",
+                    question: "Tijdens een pass raakt de bal het scheenbeen (onder de knie) van een verdediger. De verdediger zegt: 'Ik deed het niet expres!' Wat beslis je volgens de toernooiregels?",
+                    options: [
+                        "Onder de knie = voetbal! Je fluit direct af voor voetbal en geeft de bal aan de tegenstander.",
+                        "Je laat doorspelen omdat het niet opzettelijk was.",
+                        "Je geeft de verdediger een gele kaart.",
+                        "Je geeft de aanvallende partij 2 vrije worpen."
+                    ],
+                    correctIndex: 0,
+                    explanation: "De toernooiregel is heel duidelijk: 'Onder de knie = voetbal'. Raakt de bal het been onder de knie, dan is het voetbal."
+                },
+                {
+                    id: 26,
+                    category: "Toernooi-spelregels",
+                    question: "Een speler probeert een lage pass te onderscheppen, maar de bal raakt zijn bovenbeen (ruim boven de knie). Hoe beoordeel je dit volgens de regel 'Onder de knie = voetbal'?",
+                    options: [
+                        "Boven de knie is geen voetbal; het spel gaat gewoon door (mits er geen fysiek contact was).",
+                        "Ook boven de knie is altijd voetbal.",
+                        "Dat is een grove overtreding en levert 2 vrije worpen op.",
+                        "Dat is een back court-overtreding."
+                    ],
+                    correctIndex: 0,
+                    explanation: "De grens ligt duidelijk bij de knie: alleen onder de knie is voetbal."
+                },
+                {
+                    id: 27,
+                    category: "Toernooi-spelregels",
+                    question: "Wat is volgens de toernooiregels de straf wanneer een speler een grove overtreding maakt (bijvoorbeeld iemand hard duwen of gevaarlijk op de arm slaan)?",
+                    options: [
+                        "Grove overtreding = vrije worp voor de speler op wie de overtreding werd gemaakt.",
+                        "Alleen een mondelinge waarschuwing zonder gevolgen.",
+                        "De bal wordt in het midden opgegooid voor een sprongbal.",
+                        "Het hele team moet 2 minuten van het veld af."
+                    ],
+                    correctIndex: 0,
+                    explanation: "De toernooiregel luidt: 'Grove overtreding = vrije worp'."
+                },
+                {
+                    id: 28,
+                    category: "Toernooi-spelregels",
+                    question: "Een speler breekt alleen door naar de basket. Een verdediger trekt hem van achteren hard aan zijn shirt naar achteren om de score te voorkomen. Wat beslis je?",
+                    options: [
+                        "Grove overtreding: direct fluiten voor fysiek contact en een vrije worp toekennen aan de aanvaller.",
+                        "Slimme verdedigende actie; doorspelen.",
+                        "Alleen uitnemen vanaf de middenlijn zonder vrije worp.",
+                        "Second dribble."
+                    ],
+                    correctIndex: 0,
+                    explanation: "Een speler van achteren vastgrijpen of hard afstoppen is een grove overtreding en levert een vrije worp op."
+                },
+                {
+                    id: 29,
+                    category: "Toernooi-spelregels",
+                    question: "Welke van onderstaande acties is tijdens het schoolbasketbaltoernooi WEL toegestaan?",
+                    options: [
+                        "De bal schoon uit de handen van een tegenstander slaan zonder zijn armen of lichaam te raken.",
+                        "Met de bal omhoog springen en weer op de vloer landen zonder te passen of te schieten.",
+                        "De bal vanaf de aanvalshelft terugdribbelen naar je eigen verdedigingshelft.",
+                        "Met één voet op de zijlijn staan tijdens het uitnemen van de bal."
+                    ],
+                    correctIndex: 0,
+                    explanation: "Uit de handen slaan mag (zolang er geen fysiek contact is). Up and down, back court en op de lijn staan bij uitnemen zijn overtredingen."
+                },
+                {
+                    id: 30,
+                    category: "Toernooi-spelregels",
+                    question: "Een aanvaller stopt met dribbelen, wacht 2 seconden met de bal in zijn handen en begint dan opnieuw te dribbelen. Welke term roep je direct na het fluiten?",
+                    options: [
+                        "'Second dribble!' (en je wijst naar de speelrichting van de tegenpartij).",
+                        "'Back court!'",
+                        "'Up and down!'",
+                        "'Voetbal!'"
+                    ],
+                    correctIndex: 0,
+                    explanation: "Opnieuw dribbelen nadat de dribbel is gestopt heet 'second dribble'."
+                },
+                {
+                    id: 31,
+                    category: "Toernooi-spelregels",
+                    question: "Een leerling vangt de bal op de aanvalshelft, springt op voor een pass, bedenkt zich in de lucht en komt weer neer met de bal nog in zijn handen. Welke term hoort hierbij?",
+                    options: [
+                        "'Up and down!'",
+                        "'Second dribble!'",
+                        "'Back court!'",
+                        "'Uit de handen slaan!'"
+                    ],
+                    correctIndex: 0,
+                    explanation: "Opspringen met de bal en weer neerkomen zonder de bal te hebben losgelaten heet 'up and down'."
+                },
+                {
+                    id: 32,
+                    category: "Toernooi-spelregels",
+                    question: "Na een score van Team Geel pakt een speler van Team Zwart de bal direct op, stapt achter de achterlijn onder de basket en passt de bal het veld in. Een tegenstander protesteert omdat de scheidsrechter de bal nog niet heeft aangeraakt. Wat doe je?",
+                    options: [
+                        "Je laat gewoon doorspelen! Gescoord is direct onder de basket uitnemen.",
+                        "Je fluit af en geeft de bal weer aan Team Geel.",
+                        "Je geeft Team Zwart een grove overtreding.",
+                        "Je legt het spel stil voor een sprongbal."
+                    ],
+                    correctIndex: 0,
+                    explanation: "Na een score mag de verdedigende ploeg direct achter de achterlijn onder de basket uitnemen."
+                },
+
+                // --- DEEL C: BASISKENNIS & OFFICIËLE HANDGEBAREN (14 VRAGEN) ---
+                {
+                    id: 33,
+                    category: "Officiële Handgebaren",
+                    question: "Je ziet een overtreding zoals 'second dribble', 'back court' of 'voetbal' en je fluit. Hoe steek je je arm omhoog om de klok te stoppen / overtreding aan te geven?",
+                    options: [
+                        "Eén arm recht omhoog met een open hand en gestrekte vingers.",
+                        "Eén arm recht omhoog met een gebalde vuist.",
+                        "Beide armen gekruist boven je hoofd.",
+                        "Je handen op je rug houden."
+                    ],
+                    correctIndex: 0,
+                    explanation: "Bij een spelregelovertreding (geen lichamelijk contact) steek je één arm recht omhoog met een open hand."
+                },
+                {
+                    id: 34,
+                    category: "Officiële Handgebaren",
+                    question: "Je fluit voor fysiek contact (bijvoorbeeld duwen of vasthouden) of een grove overtreding. Hoe steek je je arm omhoog?",
+                    options: [
+                        "Eén arm recht omhoog met een gebalde vuist.",
+                        "Eén arm recht omhoog met een open hand.",
+                        "Je wijst met twee vingers naar de grond.",
+                        "Je maakt een golfbeweging met beide armen."
+                    ],
+                    correctIndex: 0,
+                    explanation: "Een gebalde vuist recht omhoog is het officiële teken voor een fout (fysiek contact / grove overtreding)."
+                },
+                {
+                    id: 35,
+                    category: "Officiële Handgebaren",
+                    question: "Welk handgebaar maak je om aan iedereen op het veld duidelijk te maken dat er een 'second dribble' is gemaakt?",
+                    options: [
+                        "Beide platte, open handen om en om op en neer bewegen (dribbelbeweging).",
+                        "Beide vuisten om elkaar heen draaien.",
+                        "Met je wijsvinger naar je voet wijzen.",
+                        "Een T vormen met je handen."
+                    ],
+                    correctIndex: 0,
+                    explanation: "Het op-en-neer bewegen van beide open handen is het gebaar voor een dubbele dribbel (second dribble)."
+                },
+                {
+                    id: 36,
+                    category: "Officiële Handgebaren",
+                    question: "Welk handgebaar hoort bij een loopfout of 'up and down'?",
+                    options: [
+                        "Beide gebalde vuisten om elkaar heen draaien voor de borst.",
+                        "Beide open handen op en neer bewegen.",
+                        "Met één hand naar de basket wijzen.",
+                        "Je armen wijd spreiden."
+                    ],
+                    correctIndex: 0,
+                    explanation: "Draaiende vuisten voor de borst geven een loopovertreding (zoals lopen met de bal of 'up and down') aan."
+                },
+                {
+                    id: 37,
+                    category: "Officiële Handgebaren",
+                    question: "Hoe geef je met een handgebaar aan dat er 'voetbal' (bal onder de knie) is gemaakt?",
+                    options: [
+                        "Je wijst met je wijsvinger duidelijk naar je eigen voet of onderbeen en wijst daarna de speelrichting aan.",
+                        "Je maakt een schopbeweging richting de speler.",
+                        "Je draait je vuisten om elkaar heen.",
+                        "Je steekt drie vingers omhoog."
+                    ],
+                    correctIndex: 0,
+                    explanation: "Na het fluiten met open hand omhoog wijs je naar je voet/onderbeen om aan te geven dat de bal onder de knie is geraakt."
+                },
+                {
+                    id: 38,
+                    category: "Officiële Handgebaren",
+                    question: "Hoe geef je met een armgebaar aan dat een team 'back court' (terugspelen over de middenlijn) heeft begaan?",
+                    options: [
+                        "Een zwaaiende beweging met je arm van voor naar achter maken.",
+                        "Je handen op je hoofd leggen.",
+                        "Beide armen recht omhoog steken.",
+                        "Met twee handen op je knieën slaan."
+                    ],
+                    correctIndex: 0,
+                    explanation: "Een zwaaiende armbeweging van voor naar achter laat visueel zien dat de bal terug over de middenlijn is gespeeld."
+                },
+                {
+                    id: 39,
+                    category: "Basiskennis Schoolbasketbal",
+                    question: "Hoeveel punten is een geldig schot waard als de schutter vóór zijn sprong met één voet achter de driepuntslijn stond, maar met zijn andere voet op de driepuntslijn?",
+                    options: [
+                        "2 punten (beide voeten moeten volledig achter de lijn staan voor een driepunter).",
+                        "3 punten.",
+                        "1 punt.",
+                        "0 punten, het is een lijnovertreding."
+                    ],
+                    correctIndex: 0,
+                    explanation: "Raakt een voet de driepuntslijn bij de afzet, dan telt de score voor 2 punten."
+                },
+                {
+                    id: 40,
+                    category: "Basiskennis Schoolbasketbal",
+                    question: "Hoeveel punten is een benutte vrije worp waard?",
+                    options: [
+                        "1 punt.",
+                        "2 punten.",
+                        "3 punten.",
+                        "Afhankelijk van waar de overtreding was: 1 of 2 punten."
+                    ],
+                    correctIndex: 0,
+                    explanation: "Elke raak geschoten vrije worp levert altijd 1 punt op."
+                },
+                {
+                    id: 41,
+                    category: "Basiskennis Schoolbasketbal",
+                    question: "Hoeveel passen mag een speler maximaal zetten nadat hij de bal tijdens het rennen heeft gevangen zonder verder te dribbelen?",
+                    options: [
+                        "Maximaal 2 passen (contacten met de vloer) om te stoppen, te passen of te schieten.",
+                        "Maximaal 3 passen, net als bij handbal.",
+                        "Maximaal 4 passen.",
+                        "Onbeperkt, zolang hij niet in de bucket komt."
+                    ],
+                    correctIndex: 0,
+                    explanation: "In het basketbal mag je na het vangen of beëindigen van een dribbel maximaal 2 passen zetten; bij een 3e pas is het een loopfout."
+                },
+                {
+                    id: 42,
+                    category: "Basiskennis Schoolbasketbal",
+                    question: "De bal stuitert tijdens het spel precies op de witte zijlijn. Is de bal in of uit?",
+                    options: [
+                        "Uit! De zijlijnen en achterlijnen horen niet bij het speelveld.",
+                        "In, zolang de bal niet helemaal over de lijn heen is.",
+                        "In, alleen bij de achterlijn is de lijn uit.",
+                        "Alleen uit als de scheidsrechter op de lijn staat."
+                    ],
+                    correctIndex: 0,
+                    explanation: "In het basketbal zijn de grenslijnen onderdeel van het buitengebied. Bal op de lijn = uitbal."
+                },
+                {
+                    id: 43,
+                    category: "Basiskennis Schoolbasketbal",
+                    question: "Tijdens een aanval staan jullie met 2 studenten als scheidsrechter op het veld. Wat is de beste positieverdeling?",
+                    options: [
+                        "Diagonaal verdelen: één scheidsrechter staat op de achterlijn onder de basket (Lead) en de ander staat schuin achter de aanval (Trail).",
+                        "Samen naast elkaar op de middenlijn blijven staan.",
+                        "Allebei onder dezelfde basket gaan staan.",
+                        "Achter de spelers aan rennen in het midden van het veld."
+                    ],
+                    correctIndex: 0,
+                    explanation: "Door diagonaal te staan (Lead op de achterlijn en Trail schuin achter de aanval) houden jullie samen het hele veld en alle spelers tussen jullie in."
+                },
+                {
+                    id: 44,
+                    category: "Officiële Handgebaren",
+                    question: "Hoe geef je als scheidsrechter met een handgebaar aan dat een score van 2 punten telt?",
+                    options: [
+                        "Eén hand omhoog met 2 vingers opgestoken en de pols naar beneden knikken.",
+                        "Beide vuisten omhoog steken.",
+                        "Met twee armen wijzen naar de middenlijn.",
+                        "Een kruis maken met je onderarmen."
+                    ],
+                    correctIndex: 0,
+                    explanation: "Voor 2 punten steek je één hand met 2 vingers omhoog en knik je de pols."
+                },
+                {
+                    id: 45,
+                    category: "Basiskennis Schoolbasketbal",
+                    question: "Twee tegenstanders grijpen tegelijk de bal vast en houden deze beiden stevig vast zonder dat één van hen de bal los krijgt ('held ball'). Wat doe je?",
+                    options: [
+                        "Je fluit af voor een sprongbalsituatie en geeft een inname vanaf de dichtstbijzijnde zijlijn.",
+                        "Je laat ze 10 seconden trekken en duwen tot iemand wint.",
+                        "Je geeft beide spelers een grove overtreding.",
+                        "Je geeft 2 vrije worpen aan de verdediging."
+                    ],
+                    correctIndex: 0,
+                    explanation: "Als twee spelers de bal tegelijk klemvast hebben, fluit je direct af en laat je uitnemen vanaf de zijlijn."
+                },
+                {
+                    id: 46,
+                    category: "Officiële Handgebaren",
+                    question: "Welk gebaar maak je direct na het fluiten om aan te geven voor wie de bal is?",
+                    options: [
+                        "Met een gestrekte arm horizontaal wijzen in de aanvalsrichting van het team dat de bal krijgt.",
+                        "Naar de schoenen van de aanvoerder wijzen.",
+                        "Beide handen op je hoofd leggen.",
+                        "Zonder wijzen weglopen naar de achterlijn."
+                    ],
+                    correctIndex: 0,
+                    explanation: "Met een gestrekte arm wijs je duidelijk in de speelrichting van het team dat de bal mag uitnemen."
+                }
+            ];
+
+            const SECTION_NAMES = [
+                "1. Toernooiorganisatie & Wedstrijdtafel",
+                "2. De 9 Toernooi-spelregels",
+                "3. Basiskennis Schoolbasketbal",
+                "4. Officiële Handgebaren"
+            ];
+
+            /**
+             * 2. CENTRALE APPLICATIESTATE
+             */
+            const appState = {
+                studentName: "",
+                studentClass: "",
+                activeTab: 0,
+                readSections: [false, false, false, false],
+                attemptNumber: 0,
+                currentQuestions: [],
+                userAnswers: [],
+                currentQuestionIndex: 0,
+                certificateId: "",
+                completionDate: ""
+            };
+
+            /**
+             * 3. HULPFUNCTIES (SHUFFLE, TOAST, SECTIE-WISSEL)
+             */
+            function shuffleArray(array) {
+                const copy = array.slice();
+                for (let i = copy.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    const temp = copy[i];
+                    copy[i] = copy[j];
+                    copy[j] = temp;
+                }
+                return copy;
+            }
+
+            function showToast(message, type) {
+                const toast = document.getElementById("toast-message");
+                const text = document.getElementById("toast-text");
+                if (!toast || !text) return;
+
+                text.textContent = message;
+                toast.classList.remove(
+                    "hidden",
+                    "bg-red-50", "border-red-300", "text-red-800",
+                    "bg-amber-50", "border-amber-300", "text-amber-900",
+                    "bg-emerald-50", "border-emerald-300", "text-emerald-900"
+                );
+
+                if (type === "error") {
+                    toast.classList.add("bg-red-50", "border-red-300", "text-red-800");
+                } else if (type === "success") {
+                    toast.classList.add("bg-emerald-50", "border-emerald-300", "text-emerald-900");
+                } else {
+                    toast.classList.add("bg-amber-50", "border-amber-300", "text-amber-900");
+                }
+
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+
+            function hideToast() {
+                const toast = document.getElementById("toast-message");
+                if (toast) {
+                    toast.classList.add("hidden");
+                }
+            }
+
+            function showSection(sectionKey) {
+                const sectionIds = [
+                    "section-welcome",
+                    "section-learning",
+                    "section-quiz",
+                    "section-result-fail",
+                    "section-result-pass"
+                ];
+
+                sectionIds.forEach(function (id) {
+                    const el = document.getElementById(id);
+                    if (el) el.classList.add("hidden");
+                });
+
+                const map = {
+                    welcome: "section-welcome",
+                    learning: "section-learning",
+                    quiz: "section-quiz",
+                    fail: "section-result-fail",
+                    pass: "section-result-pass"
+                };
+
+                const target = document.getElementById(map[sectionKey]);
+                if (target) {
+                    target.classList.remove("hidden");
+                }
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+
+            /**
+             * 4. STARTSCHERM & STUDENTGEGEVENS
+             */
+            function handleStudentFormSubmit(event) {
+                event.preventDefault();
+                const nameInput = document.getElementById("student-name");
+                const classInput = document.getElementById("student-class");
+
+                const nameVal = nameInput.value.trim();
+                const classVal = classInput.value.trim();
+
+                if (nameVal.length < 2) {
+                    showToast("Vul eerst jouw volledige voor- en achternaam in.", "warning");
+                    nameInput.focus();
+                    return;
+                }
+                if (classVal.length < 1) {
+                    showToast("Vul eerst jouw klas of opleidingsgroep in.", "warning");
+                    classInput.focus();
+                    return;
+                }
+
+                appState.studentName = nameVal;
+                appState.studentClass = classVal;
+
+                document.getElementById("display-student-name").textContent = nameVal;
+                document.getElementById("display-student-class").textContent = "Klas: " + classVal;
+                const headerBadge = document.getElementById("header-student-info");
+                headerBadge.classList.remove("hidden");
+                headerBadge.classList.add("flex");
+
+                hideToast();
+                switchTab(0);
+                updateReadingProgressUI();
+                showSection("learning");
+            }
+
+            function handleChangeUser() {
+                hideToast();
+                showSection("welcome");
+            }
+
+            /**
+             * 5. LEERMODULE TABBLADEN & VERPLICHTE LEESBEVESTIGING
+             */
+            function switchTab(tabIndex) {
+                appState.activeTab = tabIndex;
+                updateTabStyles();
+
+                const panels = document.querySelectorAll(".tab-panel");
+                panels.forEach(function (panel, idx) {
+                    if (idx === tabIndex) {
+                        panel.classList.remove("hidden");
+                    } else {
+                        panel.classList.add("hidden");
+                    }
+                });
+            }
+
+            function updateTabStyles() {
+                const buttons = document.querySelectorAll(".tab-btn");
+                buttons.forEach(function (btn, idx) {
+                    const isActive = idx === appState.activeTab;
+                    const isRead = appState.readSections[idx];
+                    const badge = document.getElementById("tab-check-" + idx);
+
+                    if (isActive) {
+                        btn.className = "tab-btn px-4 py-2.5 rounded-xl text-sm font-bold transition bg-slate-900 text-white shadow-sm cursor-pointer flex items-center gap-2";
+                    } else if (isRead) {
+                        btn.className = "tab-btn px-4 py-2.5 rounded-xl text-sm font-bold transition bg-emerald-50 text-emerald-900 border border-emerald-300 hover:bg-emerald-100 cursor-pointer flex items-center gap-2";
+                    } else {
+                        btn.className = "tab-btn px-4 py-2.5 rounded-xl text-sm font-bold transition bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer flex items-center gap-2";
+                    }
+
+                    if (badge) {
+                        if (isRead) {
+                            badge.innerHTML = "&#10003;";
+                            badge.className = "w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[11px] font-extrabold";
+                        } else {
+                            badge.textContent = String(idx + 1);
+                            badge.className = isActive
+                                ? "w-5 h-5 rounded-full border border-slate-500 flex items-center justify-center text-[11px]"
+                                : "w-5 h-5 rounded-full border border-slate-400 flex items-center justify-center text-[11px]";
+                        }
+                    }
+                });
+            }
+
+            function handleReadCheckboxChange(idx) {
+                const checkbox = document.getElementById("read-checkbox-" + idx);
+                if (!checkbox) return;
+                appState.readSections[idx] = checkbox.checked;
+                updateReadingProgressUI();
+
+                if (checkbox.checked) {
+                    advanceAfterConfirm(idx);
+                }
+            }
+
+            function handleConfirmButtonClick(idx) {
+                const checkbox = document.getElementById("read-checkbox-" + idx);
+                if (checkbox) {
+                    checkbox.checked = true;
+                }
+                appState.readSections[idx] = true;
+                updateReadingProgressUI();
+                advanceAfterConfirm(idx);
+            }
+
+            function advanceAfterConfirm(idx) {
+                const nextUnread = appState.readSections.findIndex(function (read) {
+                    return !read;
+                });
+
+                if (nextUnread !== -1) {
+                    switchTab(nextUnread);
+                    const learningSection = document.getElementById("section-learning");
+                    if (learningSection) {
+                        learningSection.scrollIntoView({ behavior: "smooth", block: "start" });
+                    }
+                } else {
+                    showToast("Alle 4 de onderdelen zijn bevestigd als gelezen (4/4)! Je kunt nu de toets starten.", "success");
+                }
+            }
+
+            function updateReadingProgressUI() {
+                const completedCount = appState.readSections.filter(Boolean).length;
+                const total = appState.readSections.length;
+
+                const progressText = document.getElementById("reading-progress-text");
+                const progressBar = document.getElementById("reading-progress-bar");
+                if (progressText) {
+                    progressText.textContent = completedCount + " van de " + total + " onderdelen gelezen";
+                }
+                if (progressBar) {
+                    progressBar.style.width = ((completedCount / total) * 100) + "%";
+                }
+
+                appState.readSections.forEach(function (isRead, idx) {
+                    const box = document.getElementById("read-box-" + idx);
+                    const btn = document.getElementById("read-btn-" + idx);
+                    if (!box || !btn) return;
+
+                    if (isRead) {
+                        box.className = "mt-6 p-4 sm:p-5 rounded-xl bg-emerald-950 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-2 border-emerald-500 transition";
+                        btn.className = "confirm-read-btn px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition shrink-0 cursor-pointer";
+                        btn.innerHTML = "Gelezen &#10003;";
+                    } else {
+                        box.className = "mt-6 p-4 sm:p-5 rounded-xl bg-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-slate-700 transition";
+                        btn.className = "confirm-read-btn px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs sm:text-sm transition shrink-0 cursor-pointer";
+                        btn.innerHTML = idx < 3
+                            ? "Bevestig dat ik Onderdeel " + (idx + 1) + " heb gelezen &rarr;"
+                            : "Bevestig dat ik Onderdeel 4 heb gelezen &#10003;";
+                    }
+                });
+
+                updateTabStyles();
+
+                const startBtn = document.getElementById("btn-start-quiz");
+                const lockIcon = document.getElementById("btn-start-quiz-lock");
+                const statusBox = document.getElementById("quiz-unlock-status");
+
+                if (!startBtn || !lockIcon || !statusBox) return;
+
+                if (completedCount === total) {
+                    startBtn.disabled = false;
+                    startBtn.className = "w-full lg:w-auto py-3.5 px-7 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-extrabold text-base shadow-lg shadow-emerald-600/25 transition flex items-center justify-center gap-2 cursor-pointer shrink-0";
+                    lockIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>';
+
+                    statusBox.className = "text-sm text-emerald-900 bg-emerald-50 border border-emerald-300 rounded-xl px-4 py-3 flex-1";
+                    statusBox.innerHTML =
+                        '<strong class="block font-bold">Alle 4 onderdelen zijn gelezen en bevestigd (4/4)!</strong>' +
+                        '<span class="text-xs">De toets is ontgrendeld. Klik op de groene knop om te starten met 20 willekeurige vragen.</span>';
+                } else {
+                    startBtn.disabled = true;
+                    startBtn.className = "w-full lg:w-auto py-3.5 px-7 rounded-xl bg-slate-300 text-slate-500 font-extrabold text-base transition flex items-center justify-center gap-2 cursor-not-allowed shrink-0";
+                    lockIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>';
+
+                    const missingNames = SECTION_NAMES.filter(function (_, idx) {
+                        return !appState.readSections[idx];
+                    });
+
+                    statusBox.className = "text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 flex-1";
+                    statusBox.innerHTML =
+                        '<strong class="block font-bold">Toets is nog vergrendeld (' + completedCount + '/4 gelezen)</strong>' +
+                        '<span class="text-xs">Nog te bevestigen: <strong>' + missingNames.join(", ") + '</strong>.</span>';
+                }
+            }
+
+            /**
+             * 6. TOETS LOGICA (20 WILLEKEURIGE VRAGEN + GESCHUDDE ANTWOORDEN)
+             */
+            function startNewQuiz() {
+                if (!appState.readSections.every(Boolean)) {
+                    showToast("Lees en bevestig eerst alle 4 de onderdelen voordat je de toets start.", "warning");
+                    return;
+                }
+
+                hideToast();
+                appState.attemptNumber += 1;
+                appState.currentQuestionIndex = 0;
+
+                // Selecteer 20 willekeurige vragen via Fisher-Yates shuffle
+                const selectedRawQuestions = shuffleArray(QUESTION_BANK).slice(0, 20);
+
+                // Schud ook de 4 antwoordopties per vraag en bewaar de nieuwe juiste index
+                appState.currentQuestions = selectedRawQuestions.map(function (q) {
+                    const indexedOptions = q.options.map(function (text, idx) {
+                        return {
+                            text: text,
+                            isCorrect: idx === q.correctIndex
+                        };
+                    });
+                    const shuffledOptions = shuffleArray(indexedOptions);
+                    const newCorrectIndex = shuffledOptions.findIndex(function (opt) {
+                        return opt.isCorrect;
+                    });
+
+                    return {
+                        id: q.id,
+                        category: q.category,
+                        question: q.question,
+                        options: shuffledOptions.map(function (o) { return o.text; }),
+                        correctIndex: newCorrectIndex,
+                        explanation: q.explanation
+                    };
+                });
+
+                appState.userAnswers = new Array(20).fill(null);
+
+                document.getElementById("quiz-attempt-number").textContent = String(appState.attemptNumber);
+                renderCurrentQuestion();
+                showSection("quiz");
+            }
+
+            function renderCurrentQuestion() {
+                const idx = appState.currentQuestionIndex;
+                const q = appState.currentQuestions[idx];
+                const total = appState.currentQuestions.length;
+
+                document.getElementById("quiz-current-num").textContent = String(idx + 1);
+                document.getElementById("quiz-category-badge").textContent = q.category;
+                document.getElementById("quiz-question-text").textContent = (idx + 1) + ". " + q.question;
+
+                const progressPercent = ((idx + 1) / total) * 100;
+                document.getElementById("quiz-progress-bar").style.width = progressPercent + "%";
+
+                const optionsContainer = document.getElementById("quiz-options-container");
+                optionsContainer.innerHTML = "";
+
+                const optionLetters = ["A", "B", "C", "D"];
+
+                q.options.forEach(function (optText, optIdx) {
+                    const isSelected = appState.userAnswers[idx] === optIdx;
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.setAttribute("role", "radio");
+                    btn.setAttribute("aria-checked", isSelected ? "true" : "false");
+
+                    btn.className = isSelected
+                        ? "w-full text-left p-4 rounded-xl border-2 border-orange-600 bg-orange-50/80 text-slate-900 font-semibold transition flex items-start gap-3.5 shadow-sm cursor-pointer"
+                        : "w-full text-left p-4 rounded-xl border-2 border-slate-200 hover:border-orange-300 hover:bg-slate-50 text-slate-700 font-medium transition flex items-start gap-3.5 cursor-pointer";
+
+                    const badgeSpan = document.createElement("span");
+                    badgeSpan.className = "w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 mt-0.5 " +
+                        (isSelected ? "bg-orange-600 text-white" : "bg-slate-200 text-slate-700");
+                    badgeSpan.textContent = optionLetters[optIdx];
+
+                    const textSpan = document.createElement("span");
+                    textSpan.className = "text-sm sm:text-base leading-snug";
+                    textSpan.textContent = optText;
+
+                    btn.appendChild(badgeSpan);
+                    btn.appendChild(textSpan);
+
+                    btn.addEventListener("click", function () {
+                        appState.userAnswers[idx] = optIdx;
+                        hideToast();
+                        renderCurrentQuestion();
+                    });
+
+                    optionsContainer.appendChild(btn);
+                });
+
+                const btnPrev = document.getElementById("btn-prev-question");
+                const btnNext = document.getElementById("btn-next-question");
+                const btnSubmit = document.getElementById("btn-submit-quiz");
+
+                btnPrev.disabled = idx === 0;
+
+                if (idx === total - 1) {
+                    btnNext.classList.add("hidden");
+                    btnSubmit.classList.remove("hidden");
+                } else {
+                    btnNext.classList.remove("hidden");
+                    btnSubmit.classList.add("hidden");
+                }
+            }
+
+            function handlePrevQuestion() {
+                if (appState.currentQuestionIndex > 0) {
+                    appState.currentQuestionIndex -= 1;
+                    hideToast();
+                    renderCurrentQuestion();
+                }
+            }
+
+            function handleNextQuestion() {
+                if (appState.userAnswers[appState.currentQuestionIndex] === null) {
+                    showToast("Kies eerst een antwoord voordat je doorgaat naar de volgende vraag.", "warning");
+                    return;
+                }
+                if (appState.currentQuestionIndex < appState.currentQuestions.length - 1) {
+                    appState.currentQuestionIndex += 1;
+                    hideToast();
+                    renderCurrentQuestion();
+                }
+            }
+
+            function evaluateQuiz() {
+                const firstUnanswered = appState.userAnswers.findIndex(function (ans) {
+                    return ans === null;
+                });
+
+                if (firstUnanswered !== -1) {
+                    appState.currentQuestionIndex = firstUnanswered;
+                    renderCurrentQuestion();
+                    showToast("Je hebt vraag " + (firstUnanswered + 1) + " nog niet beantwoord. Vul alle 20 vragen in.", "warning");
+                    return;
+                }
+
+                hideToast();
+                let score = 0;
+                const wrongItems = [];
+
+                appState.currentQuestions.forEach(function (q, idx) {
+                    const chosenIdx = appState.userAnswers[idx];
+                    if (chosenIdx === q.correctIndex) {
+                        score += 1;
+                    } else {
+                        wrongItems.push({
+                            questionNumber: idx + 1,
+                            category: q.category,
+                            question: q.question,
+                            userAnswer: q.options[chosenIdx],
+                            correctAnswer: q.options[q.correctIndex],
+                            explanation: q.explanation
+                        });
+                    }
+                });
+
+                if (score === 20) {
+                    prepareCertificateData();
+                    showSection("pass");
+                } else {
+                    renderFailScreen(score, wrongItems);
+                    showSection("fail");
+                }
+            }
+
+            function renderFailScreen(score, wrongItems) {
+                document.getElementById("fail-score").textContent = String(score);
+                document.getElementById("fail-percentage").textContent = Math.round((score / 20) * 100) + "%";
+                document.getElementById("wrong-count-label").textContent = String(wrongItems.length);
+
+                const listContainer = document.getElementById("wrong-answers-list");
+                listContainer.innerHTML = "";
+
+                wrongItems.forEach(function (item) {
+                    const card = document.createElement("div");
+                    card.className = "p-5 rounded-xl bg-red-50/60 border border-red-200 space-y-2.5";
+
+                    const headerDiv = document.createElement("div");
+                    headerDiv.className = "flex items-center justify-between gap-2";
+                    const catSpan = document.createElement("span");
+                    catSpan.className = "text-xs font-extrabold uppercase tracking-wider text-red-700";
+                    catSpan.textContent = "Vraag " + item.questionNumber + " • " + item.category;
+                    headerDiv.appendChild(catSpan);
+
+                    const qP = document.createElement("p");
+                    qP.className = "font-bold text-slate-900 text-sm sm:text-base";
+                    qP.textContent = item.question;
+
+                    const answersDiv = document.createElement("div");
+                    answersDiv.className = "text-xs sm:text-sm space-y-1 pt-1";
+
+                    const userP = document.createElement("p");
+                    userP.className = "text-red-700";
+                    userP.innerHTML = "<strong>Jouw antwoord:</strong> ";
+                    userP.appendChild(document.createTextNode(item.userAnswer));
+
+                    const correctP = document.createElement("p");
+                    correctP.className = "text-emerald-800";
+                    correctP.innerHTML = "<strong>Juiste antwoord:</strong> ";
+                    correctP.appendChild(document.createTextNode(item.correctAnswer));
+
+                    answersDiv.appendChild(userP);
+                    answersDiv.appendChild(correctP);
+
+                    const expDiv = document.createElement("div");
+                    expDiv.className = "p-3 rounded-lg bg-white border border-slate-200 text-xs sm:text-sm text-slate-700 mt-2";
+                    expDiv.innerHTML = '<strong class="text-slate-900">Toelichting:</strong> ';
+                    expDiv.appendChild(document.createTextNode(item.explanation));
+
+                    card.appendChild(headerDiv);
+                    card.appendChild(qP);
+                    card.appendChild(answersDiv);
+                    card.appendChild(expDiv);
+
+                    listContainer.appendChild(card);
+                });
+            }
+
+            /**
+             * 7. CERTIFICAAT DATA & PDF GENERATOR (jsPDF + PRINT FALLBACK)
+             */
+            function prepareCertificateData() {
+                const now = new Date();
+                const day = String(now.getDate()).padStart(2, "0");
+                const month = String(now.getMonth() + 1).padStart(2, "0");
+                const year = now.getFullYear();
+                appState.completionDate = day + "-" + month + "-" + year;
+
+                const randomCode = Math.floor(1000 + Math.random() * 9000);
+                appState.certificateId = "SB-" + year + "-" + randomCode;
+
+                document.getElementById("pass-student-name").textContent = appState.studentName;
+                document.getElementById("cert-preview-name").textContent = appState.studentName;
+                document.getElementById("cert-preview-class").textContent = "Klas / Groep: " + appState.studentClass;
+                document.getElementById("cert-preview-date").textContent = appState.completionDate;
+                document.getElementById("cert-preview-id").textContent = appState.certificateId;
+            }
+
+            function generatePDFCertificate() {
+                try {
+                    if (!window.jspdf || !window.jspdf.jsPDF) {
+                        showToast("PDF-generator offline: we openen nu de afdrukweergave zodat je het certificaat als PDF kunt opslaan.", "warning");
+                        window.print();
+                        return;
+                    }
+
+                    const jsPDF = window.jspdf.jsPDF;
+                    const doc = new jsPDF({
+                        orientation: "landscape",
+                        unit: "mm",
+                        format: "a4"
+                    });
+
+                    const pageWidth = 297;
+                    const pageHeight = 210;
+
+                    // Witte achtergrond
+                    doc.setFillColor(255, 255, 255);
+                    doc.rect(0, 0, pageWidth, pageHeight, "F");
+
+                    // Donkerblauw buitenkader
+                    doc.setDrawColor(15, 23, 42);
+                    doc.setLineWidth(2.5);
+                    doc.rect(10, 10, pageWidth - 20, pageHeight - 20);
+
+                    // Basketbal-oranje binnenkader
+                    doc.setDrawColor(234, 88, 12);
+                    doc.setLineWidth(1);
+                    doc.rect(14, 14, pageWidth - 28, pageHeight - 28);
+
+                    // Hoekaccenten
+                    doc.setFillColor(234, 88, 12);
+                    doc.triangle(14, 14, 34, 14, 14, 34, "F");
+                    doc.setFillColor(15, 23, 42);
+                    doc.triangle(pageWidth - 14, pageHeight - 14, pageWidth - 34, pageHeight - 14, pageWidth - 14, pageHeight - 34, "F");
+
+                    // Subtitel
+                    doc.setFont("helvetica", "bold");
+                    doc.setFontSize(11);
+                    doc.setTextColor(234, 88, 12);
+                    doc.text("OPLEIDING SPORT EN BEWEGEN  •  NIVEAU 3 (LEERJAAR 3)", pageWidth / 2, 33, { align: "center" });
+
+                    // Hoofdtitel
+                    doc.setFont("helvetica", "bold");
+                    doc.setFontSize(23);
+                    doc.setTextColor(15, 23, 42);
+                    doc.text("CERTIFICAAT SCHEIDSRECHTER SCHOOLBASKETBAL", pageWidth / 2, 47, { align: "center" });
+
+                    // Scheidingslijn
+                    doc.setDrawColor(234, 88, 12);
+                    doc.setLineWidth(1.2);
+                    doc.line(pageWidth / 2 - 45, 53, pageWidth / 2 + 45, 53);
+
+                    // Introductie
+                    doc.setFont("helvetica", "normal");
+                    doc.setFontSize(12);
+                    doc.setTextColor(71, 85, 105);
+                    doc.text("Hierbij wordt officieel verklaard dat", pageWidth / 2, 68, { align: "center" });
+
+                    // Naam student
+                    doc.setFont("helvetica", "bold");
+                    doc.setFontSize(28);
+                    doc.setTextColor(15, 23, 42);
+                    doc.text(appState.studentName, pageWidth / 2, 85, { align: "center" });
+
+                    const nameWidth = Math.max(90, doc.getTextWidth(appState.studentName) + 24);
+                    doc.setDrawColor(148, 163, 184);
+                    doc.setLineWidth(0.6);
+                    doc.line(pageWidth / 2 - nameWidth / 2, 89, pageWidth / 2 + nameWidth / 2, 89);
+
+                    // Klas
+                    doc.setFont("helvetica", "bold");
+                    doc.setFontSize(11);
+                    doc.setTextColor(100, 116, 139);
+                    doc.text("Klas / Groep: " + appState.studentClass, pageWidth / 2, 97, { align: "center" });
+
+                    // Verklaring
+                    doc.setFont("helvetica", "normal");
+                    doc.setFontSize(12);
+                    doc.setTextColor(51, 65, 85);
+                    const statementText =
+                        "de theoretische spelregeltoets basketbal foutloos (20 van de 20 vragen, 100%) heeft afgerond\n" +
+                        "en daarmee beschikt over voldoende spelregelkennis en inzicht om\n" +
+                        "schoolbasketbalwedstrijden zelfstandig en reglementair te leiden.";
+                    doc.text(statementText, pageWidth / 2, 113, { align: "center", lineHeightFactor: 1.45 });
+
+                    // Stempel midden onder
+                    const badgeX = pageWidth / 2;
+                    const badgeY = 160;
+                    doc.setFillColor(255, 237, 213);
+                    doc.setDrawColor(234, 88, 12);
+                    doc.setLineWidth(1.2);
+                    doc.circle(badgeX, badgeY, 15, "FD");
+
+                    doc.setDrawColor(15, 23, 42);
+                    doc.setLineWidth(0.4);
+                    doc.circle(badgeX, badgeY, 12.5, "S");
+
+                    doc.setFont("helvetica", "bold");
+                    doc.setFontSize(9);
+                    doc.setTextColor(194, 65, 12);
+                    doc.text("100%", badgeX, badgeY - 3, { align: "center" });
+                    doc.setFontSize(7.5);
+                    doc.text("GESLAAGD", badgeX, badgeY + 2, { align: "center" });
+                    doc.setFontSize(6.5);
+                    doc.setTextColor(15, 23, 42);
+                    doc.text("20 / 20 GOED", badgeX, badgeY + 6.5, { align: "center" });
+
+                    // Datum & Certificaat ID linksonder
+                    doc.setFont("helvetica", "normal");
+                    doc.setFontSize(10);
+                    doc.setTextColor(100, 116, 139);
+                    doc.text("Datum behaald:", 32, 154);
+
+                    doc.setFont("helvetica", "bold");
+                    doc.setFontSize(11);
+                    doc.setTextColor(15, 23, 42);
+                    doc.text(appState.completionDate, 32, 160);
+
+                    doc.setFont("helvetica", "normal");
+                    doc.setFontSize(9);
+                    doc.setTextColor(100, 116, 139);
+                    doc.text("Certificaatnummer: " + appState.certificateId, 32, 168);
+
+                    // Handtekeninglijn rechtsonder
+                    doc.setDrawColor(100, 116, 139);
+                    doc.setLineWidth(0.6);
+                    doc.line(pageWidth - 95, 160, pageWidth - 32, 160);
+
+                    doc.setFont("helvetica", "bold");
+                    doc.setFontSize(10);
+                    doc.setTextColor(15, 23, 42);
+                    doc.text("Handtekening Docent", pageWidth - 63.5, 166, { align: "center" });
+
+                    doc.setFont("helvetica", "normal");
+                    doc.setFontSize(9);
+                    doc.setTextColor(100, 116, 139);
+                    doc.text("Vakgroep Sport & Bewegen", pageWidth - 63.5, 171, { align: "center" });
+
+                    const safeName = appState.studentName.replace(/[^a-zA-Z0-9_-]/g, "_");
+                    doc.save("Certificaat_Scheidsrechter_Basketbal_" + safeName + ".pdf");
+
+                    showToast("Jouw PDF-certificaat is gedownload!", "success");
+                } catch (err) {
+                    console.error("Fout bij genereren PDF:", err);
+                    showToast("De PDF kon niet direct worden gedownload. We openen de printweergave zodat je hem kunt opslaan als PDF.", "warning");
+                    window.print();
+                }
+            }
+
+            /**
+             * 8. EVENT LISTENERS KOPPELEN BIJ LADEN VAN DE PAGINA
+             */
+            function initApp() {
+                // Toast sluitknop
+                const btnCloseToast = document.getElementById("btn-close-toast");
+                if (btnCloseToast) {
+                    btnCloseToast.addEventListener("click", hideToast);
+                }
+
+                // Startformulier & wijzig-knop
+                const studentForm = document.getElementById("student-form");
+                if (studentForm) {
+                    studentForm.addEventListener("submit", handleStudentFormSubmit);
+                }
+
+                const btnChangeUser = document.getElementById("btn-change-user");
+                if (btnChangeUser) {
+                    btnChangeUser.addEventListener("click", handleChangeUser);
+                }
+
+                // Tabbladknoppen
+                document.querySelectorAll(".tab-btn").forEach(function (btn) {
+                    btn.addEventListener("click", function () {
+                        const tabIdx = parseInt(btn.getAttribute("data-tab"), 10);
+                        if (!isNaN(tabIdx)) {
+                            switchTab(tabIdx);
+                        }
+                    });
+                });
+
+                // Leesbevestiging checkboxes
+                document.querySelectorAll(".read-checkbox").forEach(function (cb) {
+                    cb.addEventListener("change", function () {
+                        const idx = parseInt(cb.getAttribute("data-read-idx"), 10);
+                        if (!isNaN(idx)) {
+                            handleReadCheckboxChange(idx);
+                        }
+                    });
+                });
+
+                // Leesbevestiging knoppen
+                document.querySelectorAll(".confirm-read-btn").forEach(function (btn) {
+                    btn.addEventListener("click", function () {
+                        const idx = parseInt(btn.getAttribute("data-confirm-idx"), 10);
+                        if (!isNaN(idx)) {
+                            handleConfirmButtonClick(idx);
+                        }
+                    });
+                });
+
+                // Toets start- en navigatieknoppen
+                const btnStartQuiz = document.getElementById("btn-start-quiz");
+                if (btnStartQuiz) {
+                    btnStartQuiz.addEventListener("click", startNewQuiz);
+                }
+
+                const btnPrev = document.getElementById("btn-prev-question");
+                if (btnPrev) {
+                    btnPrev.addEventListener("click", handlePrevQuestion);
+                }
+
+                const btnNext = document.getElementById("btn-next-question");
+                if (btnNext) {
+                    btnNext.addEventListener("click", handleNextQuestion);
+                }
+
+                const btnSubmit = document.getElementById("btn-submit-quiz");
+                if (btnSubmit) {
+                    btnSubmit.addEventListener("click", evaluateQuiz);
+                }
+
+                // Herkansing & terug naar leerstof
+                const btnRetry = document.getElementById("btn-retry-quiz");
+                if (btnRetry) {
+                    btnRetry.addEventListener("click", startNewQuiz);
+                }
+
+                const btnBackToLearning = document.getElementById("btn-back-to-learning");
+                if (btnBackToLearning) {
+                    btnBackToLearning.addEventListener("click", function () {
+                        hideToast();
+                        showSection("learning");
+                    });
+                }
+
+                const btnPracticeAfterPass = document.getElementById("btn-new-practice-after-pass");
+                if (btnPracticeAfterPass) {
+                    btnPracticeAfterPass.addEventListener("click", startNewQuiz);
+                }
+
+                // PDF certificaat download
+                const btnDownloadPdf = document.getElementById("btn-download-pdf");
+                if (btnDownloadPdf) {
+                    btnDownloadPdf.addEventListener("click", generatePDFCertificate);
+                }
+            }
+
+            if (document.readyState === "loading") {
+                document.addEventListener("DOMContentLoaded", initApp);
+            } else {
+                initApp();
+            }
+        })();
+    </script>
+</body>
+</html>
