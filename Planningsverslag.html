@@ -46,7 +46,7 @@ canvas{width:100%;height:auto;border:1px solid var(--bd);border-radius:6px;touch
 #msg{font-size:13px;color:var(--mu)}
 </style></head><body>
 <header><h1>🏐 Planningsverslag generator <small style="font-weight:400;color:var(--mu)">B1K1 · Aanbieden van een les of training</small></h1>
-<button onclick="nieuweLes()" title="Start een nieuwe lege les">📄 Nieuwe les</button><button onclick="opslaanBestand()" title="Sla deze les op als bestand op je computer">💾 Opslaan</button><button onclick="$('#openFile').click()" title="Open een eerder opgeslagen lesbestand">📂 Openen</button><input type="file" id="openFile" accept=".json,.pvles" style="display:none" onchange="openBestand(event)"><button class="p" onclick="exportDocx()">⬇ Word (.docx)</button><button onclick="printPdf(false)">PDF / afdrukken</button><button onclick="printPdf(true)" title="Print alleen het lesvoorbereidingsformulier op 1 liggende pagina voor op je klembord">📋 Leskaart (alleen LVF)</button><span id="msg"></span></header>
+<button onclick="nieuweLes()" title="Start een nieuwe lege les">📄 Nieuwe les</button><button onclick="opslaanBestand()" title="Sla deze les op als bestand op je computer">💾 Opslaan</button><button onclick="$('#openFile').click()" title="Open een eerder opgeslagen lesbestand">📂 Openen</button><input type="file" id="openFile" accept=".json,.pvles" style="display:none" onchange="openBestand(event)"><button class="p" onclick="exportDocx(false)">⬇ Word (.docx)</button><button onclick="exportDocx(true)" title="Download alleen het lesvoorbereidingsformulier als liggend Word-bestand voor op je klembord">📋 Leskaart (alleen LVF)</button><span id="msg"></span></header>
 <main>
 <div class="card"><h2>Voorblad</h2><div class="g" id="f-voor"></div></div>
 <div class="card"><h2>Hoofdstuk 1: Beginsituatie van de doelgroep</h2>
@@ -86,8 +86,7 @@ canvas{width:100%;height:auto;border:1px solid var(--bd);border-radius:6px;touch
 </div>
 </div></div>
 <div id="dlg" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:40;align-items:center;justify-content:center"><div class="card" style="max-width:360px;width:90%;margin:0"><p id="dm" style="margin:0 0 8px"></p><input id="di"><div class="bar"><button class="p" id="dok">OK</button><button id="dno">Annuleren</button></div></div></div>
-<div id="print" style="display:none"></div>
-<style>@page{size:A4 portrait;margin:7mm}@page port{size:A4 portrait;margin:7mm}@page land{size:A4 landscape;margin:6mm}@media print{html,body{margin:0!important;padding:0!important;width:100%!important;background:#fff}body>*:not(#print){display:none!important}#print{display:block!important;margin:0;padding:0;width:100%;color:#000;background:#fff;font:10.5pt/1.35 Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}#print h1{font-size:22pt;text-align:center;color:#1F3864;margin:6px 0}#print h2{font-size:15.5pt;color:#1F3864;border-bottom:2px solid #1F3864;padding-bottom:2px;margin:0 0 8px}#print h3{font-size:12pt;background:#D9E2F3;color:#1F3864;padding:3px 7px;margin:10px 0 0;border:1px solid #000;border-bottom:0}#print table{border-collapse:collapse;width:100%;margin-bottom:5px;table-layout:fixed}#print td,#print th{border:1px solid #000;padding:4px 6px;vertical-align:top;font-size:10pt;word-wrap:break-word}#print th{background:#E8EEF7;text-align:left}#print td.l{width:30%;font-weight:bold;background:#F2F5FA}#print img{max-width:100%;max-height:125mm;width:auto;height:auto}#print tr{break-inside:avoid;page-break-inside:avoid}.port{page:port;width:100%}.pb{break-before:page;page-break-before:always}.land{page:land;break-before:page;page-break-before:always;width:100%}.land-first{page:land;width:100%}#print .cover p{font-size:12.5pt}}#dlg.on{display:flex!important}</style>
+<style>#dlg.on{display:flex!important}</style>
 
 <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
 <script>
@@ -763,7 +762,7 @@ function redraw(){cx.fillStyle=D.bg;cx.fillRect(0,0,cv.width,cv.height);
 /* ---------- Export ---------- */
 function flash(t){$("#msg").textContent=t;setTimeout(()=>$("#msg").textContent="",9000)}
 function secs(){return H1.map(([t,fs],i)=>({t,rows:[...(i?[]:[["Naam",S.v.naam],["Klas",S.v.klas]]),...fs.map(([k,l])=>[l,S.h[k]])]}))}
-async function exportDocx(){
+async function exportDocx(onlyLvf=false){
  if(!window.docx){flash("Word-bibliotheek niet geladen (internet nodig).");return}
  const{Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell,WidthType,ImageRun,PageOrientation,ShadingType,AlignmentType,PageBreak,HeadingLevel}=docx;
  const P=(t,o={})=>new Paragraph({alignment:o.c?AlignmentType.CENTER:undefined,spacing:{after:o.a??80},children:String(t??"").split("\n").map((l,i)=>new TextRun({text:l,bold:o.b,size:o.s||22,break:i?1:0}))});
@@ -771,10 +770,7 @@ async function exportDocx(){
  const C=(kids,w,sh)=>new TableCell({width:{size:w,type:WidthType.DXA},shading:sh?{type:ShadingType.CLEAR,color:"auto",fill:sh}:undefined,margins:{top:60,bottom:60,left:100,right:100},children:kids});
  const T=(cols,rows)=>new Table({width:{size:cols.reduce((a,b)=>a+b,0),type:WidthType.DXA},columnWidths:cols,rows});
  const v=S.v;
- const cover=[P("Proeve van Bekwaamheid",{b:1,s:40,c:1,a:200}),P("Kerntaak 1 Basis (B1K1)",{b:1,s:32,c:1,a:120}),P("“Aanbieden van een les of training”",{b:1,s:28,c:1,a:120}),P("Planningsverslag",{b:1,s:44,c:1,a:600}),
-  ...VOOR.map(([k,l])=>P(l+": "+(v[k]||""),{s:26,a:160})),P("",{a:400}),HP("Inhoud",HeadingLevel.HEADING_2),P("Hoofdstuk 1: Beginsituatie van de doelgroep"),P("Hoofdstuk 2: Lesvoorbereidingsformulier (LVF)"),new Paragraph({children:[new PageBreak()]})];
- const ch1=[HP("Hoofdstuk 1: Beginsituatie van de doelgroep",HeadingLevel.HEADING_1)];
- secs().forEach(s=>{ch1.push(HP(s.t,HeadingLevel.HEADING_2));ch1.push(T([3000,6026],s.rows.map(([l,x])=>new TableRow({children:[C([P(l,{b:1})],3000,"E8EEF7"),C([P(x||"")],6026)]}))));ch1.push(P("",{a:60}))});
+ const sumMins=S.rows.reduce((acc,r)=>acc+parseMins(r.tijd),0);
  const cols=[1200,4100,5200,3458];
  const hd=[["Tijd"],["Bewegingsopdracht","Wat ga ik doen?"],["Organisatie","Hoe regel ik het?"],["Aanwijzingen en hulp"]];
  const tr=[new TableRow({tableHeader:true,children:hd.map((t,i)=>C([P(t[0],{b:1,a:0}),...(t[1]?[P(t[1],{s:18,a:0})]:[])],cols[i],"D9E2F3"))})];
@@ -788,12 +784,31 @@ async function exportDocx(){
   if(r.veil){aanwKids.push(P("Veiligheid:",{b:1,a:20}));aanwKids.push(P(r.veil))}
   tr.push(new TableRow({cantSplit:true,children:[C([P("Opdracht "+(i+1),{b:1,a:0}),P(r.tijd)],cols[0]),C(opdKids,cols[1]),C(org,cols[2]),C(aanwKids,cols[3])]}))
  });
- const lv=[HP("Hoofdstuk 2: Lesvoorbereidingsformulier (LVF)",HeadingLevel.HEADING_1),HP("Lesdoelstelling",HeadingLevel.HEADING_2),P("De SB-deelnemers kunnen "+(S.doel||"")),HP("Lesopzet",HeadingLevel.HEADING_2),T(cols,tr)];
  const hs=(id,nm,sz,col,ol)=>({id,name:nm,basedOn:"Normal",next:"Normal",quickFormat:true,run:{size:sz,bold:true,color:col},paragraph:{spacing:{before:240,after:120},outlineLevel:ol}});
- const doc=new Document({styles:{default:{document:{run:{font:"Arial",size:22}}},paragraphStyles:[hs("Heading1","Heading 1",32,"1F3864",0),hs("Heading2","Heading 2",26,"2E74B5",1)]},
-  sections:[{children:[...cover,...ch1]},{properties:{page:{size:{orientation:PageOrientation.LANDSCAPE}}},children:lv}]});
+ const styles={default:{document:{run:{font:"Arial",size:22}}},paragraphStyles:[hs("Heading1","Heading 1",32,"1F3864",0),hs("Heading2","Heading 2",26,"2E74B5",1)]};
+ let doc;
+ if(onlyLvf){
+  const meta=[S.h.opdracht||"Les",v.naam,v.klas,sumMins?`Totale tijd: ${sumMins} min`:""].filter(Boolean).join(" · ");
+  const lvCard=[
+   HP("Lesvoorbereidingsformulier (LVF)",HeadingLevel.HEADING_1),
+   P(meta,{b:1,s:22,a:120}),
+   HP("Lesdoelstelling",HeadingLevel.HEADING_2),
+   P("De SB-deelnemers kunnen "+(S.doel||""),{a:140}),
+   HP("Lesopzet",HeadingLevel.HEADING_2),
+   T(cols,tr)
+  ];
+  doc=new Document({styles,sections:[{properties:{page:{size:{orientation:PageOrientation.LANDSCAPE},margin:{top:567,right:567,bottom:567,left:567}}},children:lvCard}]});
+ }else{
+  const cover=[P("Proeve van Bekwaamheid",{b:1,s:40,c:1,a:200}),P("Kerntaak 1 Basis (B1K1)",{b:1,s:32,c:1,a:120}),P("“Aanbieden van een les of training”",{b:1,s:28,c:1,a:120}),P("Planningsverslag",{b:1,s:44,c:1,a:600}),
+   ...VOOR.map(([k,l])=>P(l+": "+(v[k]||""),{s:26,a:160})),P("",{a:400}),HP("Inhoud",HeadingLevel.HEADING_2),P("Hoofdstuk 1: Beginsituatie van de doelgroep"),P("Hoofdstuk 2: Lesvoorbereidingsformulier (LVF)"),new Paragraph({children:[new PageBreak()]})];
+  const ch1=[HP("Hoofdstuk 1: Beginsituatie van de doelgroep",HeadingLevel.HEADING_1)];
+  secs().forEach(s=>{ch1.push(HP(s.t,HeadingLevel.HEADING_2));ch1.push(T([3000,6026],s.rows.map(([l,x])=>new TableRow({children:[C([P(l,{b:1})],3000,"E8EEF7"),C([P(x||"")],6026)]}))));ch1.push(P("",{a:60}))});
+  const lv=[HP("Hoofdstuk 2: Lesvoorbereidingsformulier (LVF)",HeadingLevel.HEADING_1),HP("Lesdoelstelling",HeadingLevel.HEADING_2),P("De SB-deelnemers kunnen "+(S.doel||"")),HP("Lesopzet",HeadingLevel.HEADING_2),T(cols,tr)];
+  doc=new Document({styles,sections:[{children:[...cover,...ch1]},{properties:{page:{size:{orientation:PageOrientation.LANDSCAPE}}},children:lv}]});
+ }
  let blob;try{blob=await Packer.toBlob(doc)}catch(e){flash("Word maken mislukt: "+((e&&e.message)||e));return}
- const filename="Planningsverslag_"+(v.naam||"student").replace(/\W+/g,"_")+".docx";
+ const base=(v.naam||"student").replace(/\W+/g,"_");
+ const filename=(onlyLvf?"Leskaart_LVF_":"Planningsverslag_")+base+".docx";
  try{
   const url=URL.createObjectURL(blob);
   const a=document.createElement("a");
@@ -802,19 +817,7 @@ async function exportDocx(){
   document.body.appendChild(a);
   a.click();
   setTimeout(()=>{document.body.removeChild(a);URL.revokeObjectURL(url)},1000);
-  flash("Word-bestand gedownload ✔");
+  flash((onlyLvf?"Leskaart (LVF)":"Planningsverslag")+" gedownload als Word ✔");
  }catch(e){flash("Download mislukt: "+((e&&e.message)||e))}}
-function printPdf(onlyLvf){const e=esc,br=s=>e(s).replace(/\n/g,"<br>"),v=S.v;
- const sumMins=S.rows.reduce((acc,r)=>acc+parseMins(r.tijd),0);
- const lvfBlock=`<h2>Lesvoorbereidingsformulier (LVF) — ${e(S.h.opdracht||"Les")} <small style="font-weight:normal;font-size:10pt">(${e(v.naam||"")}${v.klas?" · "+e(v.klas):""}${sumMins?" · Totale tijd: "+sumMins+" min":""})</small></h2><h3>Lesdoelstelling</h3><table><tr><td>De SB-deelnemers kunnen ${br(S.doel)}</td></tr></table><h3>Lesopzet</h3><table><tr><th style="width:10%">Tijd</th><th style="width:27%">Bewegingsopdracht<br><small>Wat ga ik doen?</small></th><th style="width:38%">Organisatie<br><small>Hoe regel ik het?</small></th><th>Aanwijzingen en hulp</th></tr>`+S.rows.map((r,i)=>`<tr><td><b>Opdracht ${i+1}</b><br>${e(r.tijd)}</td><td>${br(r.opd)}${r.diff?`<br><br><b>Variatie / differentiatie:</b><br>${br(r.diff)}`:""}</td><td>${r.img?`<img src="${r.img}"><br>`:""}${br(r.org)}</td><td>${br(r.aanw)}${r.veil?`<br><br><b>Veiligheid:</b><br>${br(r.veil)}`:""}</td></tr>`).join("")+`</table>`;
- if(onlyLvf){
-  $("#print").innerHTML=`<div class="land-first">${lvfBlock}</div>`;
-  try{window.print()}catch(x){flash("Afdrukken niet beschikbaar; gebruik de Word-download.")}
-  return;
- }
- let t=`<div class="cover port"><h1>Proeve van Bekwaamheid</h1><h2 style="text-align:center;border:0">Kerntaak 1 Basis (B1K1)<br>“Aanbieden van een les of training”</h2><h1 style="font-size:30pt;margin:30px 0">Planningsverslag</h1>`+VOOR.map(([k,l])=>`<p><b>${l}:</b> ${e(v[k])}</p>`).join("")+`<h3 style="margin-top:40px">Inhoud</h3><p>Hoofdstuk 1: Beginsituatie van de doelgroep<br>Hoofdstuk 2: Lesvoorbereidingsformulier (LVF)</p></div>`;
- t+=`<div class="pb port"><h2>Hoofdstuk 1: Beginsituatie van de doelgroep</h2>`+secs().map(s=>`<h3>${e(s.t)}</h3><table>`+s.rows.map(([l,x])=>`<tr><td class="l">${e(l)}</td><td>${br(x)}</td></tr>`).join("")+`</table>`).join("")+`</div>`;
- t+=`<div class="pb land">${lvfBlock}</div>`;
- $("#print").innerHTML=t;try{window.print()}catch(x){flash("Afdrukken niet beschikbaar; gebruik de Word-download.")}}
 window.addEventListener("resize",growAll);load();build();mkTools();
 </script></body></html>
