@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><title>Planningsverslag generator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f7f9;--card:#fff;--tx:#1d2733;--mu:#667;--ac:#0b6bcb;--bd:#d5dae1}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15181d;--card:#1f242b;--tx:#e8ebef;--mu:#9aa3ae;--ac:#5aa9f5;--bd:#38404a}}
+:root[data-theme="dark"]{--bg:#15181d;--card:#1f242b;--tx:#e8ebef;--mu:#9aa3ae;--ac:#5aa9f5;--bd:#38404a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,Segoe UI,Arial,sans-serif}
+header{padding:14px 18px;background:var(--card);border-bottom:1px solid var(--bd);display:flex;gap:10px;flex-wrap:wrap;align-items:center;position:sticky;top:0;z-index:5}
+header h1{font-size:17px;margin:0;flex:1}
+main{max-width:980px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px;margin-bottom:14px}
+h2{font-size:16px;margin:0 0 10px;color:var(--ac)}h3{font-size:14px;margin:14px 0 6px}
+label{display:block;font-size:12.5px;color:var(--mu);margin:8px 0 3px}
+input,textarea,select{width:100%;padding:7px 9px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx);font:inherit}
+textarea{min-height:64px;resize:vertical;overflow-y:hidden}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 12px}
+button{padding:8px 13px;border:1px solid var(--bd);border-radius:7px;background:var(--card);color:var(--tx);font:inherit;cursor:pointer}
+button.p{background:var(--ac);color:#fff;border-color:var(--ac)}button:hover{filter:brightness(.95)}
+.hint{font-size:12.5px;color:var(--mu);background:var(--bg);border-left:3px solid var(--ac);padding:6px 10px;margin:6px 0;border-radius:4px}
+.row{border:1px solid var(--bd);border-radius:8px;padding:10px;margin:10px 0;background:var(--bg)}
+.row .g{grid-template-columns:90px 1fr 1fr}
+.row img{max-width:100%;border:1px solid var(--bd);border-radius:6px;background:#fff;display:block;margin-bottom:6px}
+.bar{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:20;overflow:auto;padding:10px}
+#modal .box{max-width:960px;margin:0 auto;background:var(--card);border-radius:10px;padding:12px}
+#tools{margin-bottom:4px}.tg{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:3px 0 6px}.tg b{font-size:12px;color:var(--mu);min-width:128px}.tg label{display:flex;align-items:center;gap:4px;margin:0 8px 0 0}.tg input[type=range]{padding:0}
+#tools button{padding:5px 8px;font-size:13px}#tools button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+canvas{width:100%;height:auto;border:1px solid var(--bd);border-radius:6px;touch-action:none;background:#fff;display:block}
+#msg{font-size:13px;color:var(--mu)}
+</style></head><body>
+<header><h1>🏐 Planningsverslag generator <small style="font-weight:400;color:var(--mu)">B1K1 · Aanbieden van een les of training</small></h1>
+<button onclick="nieuweLes()" title="Start een nieuwe lege les">📄 Nieuwe les</button><button onclick="opslaanBestand()" title="Sla deze les op als bestand op je computer">💾 Opslaan</button><button onclick="$('#openFile').click()" title="Open een eerder opgeslagen lesbestand">📂 Openen</button><input type="file" id="openFile" accept=".json,.pvles" style="display:none" onchange="openBestand(event)"><button class="p" onclick="exportDocx()">⬇ Word (.docx)</button><button onclick="printPdf()">PDF / afdrukken</button><span id="msg"></span></header>
+<main>
+<div class="card"><h2>Voorblad</h2><div class="g" id="f-voor"></div></div>
+<div class="card"><h2>Hoofdstuk 1: Beginsituatie van de doelgroep</h2>
+<div class="hint">Tip: zoek de informatie in je boek “Didactiek van een les of training”. Je kunt ook terugkijken op het voorbeeld-lesvoorbereidingsformulier uit leerjaar 1.</div><div id="f-h1"></div></div>
+<div class="card"><h2>Hoofdstuk 2: Lesvoorbereidingsformulier (LVF)</h2>
+<label>Lesdoelstelling — De SB-deelnemers kunnen…</label><textarea id="doel" data-k="doel"></textarea>
+<div class="hint">De doelstelling moet voldoen aan de 4 eisen en moet aansluiten bij het niveau van de SB-deelnemers.</div>
+<div id="rows"></div><button onclick="addRow()">+ Opdracht toevoegen</button></div>
+</main>
+
+<div id="modal"><div class="box">
+<div id="tools"></div>
+<div class="tg"><b>Groep deelnemers</b><input id="gn" type="number" min="1" max="40" value="6" style="width:64px" title="Aantal"><select id="gt" style="width:auto"><option value="player">Team A (blauw)</option><option value="opp">Team B (rood)</option><option value="p3">Team C (geel)</option><option value="p4">Team D (paars)</option></select><select id="gl" style="width:auto"><option value="rij">op een rij</option><option value="rijen">twee rijen</option><option value="cirkel">in een cirkel</option><option value="los">verspreid</option></select><button onclick="addGroup()">+ Deelnemers</button><button onclick="addOne('coach')">+ Lesgever</button></div>
+<div class="tg"><b>Selectie</b><label>Grootte <input id="sz" type="range" min="0.3" max="3" step="0.05" value="1" style="width:110px"></label><label>Draai <input id="rot" type="range" min="0" max="360" step="5" value="0" style="width:110px"></label><button onclick="lbl()">Label/tekst</button><button onclick="dup()">Dupliceer</button><button onclick="ungroup()">Ontgroepeer</button><button onclick="delSel()">🗑 Verwijder</button></div>
+<div class="tg"><label>Ondergrond <select id="bg" style="width:auto" onchange="D.bg=this.value;redraw()"><option value="#ffffff">Wit</option><option value="#e8c98a">Sporthal (hout)</option><option value="#8fcf8f">Gras</option><option value="#cfe3f5">Zwembad</option></select></label>
+<label>Lijnkleur <select id="col" style="width:auto" onchange="setCol(this.value)"><option value="#111111">Zwart</option><option value="#dc2626">Rood</option><option value="#2563eb">Blauw</option><option value="#16a34a">Groen</option><option value="#ffffff">Wit</option></select></label>
+<label>Lijndikte <select id="wd" style="width:auto" onchange="setW(+this.value)"><option value="2">Dun</option><option value="3" selected>Normaal</option><option value="5">Dik</option></select></label><label><input type="checkbox" id="grid" style="width:auto" onchange="D.grid=this.checked;redraw()"> Raster</label><button onclick="undo()">↶ Ongedaan</button><button onclick="D.items=[];sel=-1;syncFs();redraw()">Leeg maken</button><span style="flex:1"></span><button class="p" onclick="saveDraw()">Opslaan in verslag</button><button onclick="closeDraw()">Sluiten</button></div>
+<canvas id="cv" width="800" height="500"></canvas>
+<div class="hint">Kies een sportveld (komt op de achtergrond), klik daarna een voorwerp en klik op het veld om te plaatsen. Lijnen, pijlen en vlakken: slepen. Met “Selecteer” kun je verslepen, vergroten en draaien. Een groep deelnemers beweegt samen; klik “Ontgroepeer” om ze los te maken. Dubbelklik op een deelnemer of tekst om het nummer of de tekst te wijzigen. Het sportveld wissel je op elk moment met de keuzelijst “Sportveld”.</div></div></div>
+
+<div id="dlg" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:40;align-items:center;justify-content:center"><div class="card" style="max-width:360px;width:90%;margin:0"><p id="dm" style="margin:0 0 8px"></p><input id="di"><div class="bar"><button class="p" id="dok">OK</button><button id="dno">Annuleren</button></div></div></div>
+<div id="print" style="display:none"></div>
+<style>@page{size:A4;margin:14mm}@page land{size:A4 landscape;margin:12mm}@media print{body>*:not(#print){display:none!important}#print{display:block!important;color:#000;background:#fff;font:11pt/1.4 Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}#print h1{font-size:24pt;text-align:center;color:#1F3864;margin:8px 0}#print h2{font-size:17pt;color:#1F3864;border-bottom:2px solid #1F3864;padding-bottom:3px;margin:0 0 10px}#print h3{font-size:12.5pt;background:#D9E2F3;color:#1F3864;padding:4px 8px;margin:14px 0 0;border:1px solid #000;border-bottom:0}#print table{border-collapse:collapse;width:100%;margin-bottom:6px;table-layout:fixed}#print td,#print th{border:1px solid #000;padding:5px 7px;vertical-align:top;font-size:10.5pt;word-wrap:break-word}#print th{background:#E8EEF7;text-align:left}#print td.l{width:32%;font-weight:bold;background:#F2F5FA}#print img{max-width:100%}#print tr{page-break-inside:avoid}.pb{page-break-before:always}.land{page:land}#print .cover p{font-size:13pt}}#dlg.on{display:flex!important}</style>
+
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+<script>
+const VOOR=[["naam","Naam"],["klas","Klas"],["nr","Studentnummer"],["datum","Inleverdatum"]];
+const H1=[
+["Algemeen",[["opdracht","Les-/trainingsopdracht","t"],["beginsituatie","Beginsituatie","t"],["lesnr","Lesnummer","i"],["lesdatum","Datum les","i"]]],
+["Groep (SB-deelnemers)",[["aantal","Aantal leerlingen","i"],["jm","Jongens / meisjes","i"],["pr","Prestatief / recreatief","i"],["leeftijd","Leeftijd","i"],["doelgroep","Doelgroep","i"],["beweg","Bewegingsomschrijving","t"],["g_mot","Motorische vaardigheden","t"],["g_cog","Cognitieve vaardigheden","t"],["g_soc","Sociaal-affectieve vaardigheden","t"]]],
+["Individuele SB-deelnemer",[["i_mot","Motorische vaardigheden","t"],["i_cog","Cognitieve vaardigheden","t"],["i_soc","Sociaal-affectieve vaardigheden","t"]]],
+["Lesgever",[["l_mot","Motorische vaardigheden","t"],["l_cog","Cognitieve vaardigheden","t"],["l_soc","Sociaal-affectieve vaardigheden","t"],["l_did","Didactische vaardigheden","t"]]],
+["Randvoorwaarden",[["mat","Alle materialen (+ aantallen en veiligheid)","t"],["tijd","Tijd","t"],["ruimte","Ruimte","t"],["veilig","Veiligheid","t"]]],
+["Doelstelling",[["doelst","Doelstelling","t"]]]];
+let S={v:{},h:{},doel:"",rows:[]};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function save(){try{localStorage.setItem("pv1",JSON.stringify(S))}catch(e){}}
+function load(){try{const j=localStorage.getItem("pv1");if(j)S=JSON.parse(j)}catch(e){}}
+function grow(el){if(!el||el.tagName!=="TEXTAREA")return;el.style.height="auto";el.style.height=Math.max(64,el.scrollHeight+2)+"px"}
+function growAll(){document.querySelectorAll("textarea").forEach(grow)}
+function build(){
+ $("#f-voor").innerHTML=VOOR.map(([k,l])=>`<div><label>${l}</label><input data-s="v" data-k="${k}" value="${esc(S.v[k])}"></div>`).join("");
+ $("#f-h1").innerHTML=H1.map(([t,fs])=>(t?`<h3>${t}</h3>`:"")+`<div class="g">`+fs.map(([k,l,ty])=>`<div style="${ty=='t'?'grid-column:1/-1':''}"><label>${l}</label>${ty=="t"?`<textarea data-s="h" data-k="${k}">${esc(S.h[k])}</textarea>`:`<input data-s="h" data-k="${k}" value="${esc(S.h[k])}">`}</div>`).join("")+`</div>`).join("");
+ $("#doel").value=S.doel||"";
+ document.querySelectorAll("[data-s]").forEach(e=>e.oninput=()=>{S[e.dataset.s][e.dataset.k]=e.value;grow(e);save()});
+ $("#doel").oninput=e=>{S.doel=e.target.value;grow(e.target);save()};
+ rowsRender();
+ growAll();
+}
+function rowsRender(){
+ if(!S.rows.length)S.rows.push(nr());
+ $("#rows").innerHTML=S.rows.map((r,i)=>`<div class="row"><b>Opdracht ${i+1}</b><div class="g"><div><label>Tijd</label><input data-i="${i}" data-f="tijd" value="${esc(r.tijd)}" placeholder="5 min"></div>
+ <div><label>Bewegingsopdracht — wat ga ik doen? (omschrijving / regels / variatie – differentiatie)</label><textarea data-i="${i}" data-f="opd">${esc(r.opd)}</textarea></div>
+ <div><label>Aanwijzingen en hulp — persoonlijke aandachtspunten / didactische werkvormen / begeleiding / veiligheid</label><textarea data-i="${i}" data-f="aanw">${esc(r.aanw)}</textarea></div></div>
+ <label>Organisatie — hoe regel ik het? (tekening, afstanden, materiaal, legenda)</label>
+ ${r.img?`<img src="${r.img}" alt="Organisatietekening">`:""}
+ <textarea data-i="${i}" data-f="org" placeholder="Toelichting bij tekening (afstanden, lijnen, legenda)">${esc(r.org)}</textarea>
+ <div class="bar"><button onclick="openDraw(${i})">✏️ ${r.img?"Tekening aanpassen":"Organisatie tekenen"}</button><button onclick="mv(${i},-1)">↑</button><button onclick="mv(${i},1)">↓</button><button onclick="rm(${i})">Verwijder</button></div></div>`).join("");
+ document.querySelectorAll("[data-f]").forEach(e=>e.oninput=()=>{S.rows[e.dataset.i][e.dataset.f]=e.value;grow(e);save()});
+ growAll();
+}
+const nr=()=>({tijd:"",opd:"",org:"",aanw:"",img:"",draw:null});
+function addRow(){S.rows.push(nr());save();rowsRender()}
+function rm(i){if(S.rows.length>1)dlg("Opdracht verwijderen?",null,()=>{S.rows.splice(i,1);save();rowsRender()})}
+function mv(i,d){const j=i+d;if(j<0||j>=S.rows.length)return;[S.rows[i],S.rows[j]]=[S.rows[j],S.rows[i]];save();rowsRender()}
+function wis(){dlg("Alles wissen en een nieuwe lege les starten?",null,()=>{S={v:{},h:{},doel:"",rows:[]};save();build();flash("Nieuwe lege les gestart ✔")})}
+function nieuweLes(){wis()}
+async function opslaanBestand(){
+ const naam=((S.h&&S.h.opdracht)||S.v.naam||"les").trim().replace(/[^a-zA-Z0-9_-]+/g,"_");
+ const filename="Planningsverslag_"+(naam||"les")+".pvles";
+ const data=JSON.stringify(S,null,2);
+ if(window.showSaveFilePicker){
+  try{
+   const handle=await window.showSaveFilePicker({
+    suggestedName:filename,
+    types:[{description:"Planningsverslag lesbestand",accept:{"application/json":[".pvles",".json"]}}]
+   });
+   const writable=await handle.createWritable();
+   await writable.write(data);
+   await writable.close();
+   flash("Les opgeslagen ✔");
+   return;
+  }catch(e){
+   if(e&&e.name==="AbortError")return;
+  }
+ }
+ try{
+  const blob=new Blob([data],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download=filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(()=>{document.body.removeChild(a);URL.revokeObjectURL(url)},1000);
+  flash("Les opgeslagen in je downloads ✔");
+ }catch(e){flash("Opslaan mislukt: "+((e&&e.message)||e))}
+}
+function openBestand(ev){
+ const f=ev.target.files&&ev.target.files[0];
+ if(!f)return;
+ const reader=new FileReader();
+ reader.onload=e=>{
+  try{
+   const parsed=JSON.parse(e.target.result);
+   if(!parsed||typeof parsed!=="object"||!Array.isArray(parsed.rows))throw new Error("Ongeldig lesbestand");
+   S={v:parsed.v||{},h:parsed.h||{},doel:parsed.doel||"",rows:parsed.rows||[]};
+   save();
+   build();
+   flash("Les '"+f.name+"' geopend ✔");
+  }catch(err){
+   flash("Kon bestand niet openen: ongeldig formaat.");
+  }
+  ev.target.value="";
+ };
+ reader.readAsText(f);
+}
+
+/* ---------- Tekeneditor ---------- */
+const cv=$("#cv"),cx=cv.getContext("2d"),PI=Math.PI;
+let D={items:[],bg:"#ffffff"},tool="select",sel=-1,hist=[],drag=null,ri=0,curCol="#111111",curW=3,exporting=false;
+const PC={player:"#3b82f6",opp:"#ef4444",p3:"#facc15",p4:"#a855f7",coach:"#111111"};
+const STAMPS={player:"🔵 Deelnemer",opp:"🔴 Deelnemer team B",p3:"🟡 Deelnemer team C",p4:"🟣 Deelnemer team D",coach:"⚫ Lesgever",
+cone:"🔶 Kegel",disc:"🟡 Markeerschijf",paal:"🚩 Paal/vlag",hoop:"⭕ Hoepel",ball:"⚽ Voetbal",bball:"🏀 Basketbal",vball:"🏐 Volleybal",stick:"🏑 Stick",racket:"🏸 Racket",
+goal:"🥅 Doel",basket:"🏀 Basketbalring",net:"🏐 Net",mat:"🟦 Mat",bench:"🟫 Bank",box:"📦 Kast",ladder:"🪜 Ladder",hurdle:"🚧 Horde",trampoline:"🤸 Trampoline",ton:"🪣 Ton/mand",touw:"🪢 Springtouw",tunnel:"🟢 Tunnel",rekstok:"🤸 Rekstok",ringen:"⭕ Ringen",bok:"🐴 Bok",valmat:"🟦 Dikke valmat",wandrek:"🪜 Wandrek",brug:"🤸 Brug ongelijk",balk:"📏 Evenwichtsbalk",springplank:"📐 Springplank"};
+const GR=[["Deelnemers & lesgever","player opp p3 p4 coach"],["Materiaal","cone disc paal hoop ball bball vball stick racket"],["Toestellen & doelen","goal basket net mat valmat bench box bok springplank trampoline wandrek brug balk rekstok ringen ladder hurdle ton touw tunnel"]];
+const SHAPES={line:"─ Lijn",dline:"┄ Stippellijn",arrow:"→ Loop/ren",dash:"⇢ Bal/pass",darrow:"↔ Dubbele pijl",curve:"↷ Gebogen pijl",curvedash:"⤻ Gebogen bal/pass",zig:"〰 Zigzag-loop",pen:"✎ Vrij tekenen",dim:"↔ Maatlijn (m)",rect:"▭ Vlak",frect:"▰ Gekleurd vlak",oval:"◯ Cirkel",foval:"● Gekleurde cirkel",text:"T Tekst",erase:"⌫ Gum"};
+const FD={voetbal:["Voetbalveld",420,270,"#5cb85c","#fff"],hockey:["Hockeyveld",420,250,"#2f7fc1","#fff"],zaalhandbal:["Handbal / zaalvoetbal",400,200,"#d9a85a","#fff"],basketbal:["Basketbalveld",336,180,"#d9a85a","#fff"],volleybal:["Volleybalveld",360,180,"#d9a85a","#fff"],badminton:["Badmintonveld",335,152,"#d9a85a","#fff"],tennis:["Tennisbaan",356,164,"#d97b4a","#fff"],korfbal:["Korfbalveld",360,180,"#d9a85a","#fff"],atletiek:["Atletiekbaan",420,230,"#c0482f","#fff"],zwembad:["Zwembad (25 m)",400,180,"#8fd3f0","#fff"],dojo:["Dojo (tatami)",352,352,"#2563eb","#1e3a8a"],raster:["Rasterveld (4×4)",300,300,"#ffffff","#888"],leeg:["Leeg speelveld",300,200,"#eef3e8","#667"]};
+const SZ={goal:[80,30],mat:[70,40],bench:[90,16],box:[44,30],ladder:[24,90],hurdle:[40,24],basket:[34,34],net:[160,14],text:[90,22],cone:[24,24],ball:[22,22],bball:[22,22],vball:[22,22],disc:[16,16],hoop:[36,36],player:[32,32],opp:[32,32],p3:[32,32],p4:[32,32],coach:[32,32],stick:[46,12],racket:[20,40],trampoline:[54,38],ton:[22,26],paal:[18,32],touw:[66,28],tunnel:[40,28],rekstok:[66,34],ringen:[34,40],bok:[40,32],valmat:[90,56],wandrek:[84,22],brug:[74,42],balk:[110,18],springplank:[44,24]};
+function setToolBtn(){document.querySelectorAll("#tools button[data-t]").forEach(x=>x.classList.toggle("on",x.dataset.t===tool))}
+function mkTools(){
+ let h=`<div class="tg"><button data-t="select" class="on">👆 Selecteer / verplaats</button></div>`;
+ GR.forEach(([n,l])=>h+=`<div class="tg"><b>${n}</b>`+l.split(" ").map(k=>`<button data-t="${k}">${STAMPS[k]}</button>`).join("")+`</div>`);
+ h+=`<div class="tg"><b>Lijnen &amp; tekst</b>`+Object.keys(SHAPES).map(k=>`<button data-t="${k}">${SHAPES[k]}</button>`).join("")+`</div>`;
+ h+=`<div class="tg"><b>Sportveld</b><select id="fs" style="width:auto" onchange="setField(this.value)"><option value="">— geen veld —</option>`+Object.keys(FD).map(k=>`<option value="${k}">${FD[k][0]}</option>`).join("")+`</select><button onclick="addField()">+ extra veld erbij</button><span style="font-size:12px;color:var(--mu)">Wisselen kan op elk moment.</span></div>`;
+ $("#tools").innerHTML=h;
+ $("#tools").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.f){addField(b.dataset.f);return}tool=b.dataset.t;sel=-1;setToolBtn();updSel();redraw()}
+}
+function syncFs(){const f=D.items.find(x=>x.t==="field");$("#fs").value=f?f.k:""}
+function fit(k){const[,W,H]=FD[k];return Math.min(760/W,460/H)}
+function setField(k){snap();const i=D.items.findIndex(x=>x.t==="field");if(!k){if(i>=0)D.items.splice(i,1)}else if(i>=0){const f=D.items[i];f.k=k;f.s=fit(k)}else D.items.unshift({t:"field",k,x:400,y:250,s:fit(k),r:0});sel=-1;syncFs();updSel();redraw()}
+function addField(k){if(!k)k=$("#fs").value||"leeg";snap();D.items.unshift({t:"field",k,x:400,y:250,s:fit(k),r:0});sel=0;tool="select";setToolBtn();updSel();redraw()}
+function dlg(m,def,cb){$("#dm").textContent=m;const i=$("#di");i.style.display=def===null?"none":"block";i.value=def||"";$("#dlg").classList.add("on");if(def!==null)setTimeout(()=>i.focus(),30);const done=ok=>{$("#dlg").classList.remove("on");if(ok)cb(def===null?undefined:i.value)};$("#dok").onclick=()=>done(1);$("#dno").onclick=()=>done(0);i.onkeydown=e=>{if(e.key==="Enter")done(1);if(e.key==="Escape")done(0)}}
+function openDraw(i){ri=i;const r=S.rows[i];D=r.draw?JSON.parse(JSON.stringify(r.draw)):{items:[],bg:"#ffffff"};hist=[];sel=-1;$("#bg").value=D.bg;$("#modal").style.display="block";$("#grid").checked=!!D.grid;syncFs();updSel();redraw()}
+function closeDraw(){$("#modal").style.display="none"}
+function saveDraw(){sel=-1;exporting=true;redraw();const r=S.rows[ri];r.draw=JSON.parse(JSON.stringify(D));r.img=D.items.length?cv.toDataURL("image/png"):"";exporting=false;
+ const cnt={},fl=[];D.items.forEach(it=>{if(it.t==="field")fl.push(FD[it.k][0]);else if(STAMPS[it.t])cnt[it.t]=(cnt[it.t]||0)+1});
+ const leg=[...(fl.length?["veld: "+fl.join(", ")]:[]),...Object.keys(cnt).map(k=>cnt[k]+"× "+STAMPS[k].replace(/^\S+\s/,""))].join("; ");
+ r.org=(r.org||"").replace(/\n?Legenda:[^\n]*/g,"").trim();if(leg)r.org=(r.org?r.org+"\n":"")+"Legenda: "+leg;
+ save();closeDraw();rowsRender()}
+function snap(){hist.push(JSON.stringify(D.items));if(hist.length>50)hist.shift()}
+function undo(){if(hist.length){D.items=JSON.parse(hist.pop());sel=-1;syncFs();updSel();redraw()}}
+function delSel(){if(sel>=0){snap();D.items.splice(sel,1);sel=-1;syncFs();updSel();redraw()}}
+document.addEventListener("keydown",e=>{if($("#modal").style.display==="block"&&(e.key==="Delete"||e.key==="Backspace")&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){delSel();e.preventDefault()}});
+function updSel(){const it=D.items[sel],ok=!!it&&it.x2==null;$("#sz").disabled=$("#rot").disabled=!ok;if(ok){$("#sz").value=it.s||1;$("#rot").value=it.r||0}}
+$("#sz").oninput=e=>{if(sel>=0){D.items[sel].s=+e.target.value;redraw()}};
+$("#rot").oninput=e=>{if(sel>=0){D.items[sel].r=+e.target.value;redraw()}};
+$("#sz").onpointerdown=$("#rot").onpointerdown=snap;
+function lbl(){const it=D.items[sel];if(!it)return;if(it.t==="text"||it.t==="dim")dlg("Tekst:",it.txt||"",t=>{snap();it.txt=t;redraw()});else if(PC[it.t])dlg("Nummer of letter:",it.lb||"",t=>{snap();it.lb=t;redraw()})}
+function dup(){const it=D.items[sel];if(!it)return;snap();const c=JSON.parse(JSON.stringify(it));delete c.g;c.x+=24;c.y+=24;if(c.x2!=null){c.x2+=24;c.y2+=24}if(c.pts)c.pts=c.pts.map(q=>[q[0]+24,q[1]+24]);D.items.push(c);sel=D.items.length-1;updSel();redraw()}
+function ungroup(){const it=D.items[sel];if(it&&it.g){const g=it.g;snap();D.items.forEach(i=>{if(i.g===g)delete i.g});flash("Groep losgemaakt")}}
+function setW(v){curW=v;const it=D.items[sel];if(it&&it.x2!=null){it.w=v;redraw()}}
+function setCol(v){curCol=v;const it=D.items[sel];if(it&&(it.x2!=null||it.t==="text")){it.col=v;redraw()}}
+function addOne(t){snap();const n=D.items.filter(i=>i.t===t).length+1;D.items.push({t,x:400+(n%5)*10,y:250,s:1,r:0,lb:t==="coach"?"L":String(n)});sel=D.items.length-1;tool="select";setToolBtn();updSel();redraw()}
+function addGroup(){snap();const n=Math.max(1,Math.min(40,+$("#gn").value||1)),t=$("#gt").value,l=$("#gl").value,g=Date.now(),st=D.items.filter(i=>i.t===t).length;
+ for(let i=0;i<n;i++){let x,y;
+  if(l==="cirkel"){const R=Math.max(60,n*13),a=i/n*2*PI-PI/2;x=400+R*Math.cos(a);y=250+R*Math.sin(a)}
+  else if(l==="rij"){x=400+(i-(n-1)/2)*Math.min(44,700/n);y=250}
+  else if(l==="rijen"){const per=Math.ceil(n/2),r=i<per?0:1,k=r?i-per:i;x=400+(k-(per-1)/2)*Math.min(44,700/per);y=250+(r?30:-30)}
+  else{x=150+Math.random()*500;y=100+Math.random()*300}
+  D.items.push({t,x,y,s:1,r:0,lb:String(st+i+1),g})}
+ redraw()}
+function pt(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]}
+function bbox(it){if(it.pts){const xs=it.pts.map(q=>q[0]),ys=it.pts.map(q=>q[1]);return[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]}if(it.x2!=null)return[Math.min(it.x,it.x2),Math.min(it.y,it.y2),Math.max(it.x,it.x2),Math.max(it.y,it.y2)];
+ let w,h;if(it.t==="field")[,w,h]=FD[it.k];else{[w,h]=SZ[it.t]||[30,30];if(it.t==="text")w=Math.max(30,(it.txt||"").length*11)}
+ const s=it.s||1;w*=s;h*=s;if(it.r)w=h=Math.hypot(w,h);return[it.x-w/2,it.y-h/2,it.x+w/2,it.y+h/2]}
+function hit(x,y){for(let i=D.items.length-1;i>=0;i--){const b=bbox(D.items[i]);if(x>=b[0]-6&&x<=b[2]+6&&y>=b[1]-6&&y<=b[3]+6)return i}return -1}
+cv.onpointerdown=e=>{const[x,y]=pt(e);cv.setPointerCapture(e.pointerId);
+ if(tool==="select"){sel=hit(x,y);updSel();if(sel>=0){snap();drag={m:1,x,y}}redraw();return}
+ if(STAMPS[tool]){snap();const it={t:tool,x,y,s:1,r:0};if(PC[tool])it.lb=tool==="coach"?"L":String(D.items.filter(i=>i.t===tool).length+1);D.items.push(it);sel=-1;updSel();redraw();return}
+ if(tool==="text"){dlg("Tekst:","",t=>{if(t){snap();D.items.push({t:"text",x,y,txt:t,s:1,r:0,col:curCol});redraw()}});return}
+ if(tool==="erase"){const i=hit(x,y);if(i>=0){snap();D.items.splice(i,1);syncFs()}sel=-1;redraw();return}
+ snap();const n={t:tool,x,y,x2:x,y2:y,col:curCol,w:curW};if(tool==="pen")n.pts=[[x,y]];D.items.push(n);drag={m:2}};
+cv.onpointermove=e=>{if(!drag)return;const[x,y]=pt(e);
+ if(drag.m===1){const it=D.items[sel],dx=x-drag.x,dy=y-drag.y;(it.g?D.items.filter(i=>i.g===it.g):[it]).forEach(i=>{i.x+=dx;i.y+=dy;if(i.x2!=null){i.x2+=dx;i.y2+=dy}if(i.pts)i.pts=i.pts.map(q=>[q[0]+dx,q[1]+dy])});drag.x=x;drag.y=y}
+ else{const it=D.items[D.items.length-1];it.x2=x;it.y2=y;if(it.pts)it.pts.push([x,y])}redraw()};
+cv.onpointerup=()=>{if(drag&&drag.m===2){const it=D.items[D.items.length-1];if(it.pts?it.pts.length<3:Math.hypot(it.x2-it.x,it.y2-it.y)<6)D.items.pop();else if(it.t==="dim"){it.txt="";dlg("Afstand (bijv. 5 m):","5 m",t=>{it.txt=t||"";redraw()})}}drag=null;redraw()};
+cv.ondblclick=e=>{const[x,y]=pt(e),i=hit(x,y);if(i>=0){sel=i;updSel();lbl()}};
+function head(c,x,y,a,w){const n=10+w*1.5;c.beginPath();c.moveTo(x,y);c.lineTo(x-n*Math.cos(a-.4),y-n*Math.sin(a-.4));c.lineTo(x-n*Math.cos(a+.4),y-n*Math.sin(a+.4));c.closePath();c.fill()}
+function arrow(c,x1,y1,x2,y2,o,col,w){const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy);if(len<1)return;const nx=-dy/len,ny=dx/len;c.save();c.strokeStyle=c.fillStyle=col;c.lineWidth=w;c.setLineDash(o.dash?[8,6]:[]);c.beginPath();c.moveTo(x1,y1);let a1,a2;
+ if(o.curve){const qx=(x1+x2)/2+nx*len*.25,qy=(y1+y2)/2+ny*len*.25;c.quadraticCurveTo(qx,qy,x2,y2);a2=Math.atan2(y2-qy,x2-qx);a1=Math.atan2(y1-qy,x1-qx)}
+ else if(o.zig){const n=Math.max(2,Math.round(len/28));for(let i=1;i<=n;i++){const t=i/n,q=i<n?(i%2?1:-1)*10:0;c.lineTo(x1+dx*t+nx*q,y1+dy*t+ny*q)}a2=Math.atan2(dy,dx);a1=a2+PI}
+ else{c.lineTo(x2,y2);a2=Math.atan2(dy,dx);a1=a2+PI}
+ c.stroke();c.setLineDash([]);head(c,x2,y2,a2,w);if(o.both)head(c,x1,y1,a1,w);c.restore()}
+function dimLine(c,it,col,w){const{x,y,x2,y2}=it,len=Math.hypot(x2-x,y2-y);if(len<1)return;const nx=-(y2-y)/len*8,ny=(x2-x)/len*8;c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.lineTo(x2,y2);c.moveTo(x-nx,y-ny);c.lineTo(x+nx,y+ny);c.moveTo(x2-nx,y2-ny);c.lineTo(x2+nx,y2+ny);c.stroke();if(it.txt){c.font="bold 14px Arial";const tw=c.measureText(it.txt).width+10,mx=(x+x2)/2,my=(y+y2)/2;c.fillStyle="#fff";c.fillRect(mx-tw/2,my-10,tw,20);c.fillStyle=col;c.textAlign="center";c.textBaseline="middle";c.fillText(it.txt,mx,my+1)}}
+function drawField(c,k){const[,W,H,fi,li]=FD[k],a=W/2,b=H/2;c.fillStyle=fi;c.strokeStyle=li;c.lineWidth=2.5;
+ const L=(x1,y1,x2,y2)=>{c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke()},C=(x,y,r,s=0,e=7)=>{c.beginPath();c.arc(x,y,r,s,e);c.stroke()},R=(x,y,w,h)=>c.strokeRect(x,y,w,h),
+ G=(x,y,w,h)=>{c.save();c.strokeStyle="#111";c.lineWidth=2;c.strokeRect(x,y,w,h);c.restore()},D2=f=>{c.setLineDash([6,5]);f();c.setLineDash([])};
+ if(k!=="atletiek"){c.fillRect(-a,-b,W,H);R(-a,-b,W,H)}
+ switch(k){
+ case"voetbal":L(0,-b,0,b);C(0,0,b*.27);R(-a,-.2965*H,.157*W,.593*H);R(a-.157*W,-.2965*H,.157*W,.593*H);R(-a,-.1345*H,.052*W,.269*H);R(a-.052*W,-.1345*H,.052*W,.269*H);G(-a-8,-.0538*H,8,.1076*H);G(a,-.0538*H,8,.1076*H);break;
+ case"hockey":L(0,-b,0,b);L(-W/4,-b,-W/4,b);L(W/4,-b,W/4,b);C(-a,0,.266*H,-PI/2,PI/2);C(a,0,.266*H,PI/2,PI*1.5);G(-a-8,-.05*H,8,.1*H);G(a,-.05*H,8,.1*H);break;
+ case"zaalhandbal":L(0,-b,0,b);C(0,0,22);C(-a,0,.15*W,-PI/2,PI/2);C(a,0,.15*W,PI/2,PI*1.5);D2(()=>{C(-a,0,.225*W,-PI/2,PI/2);C(a,0,.225*W,PI/2,PI*1.5)});G(-a-8,-.075*H,8,.15*H);G(a,-.075*H,8,.15*H);break;
+ case"basketbal":L(0,-b,0,b);C(0,0,22);R(-a,-29.5,70,59);R(a-70,-29.5,70,59);C(-a+19,0,5);C(a-19,0,5);C(-a+19,0,81,-1.15,1.15);C(a-19,0,81,PI-1.15,PI+1.15);L(-a,-74,-a+52,-74);L(-a,74,-a+52,74);L(a,-74,a-52,-74);L(a,74,a-52,74);break;
+ case"volleybal":c.lineWidth=5;L(0,-b-10,0,b+10);c.lineWidth=2.5;L(-W/6,-b,-W/6,b);L(W/6,-b,W/6,b);break;
+ case"badminton":c.lineWidth=4;L(0,-b-6,0,b+6);c.lineWidth=2.5;L(-a,-b+11.5,a,-b+11.5);L(-a,b-11.5,a,b-11.5);L(-49.5,-b,-49.5,b);L(49.5,-b,49.5,b);L(-a+19,-b,-a+19,b);L(a-19,-b,a-19,b);L(-a,0,-49.5,0);L(49.5,0,a,0);break;
+ case"tennis":c.lineWidth=4;L(0,-b-8,0,b+8);c.lineWidth=2.5;L(-a,-b+20.5,a,-b+20.5);L(-a,b-20.5,a,b-20.5);L(-96,-b+20.5,-96,b-20.5);L(96,-b+20.5,96,b-20.5);L(-96,0,96,0);break;
+ case"korfbal":L(0,-b,0,b);[-120,120].forEach(x=>{C(x,0,5);D2(()=>C(x,0,24))});break;
+ case"atletiek":{const h=a-b,st=i=>{const r=b-i;c.beginPath();c.moveTo(-h,-r);c.lineTo(h,-r);c.arc(h,0,r,-PI/2,PI/2);c.lineTo(-h,r);c.arc(-h,0,r,PI/2,PI*1.5);c.closePath()};st(0);c.fill();c.stroke();st(12);c.stroke();st(24);c.stroke();st(36);c.fillStyle="#5cb85c";c.fill();c.stroke();break}
+ case"zwembad":c.strokeStyle="#1d6fa5";D2(()=>{for(let i=1;i<6;i++)L(-a,-b+i*H/6,a,-b+i*H/6)});break;
+ case"dojo":{const m=W/11;c.fillStyle="#c83737";c.fillRect(-a+m,-b+m,W-2*m,H-2*m);c.fillStyle="#f4c430";c.fillRect(-a+2*m,-b+2*m,W-4*m,H-4*m);c.lineWidth=1;c.strokeStyle="rgba(0,0,0,.22)";for(let i=1;i<11;i++){L(-a+i*m,-b,-a+i*m,b);L(-a,-b+i*m,a,-b+i*m)}break}
+ case"raster":c.lineWidth=1.5;for(let i=1;i<4;i++){L(-a+i*W/4,-b,-a+i*W/4,b);L(-a,-b+i*H/4,a,-b+i*H/4)}break}}
+function drawItem(c,it){let{x,y}=it;const col=it.col||"#111",w=it.w||3;c.save();
+ if(it.x2==null){c.translate(x,y);c.rotate((it.r||0)*PI/180);c.scale(it.s||1,it.s||1);x=0;y=0}
+ c.lineWidth=2;c.strokeStyle="#111";
+ const circ=(r,f)=>{c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=f;c.fill();c.stroke()};
+ if(PC[it.t]){const fc=PC[it.t],tx=it.t==="p3"?"#111":"#fff";c.fillStyle=fc;c.strokeStyle="#111";c.lineWidth=2;c.beginPath();c.ellipse(0,2,15,9,0,0,7);c.fill();c.stroke();c.beginPath();c.arc(-11,-5,3.5,0,7);c.arc(11,-5,3.5,0,7);c.fill();c.stroke();c.beginPath();c.moveTo(-4,-9);c.lineTo(0,-15);c.lineTo(4,-9);c.closePath();c.fillStyle="#111";c.fill();c.beginPath();c.arc(0,-1,9.5,0,7);c.fillStyle=fc;c.fill();c.stroke();c.fillStyle=tx;c.font="bold 11px Arial";c.textAlign="center";c.textBaseline="middle";c.fillText(it.lb||"",0,0)}
+ else switch(it.t){
+ case"field":drawField(c,it.k);break;
+ case"cone":c.beginPath();c.moveTo(0,-11);c.lineTo(10,9);c.lineTo(-10,9);c.closePath();c.fillStyle="#ff8a00";c.fill();c.stroke();break;
+ case"ball":circ(9,"#fff");c.beginPath();c.arc(0,0,3,0,7);c.fillStyle="#111";c.fill();break;
+ case"bball":circ(10,"#f97316");c.lineWidth=1.2;c.beginPath();c.moveTo(-10,0);c.lineTo(10,0);c.moveTo(0,-10);c.lineTo(0,10);c.stroke();break;
+ case"vball":circ(10,"#fde68a");c.lineWidth=1.2;c.beginPath();c.arc(0,0,10,.3,2.2);c.stroke();c.beginPath();c.arc(0,0,10,3.4,5.3);c.stroke();break;
+ case"disc":circ(7,"#fde047");break;
+ case"hoop":c.lineWidth=4;c.strokeStyle="#e0a000";c.beginPath();c.arc(0,0,16,0,7);c.stroke();break;
+ case"stick":c.lineWidth=4;c.strokeStyle="#8b5a2b";c.beginPath();c.moveTo(-22,-2);c.lineTo(16,-2);c.quadraticCurveTo(22,-2,22,6);c.stroke();break;
+ case"racket":c.beginPath();c.ellipse(0,-8,9,12,0,0,7);c.fillStyle="rgba(255,255,255,.6)";c.fill();c.stroke();c.lineWidth=3;c.beginPath();c.moveTo(0,4);c.lineTo(0,20);c.stroke();break;
+ case"paal":c.lineWidth=3;c.beginPath();c.moveTo(0,-16);c.lineTo(0,14);c.stroke();c.beginPath();c.moveTo(0,-16);c.lineTo(12,-11);c.lineTo(0,-6);c.closePath();c.fillStyle="#dc2626";c.fill();break;
+ case"trampoline":c.fillStyle="#6b7280";c.fillRect(-27,-19,54,38);c.strokeRect(-27,-19,54,38);c.fillStyle="#2563eb";c.fillRect(-19,-12,38,24);break;
+ case"ton":c.fillStyle="#6b7280";c.fillRect(-10,-8,20,18);c.strokeRect(-10,-8,20,18);c.beginPath();c.ellipse(0,-8,10,4,0,0,7);c.fillStyle="#9ca3af";c.fill();c.stroke();break;
+ case"goal":c.fillStyle="rgba(255,255,255,.7)";c.fillRect(-40,-15,80,30);c.strokeRect(-40,-15,80,30);c.lineWidth=1;for(let i=-30;i<40;i+=10){c.beginPath();c.moveTo(i,-15);c.lineTo(i,15);c.stroke()}break;
+ case"mat":c.fillStyle="#3b82f6";c.fillRect(-35,-20,70,40);c.strokeRect(-35,-20,70,40);break;
+ case"bench":c.fillStyle="#8b5a2b";c.fillRect(-45,-8,90,16);c.strokeRect(-45,-8,90,16);break;
+ case"box":c.fillStyle="#c08040";c.fillRect(-22,-15,44,30);c.strokeRect(-22,-15,44,30);c.beginPath();c.moveTo(-22,-5);c.lineTo(22,-5);c.moveTo(-22,5);c.lineTo(22,5);c.stroke();break;
+ case"ladder":c.strokeRect(-12,-45,24,90);for(let i=-35;i<=35;i+=14){c.beginPath();c.moveTo(-12,i);c.lineTo(12,i);c.stroke()}break;
+ case"hurdle":c.beginPath();c.moveTo(-20,10);c.lineTo(-20,-8);c.lineTo(20,-8);c.lineTo(20,10);c.lineWidth=3;c.stroke();break;
+ case"basket":c.strokeStyle="#e65100";c.lineWidth=3;c.beginPath();c.arc(0,0,14,0,7);c.stroke();c.beginPath();c.moveTo(-17,17);c.lineTo(17,17);c.strokeStyle="#111";c.stroke();break;
+ case"net":c.lineWidth=3;c.beginPath();c.moveTo(-80,0);c.lineTo(80,0);c.stroke();c.lineWidth=1;for(let i=-70;i<80;i+=12){c.beginPath();c.moveTo(i,-6);c.lineTo(i,6);c.stroke()}break;
+ case"touw":c.lineWidth=3;c.strokeStyle="#b45309";c.beginPath();c.moveTo(-30,4);c.bezierCurveTo(-20,-16,-5,20,5,0);c.bezierCurveTo(15,-14,25,10,32,-4);c.stroke();break;
+ case"tunnel":c.lineWidth=5;c.strokeStyle="#16a34a";c.beginPath();c.arc(0,8,18,PI,0);c.stroke();break;
+ case"rekstok":c.lineWidth=3;c.beginPath();c.moveTo(-30,-15);c.lineTo(-30,15);c.moveTo(30,-15);c.lineTo(30,15);c.stroke();c.lineWidth=5;c.beginPath();c.moveTo(-30,-15);c.lineTo(30,-15);c.stroke();break;
+ case"ringen":c.lineWidth=2;c.beginPath();c.moveTo(-14,-18);c.lineTo(14,-18);c.moveTo(-10,-18);c.lineTo(-10,-4);c.moveTo(10,-18);c.lineTo(10,-4);c.stroke();c.beginPath();c.arc(-10,2,6,0,7);c.stroke();c.beginPath();c.arc(10,2,6,0,7);c.stroke();break;
+ case"bok":{c.lineWidth=2;c.strokeStyle="#333";[[-16,-12],[-16,12],[16,-12],[16,12]].forEach(([px,py])=>{c.beginPath();c.moveTo(px*.65,py*.6);c.lineTo(px,py);c.stroke()});c.fillStyle="#9c5a2b";c.strokeStyle="#111";c.beginPath();c.roundRect(-14,-10,28,20,6);c.fill();c.stroke();c.strokeStyle="rgba(255,255,255,.35)";c.beginPath();c.moveTo(-8,-6);c.lineTo(8,-6);c.stroke();break}
+ case"valmat":{c.fillStyle="#1d4ed8";c.strokeStyle="#111";c.lineWidth=2;c.fillRect(-45,-28,90,56);c.strokeRect(-45,-28,90,56);c.strokeStyle="#93c5fd";c.lineWidth=1.5;c.strokeRect(-39,-22,78,44);c.beginPath();c.moveTo(0,-28);c.lineTo(0,28);c.stroke();c.fillStyle="#111";[[-48,-16],[-48,10],[45,-16],[45,10]].forEach(([hx,hy])=>c.fillRect(hx,hy,3,6));break}
+ case"wandrek":{c.fillStyle="#d4a373";c.strokeStyle="#111";c.lineWidth=2;c.fillRect(-42,-11,84,6);c.strokeRect(-42,-11,84,6);c.lineWidth=2.5;for(let i=-36;i<=36;i+=9){c.beginPath();c.moveTo(i,-5);c.lineTo(i,10);c.stroke()}c.lineWidth=2;c.beginPath();c.moveTo(-40,7);c.lineTo(40,7);c.stroke();break}
+ case"brug":{c.strokeStyle="#111";c.lineWidth=2;[[-28,-14],[-28,14],[28,-14],[28,14]].forEach(([px,py])=>{c.beginPath();c.arc(px,py,3,0,7);c.fillStyle="#4b5563";c.fill();c.stroke()});c.strokeStyle="#b45309";c.lineWidth=4;c.beginPath();c.moveTo(-36,-10);c.lineTo(36,-10);c.stroke();c.lineWidth=3.5;c.strokeStyle="#d97706";c.beginPath();c.moveTo(-36,10);c.lineTo(36,10);c.stroke();c.strokeStyle="#374151";c.lineWidth=1.5;c.beginPath();c.moveTo(-28,-14);c.lineTo(-28,14);c.moveTo(28,-14);c.lineTo(28,14);c.stroke();break}
+ case"balk":{c.fillStyle="#78350f";c.fillRect(-48,-8,10,16);c.fillRect(38,-8,10,16);c.fillStyle="#e2c290";c.strokeStyle="#111";c.lineWidth=2;c.fillRect(-55,-4,110,8);c.strokeRect(-55,-4,110,8);c.strokeStyle="rgba(255,255,255,.5)";c.lineWidth=1;c.beginPath();c.moveTo(-52,0);c.lineTo(52,0);c.stroke();break}
+ case"springplank":{c.fillStyle="#c08040";c.strokeStyle="#111";c.lineWidth=2;c.beginPath();c.moveTo(-22,-10);c.lineTo(22,-12);c.lineTo(22,12);c.lineTo(-22,10);c.closePath();c.fill();c.stroke();c.strokeStyle="#374151";c.lineWidth=1.5;c.beginPath();c.moveTo(-14,-9);c.lineTo(-14,9);c.moveTo(12,-10);c.lineTo(12,10);c.stroke();break}
+ case"line":case"dline":c.strokeStyle=col;c.lineWidth=w;c.setLineDash(it.t==="dline"?[8,6]:[]);c.beginPath();c.moveTo(x,y);c.lineTo(it.x2,it.y2);c.stroke();break;
+ case"arrow":arrow(c,x,y,it.x2,it.y2,{},col,w);break;
+ case"dash":arrow(c,x,y,it.x2,it.y2,{dash:1},col,w);break;
+ case"darrow":arrow(c,x,y,it.x2,it.y2,{both:1},col,w);break;
+ case"curve":arrow(c,x,y,it.x2,it.y2,{curve:1},col,w);break;
+ case"curvedash":arrow(c,x,y,it.x2,it.y2,{curve:1,dash:1},col,w);break;
+ case"zig":arrow(c,x,y,it.x2,it.y2,{zig:1},col,w);break;
+ case"dim":dimLine(c,it,col,w);break;
+ case"pen":c.strokeStyle=col;c.lineWidth=w;c.lineJoin=c.lineCap="round";c.beginPath();it.pts.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.stroke();break;
+ case"rect":case"frect":{const X=Math.min(x,it.x2),Y=Math.min(y,it.y2),Wd=Math.abs(it.x2-x),Ht=Math.abs(it.y2-y);if(it.t==="frect"){c.globalAlpha=.25;c.fillStyle=col;c.fillRect(X,Y,Wd,Ht);c.globalAlpha=1}c.strokeStyle=col;c.lineWidth=w;c.strokeRect(X,Y,Wd,Ht);break}
+ case"oval":case"foval":{c.beginPath();c.ellipse((x+it.x2)/2,(y+it.y2)/2,Math.abs(it.x2-x)/2||1,Math.abs(it.y2-y)/2||1,0,0,7);if(it.t==="foval"){c.globalAlpha=.25;c.fillStyle=col;c.fill();c.globalAlpha=1}c.strokeStyle=col;c.lineWidth=w;c.stroke();break}
+ case"text":c.font="bold 18px Arial";c.fillStyle=col;c.textAlign="center";c.textBaseline="middle";c.fillText(it.txt,0,0);break}
+ c.restore()}
+function redraw(){cx.fillStyle=D.bg;cx.fillRect(0,0,cv.width,cv.height);
+ D.items.forEach(it=>drawItem(cx,it));
+ if(D.grid&&!exporting){cx.save();cx.strokeStyle="rgba(0,0,0,.18)";cx.lineWidth=1;for(let i=50;i<800;i+=50){cx.beginPath();cx.moveTo(i,0);cx.lineTo(i,500);cx.stroke()}for(let i=50;i<500;i+=50){cx.beginPath();cx.moveTo(0,i);cx.lineTo(800,i);cx.stroke()}cx.restore()}
+ if(sel>=0&&D.items[sel]){const b=bbox(D.items[sel]);cx.save();cx.strokeStyle="#0b6bcb";cx.lineWidth=2;cx.setLineDash([5,4]);cx.strokeRect(b[0]-5,b[1]-5,b[2]-b[0]+10,b[3]-b[1]+10);cx.restore()}}
+
+/* ---------- Export ---------- */
+function flash(t){$("#msg").textContent=t;setTimeout(()=>$("#msg").textContent="",9000)}
+function secs(){return H1.map(([t,fs],i)=>({t,rows:[...(i?[]:[["Naam",S.v.naam],["Klas",S.v.klas]]),...fs.map(([k,l])=>[l,S.h[k]])]}))}
+async function exportDocx(){
+ if(!window.docx){flash("Word-bibliotheek niet geladen (internet nodig).");return}
+ const{Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell,WidthType,ImageRun,PageOrientation,ShadingType,AlignmentType,PageBreak,HeadingLevel}=docx;
+ const P=(t,o={})=>new Paragraph({alignment:o.c?AlignmentType.CENTER:undefined,spacing:{after:o.a??80},children:String(t??"").split("\n").map((l,i)=>new TextRun({text:l,bold:o.b,size:o.s||22,break:i?1:0}))});
+ const HP=(t,lv)=>new Paragraph({heading:lv,children:[new TextRun(t)]});
+ const C=(kids,w,sh)=>new TableCell({width:{size:w,type:WidthType.DXA},shading:sh?{type:ShadingType.CLEAR,color:"auto",fill:sh}:undefined,margins:{top:60,bottom:60,left:100,right:100},children:kids});
+ const T=(cols,rows)=>new Table({width:{size:cols.reduce((a,b)=>a+b,0),type:WidthType.DXA},columnWidths:cols,rows});
+ const v=S.v;
+ const cover=[P("Proeve van Bekwaamheid",{b:1,s:40,c:1,a:200}),P("Kerntaak 1 Basis (B1K1)",{b:1,s:32,c:1,a:120}),P("“Aanbieden van een les of training”",{b:1,s:28,c:1,a:120}),P("Planningsverslag",{b:1,s:44,c:1,a:600}),
+  ...VOOR.map(([k,l])=>P(l+": "+(v[k]||""),{s:26,a:160})),P("",{a:400}),HP("Inhoud",HeadingLevel.HEADING_2),P("Hoofdstuk 1: Beginsituatie van de doelgroep"),P("Hoofdstuk 2: Lesvoorbereidingsformulier (LVF)"),new Paragraph({children:[new PageBreak()]})];
+ const ch1=[HP("Hoofdstuk 1: Beginsituatie van de doelgroep",HeadingLevel.HEADING_1)];
+ secs().forEach(s=>{ch1.push(HP(s.t,HeadingLevel.HEADING_2));ch1.push(T([3000,6026],s.rows.map(([l,x])=>new TableRow({children:[C([P(l,{b:1})],3000,"E8EEF7"),C([P(x||"")],6026)]}))));ch1.push(P("",{a:60}))});
+ const cols=[1200,4100,5200,3458];
+ const hd=[["Tijd"],["Bewegingsopdracht","Wat ga ik doen?"],["Organisatie","Hoe regel ik het?"],["Aanwijzingen en hulp"]];
+ const tr=[new TableRow({tableHeader:true,children:hd.map((t,i)=>C([P(t[0],{b:1,a:0}),...(t[1]?[P(t[1],{s:18,a:0})]:[])],cols[i],"D9E2F3"))})];
+ S.rows.forEach((r,i)=>{const org=[];
+  if(r.img){const b=Uint8Array.from(atob(r.img.split(",")[1]),c=>c.charCodeAt(0));org.push(new Paragraph({children:[new ImageRun({data:b,type:"png",transformation:{width:320,height:200}})]}))}
+  org.push(P(r.org||""));
+  tr.push(new TableRow({cantSplit:true,children:[C([P("Opdracht "+(i+1),{b:1,a:0}),P(r.tijd)],cols[0]),C([P(r.opd)],cols[1]),C(org,cols[2]),C([P(r.aanw)],cols[3])]}))});
+ const lv=[HP("Hoofdstuk 2: Lesvoorbereidingsformulier (LVF)",HeadingLevel.HEADING_1),HP("Lesdoelstelling",HeadingLevel.HEADING_2),P("De SB-deelnemers kunnen "+(S.doel||"")),HP("Lesopzet",HeadingLevel.HEADING_2),T(cols,tr)];
+ const hs=(id,nm,sz,col,ol)=>({id,name:nm,basedOn:"Normal",next:"Normal",quickFormat:true,run:{size:sz,bold:true,color:col},paragraph:{spacing:{before:240,after:120},outlineLevel:ol}});
+ const doc=new Document({styles:{default:{document:{run:{font:"Arial",size:22}}},paragraphStyles:[hs("Heading1","Heading 1",32,"1F3864",0),hs("Heading2","Heading 2",26,"2E74B5",1)]},
+  sections:[{children:[...cover,...ch1]},{properties:{page:{size:{orientation:PageOrientation.LANDSCAPE}}},children:lv}]});
+ let blob;try{blob=await Packer.toBlob(doc)}catch(e){flash("Word maken mislukt: "+((e&&e.message)||e));return}
+ const filename="Planningsverslag_"+(v.naam||"student").replace(/\W+/g,"_")+".docx";
+ try{
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download=filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(()=>{document.body.removeChild(a);URL.revokeObjectURL(url)},1000);
+  flash("Word-bestand gedownload ✔");
+ }catch(e){flash("Download mislukt: "+((e&&e.message)||e))}}
+function printPdf(){const e=esc,br=s=>e(s).replace(/\n/g,"<br>"),v=S.v;
+ let t=`<div class="cover"><h1>Proeve van Bekwaamheid</h1><h2 style="text-align:center;border:0">Kerntaak 1 Basis (B1K1)<br>“Aanbieden van een les of training”</h2><h1 style="font-size:30pt;margin:30px 0">Planningsverslag</h1>`+VOOR.map(([k,l])=>`<p><b>${l}:</b> ${e(v[k])}</p>`).join("")+`<h3 style="margin-top:40px">Inhoud</h3><p>Hoofdstuk 1: Beginsituatie van de doelgroep<br>Hoofdstuk 2: Lesvoorbereidingsformulier (LVF)</p></div>`;
+ t+=`<div class="pb"><h2>Hoofdstuk 1: Beginsituatie van de doelgroep</h2>`+secs().map(s=>`<h3>${e(s.t)}</h3><table>`+s.rows.map(([l,x])=>`<tr><td class="l">${e(l)}</td><td>${br(x)}</td></tr>`).join("")+`</table>`).join("")+`</div>`;
+ t+=`<div class="pb land"><h2>Hoofdstuk 2: Lesvoorbereidingsformulier (LVF)</h2><h3>Lesdoelstelling</h3><table><tr><td>De SB-deelnemers kunnen ${br(S.doel)}</td></tr></table><h3>Lesopzet</h3><table><tr><th style="width:10%">Tijd</th><th style="width:27%">Bewegingsopdracht<br><small>Wat ga ik doen?</small></th><th style="width:38%">Organisatie<br><small>Hoe regel ik het?</small></th><th>Aanwijzingen en hulp</th></tr>`+S.rows.map((r,i)=>`<tr><td><b>Opdracht ${i+1}</b><br>${e(r.tijd)}</td><td>${br(r.opd)}</td><td>${r.img?`<img src="${r.img}"><br>`:""}${br(r.org)}</td><td>${br(r.aanw)}</td></tr>`).join("")+`</table></div>`;
+ $("#print").innerHTML=t;try{window.print()}catch(x){flash("Afdrukken niet beschikbaar; gebruik de Word-download.")}}
+window.addEventListener("resize",growAll);load();build();mkTools();
+</script></body></html>
