@@ -2,33 +2,50 @@
 <html lang="nl"><head><meta charset="utf-8"><title>Planningsverslag generator</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f7f9;--card:#fff;--tx:#1d2733;--mu:#667;--ac:#0b6bcb;--bd:#d5dae1}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f1f5f9;--card:#ffffff;--sub:#f8fafc;--tx:#0f172a;--mu:#475569;--ac:#0b6bcb;--ac-soft:rgba(11,107,203,.08);--bd:#cbd5e1;--bd-soft:#e2e8f0}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15181d;--card:#1f242b;--tx:#e8ebef;--mu:#9aa3ae;--ac:#5aa9f5;--bd:#38404a}}
-:root[data-theme="dark"]{--bg:#15181d;--card:#1f242b;--tx:#e8ebef;--mu:#9aa3ae;--ac:#5aa9f5;--bd:#38404a}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,Segoe UI,Arial,sans-serif}
-header{padding:14px 18px;background:var(--card);border-bottom:1px solid var(--bd);display:flex;gap:8px;flex-wrap:wrap;align-items:center;position:sticky;top:0;z-index:5}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f172a;--card:#1e293b;--sub:#162032;--tx:#f1f5f9;--mu:#94a3b8;--ac:#60a5fa;--ac-soft:rgba(96,165,250,.12);--bd:#334155;--bd-soft:#263244}}
+:root[data-theme="dark"]{--bg:#0f172a;--card:#1e293b;--sub:#162032;--tx:#f1f5f9;--mu:#94a3b8;--ac:#60a5fa;--ac-soft:rgba(96,165,250,.12);--bd:#334155;--bd-soft:#263244}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{padding:12px 18px;background:var(--card);border-bottom:1px solid var(--bd);display:flex;gap:8px;flex-wrap:wrap;align-items:center;position:sticky;top:0;z-index:5;box-shadow:0 1px 3px rgba(0,0,0,.04)}
 header h1{font-size:17px;margin:0;flex:1;min-width:220px}
-main{max-width:1020px;margin:0 auto;padding:16px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px;margin-bottom:14px}
-h2{font-size:16px;margin:0 0 10px;color:var(--ac);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}h3{font-size:14px;margin:14px 0 6px}
-label{display:block;font-size:12.5px;color:var(--mu);margin:8px 0 3px}
-input,textarea,select{width:100%;padding:7px 9px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx);font:inherit}
-textarea{min-height:60px;resize:vertical;overflow-y:hidden}
-.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 12px}
+main{max-width:1040px;margin:0 auto;padding:18px 16px 32px}
+.card{background:var(--card);border:1px solid var(--bd-soft);border-radius:12px;padding:18px;margin-bottom:16px;box-shadow:0 1px 3px rgba(15,23,42,.04)}
+h2{font-size:16.5px;margin:0 0 12px;color:var(--ac);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--bd-soft)}
+label{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12.5px;font-weight:600;color:var(--tx);margin:0 0 5px}
+input,textarea,select{width:100%;padding:8px 10px;border:1px solid var(--bd);border-radius:7px;background:var(--card);color:var(--tx);font:inherit;transition:border-color .15s,box-shadow .15s}
+input::placeholder,textarea::placeholder{color:var(--mu);opacity:.65;font-weight:400}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px var(--ac-soft)}
+textarea{min-height:66px;resize:vertical;overflow-y:hidden;line-height:1.45}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:720px){.g2{grid-template-columns:1fr}}
+.span-full{grid-column:1/-1}
+.h1-sec{background:var(--sub);border:1px solid var(--bd-soft);border-radius:10px;padding:14px 16px;margin-top:14px}
+.h1-sec-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--bd-soft)}
+.h1-sec-title{display:flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;color:var(--tx)}
+.h1-ico{width:28px;height:28px;border-radius:7px;background:var(--ac-soft);color:var(--ac);display:inline-flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.h1-sub{font-size:12px;font-weight:400;color:var(--mu);display:block}
+.sec-pill{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--card);border:1px solid var(--bd-soft);color:var(--mu)}
+.sec-pill.done{border-color:#16a34a;color:#15803d;background:rgba(22,163,74,.1)}
+.prog-wrap{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--mu)}
+.prog-bar{width:110px;height:7px;background:var(--bd-soft);border-radius:999px;overflow:hidden}
+.prog-fill{height:100%;background:var(--ac);width:0%;transition:width .25s}
+.mini-btn{padding:3px 8px;font-size:11.5px;font-weight:600;border-radius:6px;background:var(--ac-soft);color:var(--ac);border:1px solid transparent}
+.mini-btn:hover{border-color:var(--ac)}
 button{padding:7px 12px;border:1px solid var(--bd);border-radius:7px;background:var(--card);color:var(--tx);font:inherit;cursor:pointer}
-button.p{background:var(--ac);color:#fff;border-color:var(--ac)}button:hover{filter:brightness(.95)}
-.hint{font-size:12.5px;color:var(--mu);background:var(--bg);border-left:3px solid var(--ac);padding:6px 10px;margin:6px 0;border-radius:4px}
-.time-badge{font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--bd);color:var(--tx)}
+button.p{background:var(--ac);color:#fff;border-color:var(--ac)}button:hover{filter:brightness(.96)}
+.hint{font-size:12.5px;color:var(--mu);background:var(--ac-soft);border-left:3px solid var(--ac);padding:8px 12px;margin:8px 0 4px;border-radius:6px}
+.time-badge{font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--sub);border:1px solid var(--bd);color:var(--tx)}
 .time-badge.ok{border-color:#16a34a;color:#15803d;background:rgba(22,163,74,.1)}
 .time-badge.warn{border-color:#d97706;color:#b45309;background:rgba(217,119,6,.12)}
-.row{border:1px solid var(--bd);border-radius:8px;padding:12px;margin:10px 0;background:var(--bg)}
-.row-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
-.row-grid{display:grid;grid-template-columns:100px 1fr 1fr;gap:0 12px}
-.sub-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.row{border:1px solid var(--bd-soft);border-radius:10px;padding:14px;margin:12px 0;background:var(--sub)}
+.row-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--bd-soft)}
+.row-grid{display:grid;grid-template-columns:110px 1fr 1fr;gap:12px}
+.sub-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
 @media (max-width:740px){.row-grid,.sub-grid{grid-template-columns:1fr}}
 .row img{max-width:100%;border:1px solid var(--bd);border-radius:6px;background:#fff;display:block;margin-bottom:6px}
-.bar{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.bar{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 #modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:20;overflow:auto;padding:10px}
 #modal .box{max-width:1280px;margin:0 auto;background:var(--card);border-radius:10px;padding:12px}
 .draw-layout{display:grid;grid-template-columns:320px minmax(0,1fr);gap:12px;align-items:start}
@@ -37,7 +54,7 @@ button.p{background:var(--ac);color:#fff;border-color:var(--ac)}button:hover{fil
 .draw-top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--bg);padding:8px 10px;border:1px solid var(--bd);border-radius:8px}
 .draw-side .tg{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:0 0 8px;padding-bottom:8px;border-bottom:1px solid var(--bd)}
 .draw-side .tg b{display:block;width:100%;font-size:12px;color:var(--mu);margin-bottom:2px}
-.draw-side .tg label{display:flex;align-items:center;gap:4px;margin:0 6px 0 0;font-size:12px}
+.draw-side .tg label{display:flex;align-items:center;gap:4px;margin:0 6px 0 0;font-size:12px;font-weight:400;color:var(--mu)}
 .draw-side .tg input[type=range]{padding:0}
 .draw-side button{padding:4px 7px;font-size:12.5px}
 #tools button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
@@ -48,11 +65,11 @@ canvas{width:100%;height:auto;border:1px solid var(--bd);border-radius:6px;touch
 <header><h1>🏐 Planningsverslag generator <small style="font-weight:400;color:var(--mu)">B1K1 · Aanbieden van een les of training</small></h1>
 <button onclick="nieuweLes()" title="Start een nieuwe lege les">📄 Nieuwe les</button><button onclick="opslaanBestand()" title="Sla deze les op als bestand op je computer">💾 Opslaan</button><button onclick="$('#openFile').click()" title="Open een eerder opgeslagen lesbestand">📂 Openen</button><input type="file" id="openFile" accept=".json,.pvles" style="display:none" onchange="openBestand(event)"><button class="p" onclick="exportDocx(false)">⬇ Word (.docx)</button><button onclick="exportDocx(true)" title="Download alleen het lesvoorbereidingsformulier als liggend Word-bestand voor op je klembord">📋 Leskaart (alleen LVF)</button><span id="msg"></span></header>
 <main>
-<div class="card"><h2>Voorblad</h2><div class="g" id="f-voor"></div></div>
-<div class="card"><h2>Hoofdstuk 1: Beginsituatie van de doelgroep</h2>
-<div class="hint">Tip: zoek de informatie in je boek “Didactiek van een les of training”. Je kunt ook terugkijken op het voorbeeld-lesvoorbereidingsformulier uit leerjaar 1.</div><div id="f-h1"></div></div>
-<div class="card"><h2><span>Hoofdstuk 2: Lesvoorbereidingsformulier (LVF)</span><span id="timeSummary" class="time-badge">Totale lestijd: 0 min</span></h2>
-<label>Lesdoelstelling — De SB-deelnemers kunnen…</label><textarea id="doel" data-k="doel"></textarea>
+<div class="card"><h2><span>🎓 Voorblad &amp; studentgegevens</span></h2><div class="g" id="f-voor"></div></div>
+<div class="card"><h2><span>📋 Hoofdstuk 1: Beginsituatie van de doelgroep</span><span class="prog-wrap"><span id="h1ProgTxt">0/21 velden</span><span class="prog-bar"><span class="prog-fill" id="h1ProgFill"></span></span></span></h2>
+<div class="hint">Tip: zoek de informatie in je boek “Didactiek van een les of training” en kijk terug op het voorbeeld-lesvoorbereidingsformulier uit leerjaar 1.</div><div id="f-h1"></div></div>
+<div class="card"><h2><span>⏱️ Hoofdstuk 2: Lesvoorbereidingsformulier (LVF)</span><span id="timeSummary" class="time-badge">Totale lestijd: 0 min</span></h2>
+<label>Lesdoelstelling — De SB-deelnemers kunnen…</label><textarea id="doel" data-k="doel" placeholder="Formuleer concreet, meetbaar en haalbaar wat de deelnemers aan het eind van de les kunnen…"></textarea>
 <div class="hint">De doelstelling moet voldoen aan de 4 eisen en moet aansluiten bij het niveau van de SB-deelnemers.</div>
 <div id="rows"></div><button onclick="addRow()">+ Opdracht toevoegen</button></div>
 </main>
@@ -90,20 +107,26 @@ canvas{width:100%;height:auto;border:1px solid var(--bd);border-radius:6px;touch
 
 <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
 <script>
-const VOOR=[["naam","Naam"],["klas","Klas"],["nr","Studentnummer"],["datum","Inleverdatum"]];
+const VOOR=[
+ ["naam","Naam student","Voor- en achternaam"],
+ ["klas","Klas","Bijv. SB2A"],
+ ["nr","Studentnummer","Bijv. 123456"],
+ ["datum","Inleverdatum","Bijv. 12-12-2026"]
+];
 const H1=[
-["Algemeen",[["opdracht","Les-/trainingsopdracht","t"],["beginsituatie","Beginsituatie","t"],["lesnr","Lesnummer","i"],["lesdatum","Datum les","i"]]],
-["Groep (SB-deelnemers)",[["aantal","Aantal leerlingen","i"],["jm","Jongens / meisjes","i"],["pr","Prestatief / recreatief","i"],["leeftijd","Leeftijd","i"],["doelgroep","Doelgroep","i"],["beweg","Bewegingsomschrijving","t"],["g_mot","Motorische vaardigheden","t"],["g_cog","Cognitieve vaardigheden","t"],["g_soc","Sociaal-affectieve vaardigheden","t"]]],
-["Individuele SB-deelnemer",[["i_mot","Motorische vaardigheden","t"],["i_cog","Cognitieve vaardigheden","t"],["i_soc","Sociaal-affectieve vaardigheden","t"]]],
-["Lesgever",[["l_mot","Motorische vaardigheden","t"],["l_cog","Cognitieve vaardigheden","t"],["l_soc","Sociaal-affectieve vaardigheden","t"],["l_did","Didactische vaardigheden","t"]]],
-["Randvoorwaarden",[["mat","Alle materialen (+ aantallen en veiligheid)","t"],["tijd","Tijd","t"],["ruimte","Ruimte","t"],["veilig","Veiligheid","t"]]],
-["Doelstelling",[["doelst","Doelstelling","t"]]]];
+["Algemeen","📌","Context en planning van de les",[["opdracht","Les-/trainingsopdracht","t","Wat is de sport/activiteit en het thema van deze les?",1],["beginsituatie","Beginsituatie","t","Wat hebben de deelnemers in voorgaande lessen al geleerd of ervaren?",1],["lesnr","Lesnummer","i","Bijv. Les 2 van 4"],["lesdatum","Datum les","i","Bijv. 15-12-2026"]]],
+["Groep (SB-deelnemers)","👥","Samenstelling en niveau van de hele groep",[["aantal","Aantal leerlingen","i","Bijv. 22 deelnemers"],["jm","Jongens / meisjes","i","Bijv. 12 jongens / 10 meisjes"],["pr","Prestatief / recreatief","i","Bijv. Recreatief / breedtesport"],["leeftijd","Leeftijd","i","Bijv. 12–13 jaar"],["doelgroep","Doelgroep","i","Bijv. Klas 1 vmbo / JO13-2"],["beweg","Bewegingsomschrijving","t","Hoe bewegen de deelnemers in deze sport/beweegsituatie?",1],["g_mot","Motorische vaardigheden","t","Wat kunnen zij al motorisch (kracht, lenigheid, uithoudingsvermogen, snelheid, coördinatie)?"],["g_cog","Cognitieve vaardigheden","t","Inzicht in spelregels, tactiek, concentratievermogen en begrip van uitleg"],["g_soc","Sociaal-affectieve vaardigheden","t","Samenwerken, omgaan met winst/verlies, veiligheid voor elkaar en zelfvertrouwen"]]],
+["Individuele SB-deelnemer","🧍","Bijzonderheden of aandachtspunten bij specifieke deelnemers",[["i_mot","Motorische vaardigheden","t","Bijv. blessures, motorische achterstand of juist extra talentvolle deelnemer"],["i_cog","Cognitieve vaardigheden","t","Bijv. moeite met meerdere opdrachten tegelijk, taalbegrip of prikkelverwerking"],["i_soc","Sociaal-affectieve vaardigheden","t","Bijv. faalangst, dominant gedrag in de groep of extra motivatie nodig"]]],
+["Lesgever","🧑‍🏫","Jouw eigen aandachtspunten en rol als lesgever",[["l_mot","Motorische vaardigheden","t","Kun je de beweging zelf technisch goed voordoen of gebruik je een voorbeeldleerling?"],["l_cog","Cognitieve vaardigheden","t","Kennis van de leerstof, spelregels, opbouw en aandachtspunten"],["l_soc","Sociaal-affectieve vaardigheden","t","Enthousiasme, uitstraling, overwicht en contact met de groep"],["l_did","Didactische vaardigheden","t","Waar let jij extra op bij uitleg, organisatie, positie kiezen en feedback geven?"]]],
+["Randvoorwaarden","🏟️","Materiaal, tijd, ruimte en veiligheidsafspraken",[["mat","Alle materialen (+ aantallen en veiligheid)","t","Lijst met exacte aantallen, maten en controle op veiligheid",1],["tijd","Tijd","i","Bijv. 50 min (netto 45 min)"],["ruimte","Ruimte","i","Bijv. 1/3 sporthal / kunstgrasveld"],["veilig","Veiligheid","t","Algemene veiligheidsmaatregelen in de zaal/op het veld (sieraden, schoeisel, vrije uitloop)",1]]],
+["Doelstelling","🎯","Het overkoepelende lesdoel vanuit Hoofdstuk 1",[["doelst","Doelstelling","t","Beschrijf het lesdoel volgens de 4 eisen (wie, wat, hoe/onder welke voorwaarden, niveau)",1]]]
+];
 let S={v:{},h:{},doel:"",rows:[]};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function save(){try{localStorage.setItem("pv1",JSON.stringify(S))}catch(e){}}
 function load(){try{const j=localStorage.getItem("pv1");if(j)S=JSON.parse(j)}catch(e){}}
-function grow(el){if(!el||el.tagName!=="TEXTAREA")return;el.style.height="auto";el.style.height=Math.max(58,el.scrollHeight+2)+"px"}
+function grow(el){if(!el||el.tagName!=="TEXTAREA")return;el.style.height="auto";el.style.height=Math.max(64,el.scrollHeight+2)+"px"}
 function growAll(){document.querySelectorAll("textarea").forEach(grow)}
 
 function parseMins(str){
@@ -131,14 +154,66 @@ function updateTimeSummary(){
  }
 }
 
+function updateH1Progress(){
+ let tot=0,filled=0;
+ H1.forEach(([,,,fs],si)=>{
+  let sTot=fs.length,sFill=0;
+  fs.forEach(([k])=>{if((S.h[k]||"").trim())sFill++});
+  tot+=sTot;filled+=sFill;
+  const pill=$(`#secPill-${si}`);
+  if(pill){
+   pill.textContent=`${sFill}/${sTot} ingevuld`;
+   pill.classList.toggle("done",sFill===sTot);
+  }
+ });
+ const pt=$("#h1ProgTxt"),pf=$("#h1ProgFill");
+ if(pt)pt.textContent=`${filled}/${tot} velden ingevuld`;
+ if(pf)pf.style.width=(tot?Math.round(filled/tot*100):0)+"%";
+}
+
+function fillMatFromLvf(){
+ const tot={},velden=new Set();
+ S.rows.forEach(r=>{
+  if(!r.draw||!Array.isArray(r.draw.items))return;
+  r.draw.items.forEach(it=>{
+   if(it.t==="field"&&FD[it.k])velden.add(FD[it.k][0]);
+   else if(STAMPS[it.t]&&!PC[it.t])tot[it.t]=(tot[it.t]||0)+1;
+  });
+ });
+ const parts=Object.keys(tot).map(k=>`${tot[k]}× ${STAMPS[k].replace(/^\S+\s/,"")}`);
+ if(!parts.length&&!velden.size){flash("Teken eerst materialen in Hoofdstuk 2 (LVF) om ze hier over te nemen.");return}
+ const line=(velden.size?`Veld/opstelling: ${[...velden].join(", ")}\n`:"")+(parts.length?`Benodigd materiaal (uit tekeningen): ${parts.join(", ")}`:"");
+ const el=document.querySelector('[data-s="h"][data-k="mat"]');
+ const apply=()=>{
+  S.h.mat=line;
+  if(el){el.value=line;grow(el)}
+  updateH1Progress();save();
+  flash("Materialen uit de LVF-tekeningen ingevuld ✔");
+ };
+ if((S.h.mat||"").trim()&&S.h.mat!==line)dlg("Huidige tekst bij materialen vervangen door het overzicht uit de tekeningen?",null,apply);
+ else apply();
+}
+
 function build(){
- $("#f-voor").innerHTML=VOOR.map(([k,l])=>`<div><label>${l}</label><input data-s="v" data-k="${k}" value="${esc(S.v[k])}"></div>`).join("");
- $("#f-h1").innerHTML=H1.map(([t,fs])=>(t?`<h3>${t}</h3>`:"")+`<div class="g">`+fs.map(([k,l,ty])=>`<div style="${ty=='t'?'grid-column:1/-1':''}"><label>${l}</label>${ty=="t"?`<textarea data-s="h" data-k="${k}">${esc(S.h[k])}</textarea>`:`<input data-s="h" data-k="${k}" value="${esc(S.h[k])}">`}</div>`).join("")+`</div>`).join("");
+ $("#f-voor").innerHTML=VOOR.map(([k,l,ph])=>`<div><label>${l}</label><input data-s="v" data-k="${k}" value="${esc(S.v[k])}" placeholder="${esc(ph||"")}"></div>`).join("");
+ $("#f-h1").innerHTML=H1.map(([t,ico,sub,fs],si)=>{
+  const useTwoCol=fs.every(([,,ty])=>ty==="t");
+  return `<div class="h1-sec">
+   <div class="h1-sec-head">
+    <div class="h1-sec-title"><span class="h1-ico">${ico}</span><div>${t}<span class="h1-sub">${sub}</span></div></div>
+    <span class="sec-pill" id="secPill-${si}">0/${fs.length} ingevuld</span>
+   </div>
+   <div class="${useTwoCol?"g2":"g"}">`+fs.map(([k,l,ty,ph,full])=>{
+    const extraBtn=k==="mat"?`<button type="button" class="mini-btn" onclick="fillMatFromLvf()" title="Tel alle getekende materialen uit Hoofdstuk 2 automatisch op">📥 Neem over uit LVF-tekeningen</button>`:"";
+    return `<div class="${full?"span-full":""}"><label><span>${l}</span>${extraBtn}</label>${ty=="t"?`<textarea data-s="h" data-k="${k}" placeholder="${esc(ph||"")}">${esc(S.h[k])}</textarea>`:`<input data-s="h" data-k="${k}" value="${esc(S.h[k])}" placeholder="${esc(ph||"")}">`}</div>`;
+   }).join("")+`</div></div>`;
+ }).join("");
  $("#doel").value=S.doel||"";
- document.querySelectorAll("[data-s]").forEach(e=>e.oninput=()=>{S[e.dataset.s][e.dataset.k]=e.value;grow(e);if(e.dataset.k==="tijd")updateTimeSummary();save()});
+ document.querySelectorAll("[data-s]").forEach(e=>e.oninput=()=>{S[e.dataset.s][e.dataset.k]=e.value;grow(e);if(e.dataset.k==="tijd")updateTimeSummary();if(e.dataset.s==="h")updateH1Progress();save()});
  $("#doel").oninput=e=>{S.doel=e.target.value;grow(e.target);save()};
  rowsRender();
  updateTimeSummary();
+ updateH1Progress();
  growAll();
 }
 function rowsRender(){
@@ -247,7 +322,10 @@ const FD={
  hockey:["Hockeyveld",420,250,"#2f7fc1","#fff"],
  zaalhandbal:["Handbal / zaalvoetbal",400,200,"#d9a85a","#fff"],
  basketbal:["Basketbalveld",336,180,"#d9a85a","#fff"],
- volleybal:["Volleybalveld",360,180,"#d9a85a","#fff"],
+ volleybal:["Volleybalveld (18×9 m)",360,180,"#d9a85a","#fff"],
+ volleybal3:["Sporthal (3 volleybalvelden naast elkaar)",396,264,"#d9a85a","#fff"],
+ volleybal4:["Sporthal (4 volleybalvelden 2 om 2)",462,242,"#d9a85a","#fff"],
+ volleybal3x2:["Sporthal (3 × 2 volleybalvelden)",330,420,"#d9a85a","#fff"],
  badminton:["Badmintonveld",335,152,"#d9a85a","#fff"],
  tennis:["Tennisbaan",356,164,"#d97b4a","#fff"],
  korfbal:["Korfbalveld",360,180,"#d9a85a","#fff"],
@@ -620,6 +698,29 @@ function queueLine(c,x1,y1,x2,y2,col,w){
  c.restore();
 }
 function dimLine(c,it,col,w){const{x,y,x2,y2}=it,len=Math.hypot(x2-x,y2-y);if(len<1)return;const nx=-(y2-y)/len*8,ny=(x2-x)/len*8;c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.lineTo(x2,y2);c.moveTo(x-nx,y-ny);c.lineTo(x+nx,y+ny);c.moveTo(x2-nx,y2-ny);c.lineTo(x2+nx,y2+ny);c.stroke();if(it.txt){c.font="bold 14px Arial";const tw=c.measureText(it.txt).width+10,mx=(x+x2)/2,my=(y+y2)/2;c.fillStyle="#fff";c.fillRect(mx-tw/2,my-10,tw,20);c.fillStyle=col;c.textAlign="center";c.textBaseline="middle";c.fillText(it.txt,mx,my+1)}}
+function drawVolleyCourt(c,cx0,cy0,vw,vh){
+ c.save();
+ c.strokeStyle="#fff";c.lineWidth=1.6;
+ c.strokeRect(cx0-vw/2,cy0-vh/2,vw,vh);
+ if(vw>=vh){
+  // Liggend veld (18m breed × 9m hoog): net verticaal in het midden, 3m-lijnen op ±vw/6
+  c.lineWidth=1.1;
+  c.beginPath();c.moveTo(cx0-vw/6,cy0-vh/2);c.lineTo(cx0-vw/6,cy0+vh/2);c.moveTo(cx0+vw/6,cy0-vh/2);c.lineTo(cx0+vw/6,cy0+vh/2);c.stroke();
+  c.strokeStyle="#1e293b";c.lineWidth=2.6;
+  c.beginPath();c.moveTo(cx0,cy0-vh/2-4);c.lineTo(cx0,cy0+vh/2+4);c.stroke();
+  c.fillStyle="#1e293b";
+  c.beginPath();c.arc(cx0,cy0-vh/2-4,2.2,0,7);c.arc(cx0,cy0+vh/2+4,2.2,0,7);c.fill();
+ }else{
+  // Staand veld (9m breed × 18m hoog): net horizontaal in het midden, 3m-lijnen op ±vh/6
+  c.lineWidth=1.1;
+  c.beginPath();c.moveTo(cx0-vw/2,cy0-vh/6);c.lineTo(cx0+vw/2,cy0-vh/6);c.moveTo(cx0-vw/2,cy0+vh/6);c.lineTo(cx0+vw/2,cy0+vh/6);c.stroke();
+  c.strokeStyle="#1e293b";c.lineWidth=2.6;
+  c.beginPath();c.moveTo(cx0-vw/2-4,cy0);c.lineTo(cx0+vw/2+4,cy0);c.stroke();
+  c.fillStyle="#1e293b";
+  c.beginPath();c.arc(cx0-vw/2-4,cy0,2.2,0,7);c.arc(cx0+vw/2+4,cy0,2.2,0,7);c.fill();
+ }
+ c.restore();
+}
 function drawField(c,k){if(!FD[k])return;const[,W,H,fi,li]=FD[k],a=W/2,b=H/2;c.fillStyle=fi;c.strokeStyle=li;c.lineWidth=2.5;
  const L=(x1,y1,x2,y2)=>{c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke()},C=(x,y,r,s=0,e=7)=>{c.beginPath();c.arc(x,y,r,s,e);c.stroke()},R=(x,y,w,h)=>c.strokeRect(x,y,w,h),
  G=(x,y,w,h)=>{c.save();c.strokeStyle="#111";c.lineWidth=2;c.strokeRect(x,y,w,h);c.restore()},D2=f=>{c.setLineDash([6,5]);f();c.setLineDash([])};
@@ -630,6 +731,24 @@ function drawField(c,k){if(!FD[k])return;const[,W,H,fi,li]=FD[k],a=W/2,b=H/2;c.f
  case"zaalhandbal":L(0,-b,0,b);C(0,0,22);C(-a,0,.15*W,-PI/2,PI/2);C(a,0,.15*W,PI/2,PI*1.5);D2(()=>{C(-a,0,.225*W,-PI/2,PI/2);C(a,0,.225*W,PI/2,PI*1.5)});G(-a-8,-.075*H,8,.15*H);G(a,-.075*H,8,.15*H);break;
  case"basketbal":L(0,-b,0,b);C(0,0,22);R(-a,-29.5,70,59);R(a-70,-29.5,70,59);C(-a+19,0,5);C(a-19,0,5);C(-a+19,0,81,-1.15,1.15);C(a-19,0,81,PI-1.15,PI+1.15);L(-a,-74,-a+52,-74);L(-a,74,-a+52,74);L(a,-74,a-52,-74);L(a,74,a-52,74);break;
  case"volleybal":c.lineWidth=5;L(0,-b-10,0,b+10);c.lineWidth=2.5;L(-W/6,-b,-W/6,b);L(W/6,-b,W/6,b);break;
+ case"volleybal3":{
+  // 3 velden naast elkaar: elk veld 9m × 18m (108 × 216 px, schaal 1m = 12px)
+  c.lineWidth=3;R(-a,-b,W,H);
+  [-126,0,126].forEach(cx0=>drawVolleyCourt(c,cx0,0,108,216));
+  break;
+ }
+ case"volleybal4":{
+  // 2 × 2 velden: elk veld 18m × 9m (198 × 99 px, schaal 1m = 11px)
+  c.lineWidth=3;R(-a,-b,W,H);
+  [-110,110].forEach(cx0=>[-58,58].forEach(cy0=>drawVolleyCourt(c,cx0,cy0,198,99)));
+  break;
+ }
+ case"volleybal3x2":{
+  // 3 naast elkaar × 2 achter elkaar: elk veld 9m × 18m (90 × 180 px, schaal 1m = 10px)
+  c.lineWidth=3;R(-a,-b,W,H);
+  [-105,0,105].forEach(cx0=>[-100,100].forEach(cy0=>drawVolleyCourt(c,cx0,cy0,90,180)));
+  break;
+ }
  case"badminton":c.lineWidth=4;L(0,-b-6,0,b+6);c.lineWidth=2.5;L(-a,-b+11.5,a,-b+11.5);L(-a,b-11.5,a,b-11.5);L(-49.5,-b,-49.5,b);L(49.5,-b,49.5,b);L(-a+19,-b,-a+19,b);L(a-19,-b,a-19,b);L(-a,0,-49.5,0);L(49.5,0,a,0);break;
  case"tennis":c.lineWidth=4;L(0,-b-8,0,b+8);c.lineWidth=2.5;L(-a,-b+20.5,a,-b+20.5);L(-a,b-20.5,a,b-20.5);L(-96,-b+20.5,-96,b-20.5);L(96,-b+20.5,96,b-20.5);L(-96,0,96,0);break;
  case"korfbal":L(0,-b,0,b);[-120,120].forEach(x=>{C(x,0,5);D2(()=>C(x,0,24))});break;
@@ -761,7 +880,7 @@ function redraw(){cx.fillStyle=D.bg;cx.fillRect(0,0,cv.width,cv.height);
  }}
 /* ---------- Export ---------- */
 function flash(t){$("#msg").textContent=t;setTimeout(()=>$("#msg").textContent="",9000)}
-function secs(){return H1.map(([t,fs],i)=>({t,rows:[...(i?[]:[["Naam",S.v.naam],["Klas",S.v.klas]]),...fs.map(([k,l])=>[l,S.h[k]])]}))}
+function secs(){return H1.map(([t,,,fs],i)=>({t,rows:[...(i?[]:[["Naam",S.v.naam],["Klas",S.v.klas]]),...fs.map(([k,l])=>[l,S.h[k]])]}))}
 async function exportDocx(onlyLvf=false){
  if(!window.docx){flash("Word-bibliotheek niet geladen (internet nodig).");return}
  const{Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell,WidthType,ImageRun,PageOrientation,ShadingType,AlignmentType,PageBreak,HeadingLevel}=docx;
