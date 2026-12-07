@@ -9,6 +9,8 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 header{padding:12px 18px;background:var(--card);border-bottom:1px solid var(--bd);display:flex;gap:8px;flex-wrap:wrap;align-items:center;position:sticky;top:0;z-index:5;box-shadow:0 1px 3px rgba(0,0,0,.04)}
 header h1{font-size:17px;margin:0;flex:1;min-width:220px}
+.wm-top{font-size:12px;font-weight:600;color:var(--mu);background:var(--sub);border:1px solid var(--bd-soft);padding:3px 10px;border-radius:999px;user-select:none}
+.wm-top:empty{display:none}
 main{max-width:1040px;margin:0 auto;padding:18px 16px 32px}
 .card{background:var(--card);border:1px solid var(--bd-soft);border-radius:12px;padding:18px;margin-bottom:16px;box-shadow:0 1px 3px rgba(15,23,42,.04)}
 h2{font-size:16.5px;margin:0 0 12px;color:var(--ac);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--bd-soft)}
@@ -16,6 +18,7 @@ label{display:flex;align-items:center;justify-content:space-between;gap:6px;font
 input,textarea,select{width:100%;padding:8px 10px;border:1px solid var(--bd);border-radius:7px;background:var(--card);color:var(--tx);font:inherit;transition:border-color .15s,box-shadow .15s}
 input::placeholder,textarea::placeholder{color:var(--mu);opacity:.65;font-weight:400}
 input:focus,textarea:focus,select:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px var(--ac-soft)}
+input.req-err{border-color:#dc2626!important;box-shadow:0 0 0 3px rgba(220,38,38,.16)!important}
 textarea{min-height:66px;resize:vertical;overflow-y:hidden;line-height:1.45}
 .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -44,7 +47,11 @@ button.p{background:var(--ac);color:#fff;border-color:var(--ac)}button:hover{fil
 .row-grid{display:grid;grid-template-columns:110px 1fr 1fr;gap:12px}
 .sub-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
 @media (max-width:740px){.row-grid,.sub-grid{grid-template-columns:1fr}}
-.row img{max-width:100%;border:1px solid var(--bd);border-radius:6px;background:#fff;display:block;margin-bottom:6px}
+.img-wrap{position:relative;display:inline-block;max-width:100%;margin-bottom:6px;user-select:none}
+.row img{max-width:100%;border:1px solid var(--bd);border-radius:6px;background:#fff;display:block;pointer-events:none}
+.img-wm{position:absolute;top:0;left:0;right:0;padding:3px 10px;display:flex;justify-content:flex-end;pointer-events:none;background:rgba(255,255,255,.78);border-bottom:1px solid rgba(15,23,42,.08);border-radius:6px 6px 0 0}
+.img-wm:has(span:empty){display:none}
+.img-wm span{font-size:11px;font-weight:600;color:#475569;white-space:nowrap}
 .bar{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 #modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:20;overflow:auto;padding:10px}
 #modal .box{max-width:1280px;margin:0 auto;background:var(--card);border-radius:10px;padding:12px}
@@ -63,6 +70,7 @@ canvas{width:100%;height:auto;border:1px solid var(--bd);border-radius:6px;touch
 #msg{font-size:13px;color:var(--mu)}
 </style></head><body>
 <header><h1>🏐 Planningsverslag generator <small style="font-weight:400;color:var(--mu)">B1K1 · Aanbieden van een les of training</small></h1>
+<span id="wmBadge" class="wm-top"></span>
 <button onclick="nieuweLes()" title="Start een nieuwe lege les">📄 Nieuwe les</button><button onclick="opslaanBestand()" title="Sla deze les op als bestand op je computer">💾 Opslaan</button><button onclick="$('#openFile').click()" title="Open een eerder opgeslagen lesbestand">📂 Openen</button><input type="file" id="openFile" accept=".json,.pvles" style="display:none" onchange="openBestand(event)"><button class="p" onclick="exportDocx(false)">⬇ Word (.docx)</button><button onclick="exportDocx(true)" title="Download alleen het lesvoorbereidingsformulier als liggend Word-bestand voor op je klembord">📋 Leskaart (alleen LVF)</button><span id="msg"></span></header>
 <main>
 <div class="card"><h2><span>🎓 Voorblad &amp; studentgegevens</span></h2><div class="g" id="f-voor"></div></div>
@@ -108,16 +116,16 @@ canvas{width:100%;height:auto;border:1px solid var(--bd);border-radius:6px;touch
 <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
 <script>
 const VOOR=[
- ["naam","Naam student","Voor- en achternaam"],
+ ["naam","Naam student *","Voor- en achternaam"],
  ["klas","Klas","Bijv. SB2A"],
- ["nr","Studentnummer","Bijv. 123456"],
+ ["nr","Studentnummer *","Bijv. 123456"],
  ["datum","Inleverdatum","Bijv. 12-12-2026"]
 ];
 const H1=[
 ["Algemeen","📌","Context en planning van de les",[["opdracht","Les-/trainingsopdracht","t","Wat is de sport/activiteit en het thema van deze les?",1],["beginsituatie","Beginsituatie","t","Wat hebben de deelnemers in voorgaande lessen al geleerd of ervaren?",1],["lesnr","Lesnummer","i","Bijv. Les 2 van 4"],["lesdatum","Datum les","i","Bijv. 15-12-2026"]]],
-["Groep (SB-deelnemers)","👥","Samenstelling en niveau van de hele groep",[["aantal","Aantal leerlingen","i","Bijv. 22 deelnemers"],["jm","Jongens / meisjes","i","Bijv. 12 jongens / 10 meisjes"],["pr","Prestatief / recreatief","i","Bijv. Recreatief / breedtesport"],["leeftijd","Leeftijd","i","Bijv. 12–13 jaar"],["doelgroep","Doelgroep","i","Bijv. Klas 1 vmbo / JO13-2"],["beweg","Bewegingsomschrijving","t","Hoe bewegen de deelnemers in deze sport/beweegsituatie?",1],["g_mot","Motorische vaardigheden","t","Wat kunnen zij al motorisch (kracht, lenigheid, uithoudingsvermogen, snelheid, coördinatie)?"],["g_cog","Cognitieve vaardigheden","t","Inzicht in spelregels, tactiek, concentratievermogen en begrip van uitleg"],["g_soc","Sociaal-affectieve vaardigheden","t","Samenwerken, omgaan met winst/verlies, veiligheid voor elkaar en zelfvertrouwen"]]],
-["Individuele SB-deelnemer","🧍","Bijzonderheden of aandachtspunten bij specifieke deelnemers",[["i_mot","Motorische vaardigheden","t","Bijv. blessures, motorische achterstand of juist extra talentvolle deelnemer"],["i_cog","Cognitieve vaardigheden","t","Bijv. moeite met meerdere opdrachten tegelijk, taalbegrip of prikkelverwerking"],["i_soc","Sociaal-affectieve vaardigheden","t","Bijv. faalangst, dominant gedrag in de groep of extra motivatie nodig"]]],
-["Lesgever","🧑‍🏫","Jouw eigen aandachtspunten en rol als lesgever",[["l_mot","Motorische vaardigheden","t","Kun je de beweging zelf technisch goed voordoen of gebruik je een voorbeeldleerling?"],["l_cog","Cognitieve vaardigheden","t","Kennis van de leerstof, spelregels, opbouw en aandachtspunten"],["l_soc","Sociaal-affectieve vaardigheden","t","Enthousiasme, uitstraling, overwicht en contact met de groep"],["l_did","Didactische vaardigheden","t","Waar let jij extra op bij uitleg, organisatie, positie kiezen en feedback geven?"]]],
+["Groep (SB-deelnemers)","👥","Samenstelling en niveau van de hele groep",[["aantal","Aantal leerlingen","i","Bijv. 22 deelnemers"],["jm","Jongens / meisjes","i","Bijv. 12 jongens / 10 meisjes"],["pr","Prestatief / recreatief","i","Bijv. Recreatief / breedtesport"],["leeftijd","Leeftijd","i","Bijv. 12–13 jaar"],["doelgroep","Doelgroep","i","Bijv. Klas 1 vmbo / JO13-2"],["beweg","Bewegingsomschrijving","t","Hoe bewegen de deelnemers in deze sport/beweegsituatie?",1],["g_mot","Motorische vaardigheden","t",""],["g_cog","Cognitieve vaardigheden","t",""],["g_soc","Sociaal-affectieve vaardigheden","t",""]]],
+["Individuele SB-deelnemer","🧍","Bijzonderheden of aandachtspunten bij specifieke deelnemers",[["i_mot","Motorische vaardigheden","t",""],["i_cog","Cognitieve vaardigheden","t",""],["i_soc","Sociaal-affectieve vaardigheden","t",""]]],
+["Lesgever","🧑‍🏫","Jouw eigen aandachtspunten en rol als lesgever",[["l_mot","Motorische vaardigheden","t",""],["l_cog","Cognitieve vaardigheden","t",""],["l_soc","Sociaal-affectieve vaardigheden","t",""],["l_did","Didactische vaardigheden","t","Waar let jij extra op bij uitleg, organisatie, positie kiezen en feedback geven?"]]],
 ["Randvoorwaarden","🏟️","Materiaal, tijd, ruimte en veiligheidsafspraken",[["mat","Alle materialen (+ aantallen en veiligheid)","t","Lijst met exacte aantallen, maten en controle op veiligheid",1],["tijd","Tijd","i","Bijv. 50 min (netto 45 min)"],["ruimte","Ruimte","i","Bijv. 1/3 sporthal / kunstgrasveld"],["veilig","Veiligheid","t","Algemene veiligheidsmaatregelen in de zaal/op het veld (sieraden, schoeisel, vrije uitloop)",1]]],
 ["Doelstelling","🎯","Het overkoepelende lesdoel vanuit Hoofdstuk 1",[["doelst","Doelstelling","t","Beschrijf het lesdoel volgens de 4 eisen (wie, wat, hoe/onder welke voorwaarden, niveau)",1]]]
 ];
@@ -128,6 +136,47 @@ function save(){try{localStorage.setItem("pv1",JSON.stringify(S))}catch(e){}}
 function load(){try{const j=localStorage.getItem("pv1");if(j)S=JSON.parse(j)}catch(e){}}
 function grow(el){if(!el||el.tagName!=="TEXTAREA")return;el.style.height="auto";el.style.height=Math.max(64,el.scrollHeight+2)+"px"}
 function growAll(){document.querySelectorAll("textarea").forEach(grow)}
+
+function getWatermarkText(){
+ const naam=(S.v&&S.v.naam||"").trim();
+ const nr=(S.v&&S.v.nr||"").trim();
+ const klas=(S.v&&S.v.klas||"").trim();
+ if(!naam&&!nr)return"";
+ return [naam,nr,klas].filter(Boolean).join(" · ");
+}
+function updateWatermarkUI(){
+ const wm=getWatermarkText();
+ const badge=$("#wmBadge");
+ if(badge)badge.textContent=wm?"© "+wm:"";
+ document.querySelectorAll(".img-wm span").forEach(sp=>{sp.textContent=wm});
+}
+function drawWatermarkOnCanvas(c,W){
+ const wm=getWatermarkText();
+ if(!wm)return;
+ c.save();
+ c.fillStyle="rgba(255,255,255,0.82)";
+ c.fillRect(0,0,W,22);
+ c.strokeStyle="rgba(15,23,42,0.12)";
+ c.lineWidth=1;
+ c.beginPath();c.moveTo(0,22);c.lineTo(W,22);c.stroke();
+ c.font="600 11px Arial";
+ c.fillStyle="#475569";
+ c.textAlign="right";
+ c.textBaseline="middle";
+ c.fillText("© "+wm,W-10,11);
+ c.restore();
+}
+function renderDrawingToDataUrl(drawData){
+ if(!drawData||!Array.isArray(drawData.items)||!drawData.items.length)return"";
+ const off=document.createElement("canvas");
+ off.width=800;off.height=500;
+ const oc=off.getContext("2d");
+ oc.fillStyle=drawData.bg==="#e8c98a"?"#ffffff":(drawData.bg||"#ffffff");
+ oc.fillRect(0,0,off.width,off.height);
+ drawData.items.forEach(it=>drawItem(oc,it));
+ drawWatermarkOnCanvas(oc,off.width);
+ return off.toDataURL("image/png");
+}
 
 function parseMins(str){
  if(!str)return 0;
@@ -209,15 +258,25 @@ function build(){
    }).join("")+`</div></div>`;
  }).join("");
  $("#doel").value=S.doel||"";
- document.querySelectorAll("[data-s]").forEach(e=>e.oninput=()=>{S[e.dataset.s][e.dataset.k]=e.value;grow(e);if(e.dataset.k==="tijd")updateTimeSummary();if(e.dataset.s==="h")updateH1Progress();save()});
+ document.querySelectorAll("[data-s]").forEach(e=>e.oninput=()=>{
+  S[e.dataset.s][e.dataset.k]=e.value;
+  e.classList.remove("req-err");
+  grow(e);
+  if(e.dataset.k==="tijd")updateTimeSummary();
+  if(e.dataset.s==="h")updateH1Progress();
+  if(e.dataset.s==="v")updateWatermarkUI();
+  save();
+ });
  $("#doel").oninput=e=>{S.doel=e.target.value;grow(e.target);save()};
  rowsRender();
  updateTimeSummary();
  updateH1Progress();
+ updateWatermarkUI();
  growAll();
 }
 function rowsRender(){
  if(!S.rows.length)S.rows.push(nr());
+ const wm=getWatermarkText();
  $("#rows").innerHTML=S.rows.map((r,i)=>`<div class="row"><div class="row-head"><b>Opdracht ${i+1}</b>${i>0&&S.rows[i-1].draw?`<button onclick="copyPrevRow(${i})" title="Neem de organisatietekening van opdracht ${i} over">📋 Kopieer tekening van opdracht ${i}</button>`:""}</div>
  <div class="row-grid"><div><label>Tijd</label><input data-i="${i}" data-f="tijd" value="${esc(r.tijd)}" placeholder="10 min"></div>
  <div><label>Bewegingsopdracht — wat ga ik doen? (omschrijving &amp; regels)</label><textarea data-i="${i}" data-f="opd">${esc(r.opd)}</textarea></div>
@@ -227,7 +286,7 @@ function rowsRender(){
  <div><label>Veiligheid (aandachtspunten &amp; afspraken)</label><textarea data-i="${i}" data-f="veil" placeholder="Bijv. onderlinge afstand, valmat, vrije uitloop...">${esc(r.veil)}</textarea></div>
  </div>
  <label>Organisatie — hoe regel ik het? (tekening, afstanden, materiaal, legenda)</label>
- ${r.img?`<img src="${r.img}" alt="Organisatietekening">`:""}
+ ${r.img?`<div class="img-wrap"><img src="${r.img}" alt="Organisatietekening"><div class="img-wm"><span>${esc(wm)}</span></div></div>`:""}
  <textarea data-i="${i}" data-f="org" placeholder="Toelichting bij tekening (afstanden, lijnen, legenda)">${esc(r.org)}</textarea>
  <div class="bar"><button onclick="openDraw(${i})">✏️ ${r.img?"Tekening aanpassen":"Organisatie tekenen"}</button><button onclick="mv(${i},-1)">↑</button><button onclick="mv(${i},1)">↓</button><button onclick="rm(${i})">Verwijder</button></div></div>`).join("");
  document.querySelectorAll("[data-f]").forEach(e=>e.oninput=()=>{S.rows[e.dataset.i][e.dataset.f]=e.value;grow(e);if(e.dataset.f==="tijd")updateTimeSummary();save()});
@@ -457,7 +516,7 @@ function copyPrevInModal(){
  else run();
 }
 function closeDraw(){$("#modal").style.display="none"}
-function saveDraw(){clearSel();guides=[];exporting=true;redraw();const r=S.rows[ri];r.draw=JSON.parse(JSON.stringify(D));r.img=D.items.length?cv.toDataURL("image/png"):"";exporting=false;
+function saveDraw(){clearSel();guides=[];exporting=true;redraw();const r=S.rows[ri];r.draw=JSON.parse(JSON.stringify(D));r.img=renderDrawingToDataUrl(D);exporting=false;
  const cnt={},fl=[];D.items.forEach(it=>{if(it.t==="field"&&FD[it.k])fl.push(FD[it.k][0]);else if(STAMPS[it.t])cnt[it.t]=(cnt[it.t]||0)+1});
  const leg=[...(fl.length?["veld: "+fl.join(", ")]:[]),...Object.keys(cnt).map(k=>cnt[k]+"× "+STAMPS[k].replace(/^\S+\s/,""))].join("; ");
  r.org=(r.org||"").replace(/\n?Legenda:[^\n]*/g,"").trim();if(leg)r.org=(r.org?r.org+"\n":"")+"Legenda: "+leg;
@@ -703,7 +762,6 @@ function drawVolleyCourt(c,cx0,cy0,vw,vh){
  c.strokeStyle="#fff";c.lineWidth=1.6;
  c.strokeRect(cx0-vw/2,cy0-vh/2,vw,vh);
  if(vw>=vh){
-  // Liggend veld (18m breed × 9m hoog): net verticaal in het midden, 3m-lijnen op ±vw/6
   c.lineWidth=1.1;
   c.beginPath();c.moveTo(cx0-vw/6,cy0-vh/2);c.lineTo(cx0-vw/6,cy0+vh/2);c.moveTo(cx0+vw/6,cy0-vh/2);c.lineTo(cx0+vw/6,cy0+vh/2);c.stroke();
   c.strokeStyle="#1e293b";c.lineWidth=2.6;
@@ -711,7 +769,6 @@ function drawVolleyCourt(c,cx0,cy0,vw,vh){
   c.fillStyle="#1e293b";
   c.beginPath();c.arc(cx0,cy0-vh/2-4,2.2,0,7);c.arc(cx0,cy0+vh/2+4,2.2,0,7);c.fill();
  }else{
-  // Staand veld (9m breed × 18m hoog): net horizontaal in het midden, 3m-lijnen op ±vh/6
   c.lineWidth=1.1;
   c.beginPath();c.moveTo(cx0-vw/2,cy0-vh/6);c.lineTo(cx0+vw/2,cy0-vh/6);c.moveTo(cx0-vw/2,cy0+vh/6);c.lineTo(cx0+vw/2,cy0+vh/6);c.stroke();
   c.strokeStyle="#1e293b";c.lineWidth=2.6;
@@ -732,19 +789,16 @@ function drawField(c,k){if(!FD[k])return;const[,W,H,fi,li]=FD[k],a=W/2,b=H/2;c.f
  case"basketbal":L(0,-b,0,b);C(0,0,22);R(-a,-29.5,70,59);R(a-70,-29.5,70,59);C(-a+19,0,5);C(a-19,0,5);C(-a+19,0,81,-1.15,1.15);C(a-19,0,81,PI-1.15,PI+1.15);L(-a,-74,-a+52,-74);L(-a,74,-a+52,74);L(a,-74,a-52,-74);L(a,74,a-52,74);break;
  case"volleybal":c.lineWidth=5;L(0,-b-10,0,b+10);c.lineWidth=2.5;L(-W/6,-b,-W/6,b);L(W/6,-b,W/6,b);break;
  case"volleybal3":{
-  // 3 velden naast elkaar: elk veld 9m × 18m (108 × 216 px, schaal 1m = 12px)
   c.lineWidth=3;R(-a,-b,W,H);
   [-126,0,126].forEach(cx0=>drawVolleyCourt(c,cx0,0,108,216));
   break;
  }
  case"volleybal4":{
-  // 2 × 2 velden: elk veld 18m × 9m (198 × 99 px, schaal 1m = 11px)
   c.lineWidth=3;R(-a,-b,W,H);
   [-110,110].forEach(cx0=>[-58,58].forEach(cy0=>drawVolleyCourt(c,cx0,cy0,198,99)));
   break;
  }
  case"volleybal3x2":{
-  // 3 naast elkaar × 2 achter elkaar: elk veld 9m × 18m (90 × 180 px, schaal 1m = 10px)
   c.lineWidth=3;R(-a,-b,W,H);
   [-105,0,105].forEach(cx0=>[-100,100].forEach(cy0=>drawVolleyCourt(c,cx0,cy0,90,180)));
   break;
@@ -880,15 +934,41 @@ function redraw(){cx.fillStyle=D.bg;cx.fillRect(0,0,cv.width,cv.height);
  }}
 /* ---------- Export ---------- */
 function flash(t){$("#msg").textContent=t;setTimeout(()=>$("#msg").textContent="",9000)}
+function checkStudentDetails(){
+ const missing=[];
+ ["naam","nr"].forEach(k=>{
+  const el=document.querySelector(`[data-s="v"][data-k="${k}"]`);
+  const val=(S.v&&S.v[k]||"").trim();
+  if(!val){
+   missing.push({k,el,label:k==="naam"?"Naam student":"Studentnummer"});
+   if(el)el.classList.add("req-err");
+  }else if(el){
+   el.classList.remove("req-err");
+  }
+ });
+ if(missing.length){
+  const first=missing[0].el;
+  if(first){
+   first.scrollIntoView({behavior:"smooth",block:"center"});
+   setTimeout(()=>first.focus(),200);
+  }
+  flash("⚠️ Vul eerst "+missing.map(m=>m.label).join(" en ")+" in op het voorblad vóór je exporteert.");
+  return false;
+ }
+ return true;
+}
 function secs(){return H1.map(([t,,,fs],i)=>({t,rows:[...(i?[]:[["Naam",S.v.naam],["Klas",S.v.klas]]),...fs.map(([k,l])=>[l,S.h[k]])]}))}
 async function exportDocx(onlyLvf=false){
+ if(!checkStudentDetails())return;
  if(!window.docx){flash("Word-bibliotheek niet geladen (internet nodig).");return}
- const{Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell,WidthType,ImageRun,PageOrientation,ShadingType,AlignmentType,PageBreak,HeadingLevel}=docx;
- const P=(t,o={})=>new Paragraph({alignment:o.c?AlignmentType.CENTER:undefined,spacing:{after:o.a??80},children:String(t??"").split("\n").map((l,i)=>new TextRun({text:l,bold:o.b,size:o.s||22,break:i?1:0}))});
+ const{Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell,WidthType,ImageRun,PageOrientation,ShadingType,AlignmentType,PageBreak,HeadingLevel,Header}=docx;
+ const P=(t,o={})=>new Paragraph({alignment:o.c?AlignmentType.CENTER:undefined,spacing:{after:o.a??80},children:String(t??"").split("\n").map((l,i)=>new TextRun({text:l,bold:o.b,size:o.s||22,color:o.col,break:i?1:0}))});
  const HP=(t,lv)=>new Paragraph({heading:lv,children:[new TextRun(t)]});
  const C=(kids,w,sh)=>new TableCell({width:{size:w,type:WidthType.DXA},shading:sh?{type:ShadingType.CLEAR,color:"auto",fill:sh}:undefined,margins:{top:60,bottom:60,left:100,right:100},children:kids});
  const T=(cols,rows)=>new Table({width:{size:cols.reduce((a,b)=>a+b,0),type:WidthType.DXA},columnWidths:cols,rows});
  const v=S.v;
+ const wm=getWatermarkText();
+ const docHeader=wm?{default:new Header({children:[new Paragraph({alignment:AlignmentType.RIGHT,children:[new TextRun({text:"© "+wm,size:16,color:"888888",italics:true})]})]})}:undefined;
  const sumMins=S.rows.reduce((acc,r)=>acc+parseMins(r.tijd),0);
  const cols=[1200,4100,5200,3458];
  const hd=[["Tijd"],["Bewegingsopdracht","Wat ga ik doen?"],["Organisatie","Hoe regel ik het?"],["Aanwijzingen en hulp"]];
@@ -897,7 +977,8 @@ async function exportDocx(onlyLvf=false){
   const opdKids=[P(r.opd||"")];
   if(r.diff){opdKids.push(P("Variatie / differentiatie:",{b:1,a:20}));opdKids.push(P(r.diff))}
   const org=[];
-  if(r.img){const b=Uint8Array.from(atob(r.img.split(",")[1]),c=>c.charCodeAt(0));org.push(new Paragraph({children:[new ImageRun({data:b,type:"png",transformation:{width:320,height:200}})]}))}
+  const imgDataUrl=r.draw&&r.draw.items&&r.draw.items.length?renderDrawingToDataUrl(r.draw):(r.img||"");
+  if(imgDataUrl){const b=Uint8Array.from(atob(imgDataUrl.split(",")[1]),c=>c.charCodeAt(0));org.push(new Paragraph({children:[new ImageRun({data:b,type:"png",transformation:{width:320,height:200}})]}))}
   org.push(P(r.org||""));
   const aanwKids=[P(r.aanw||"")];
   if(r.veil){aanwKids.push(P("Veiligheid:",{b:1,a:20}));aanwKids.push(P(r.veil))}
@@ -916,14 +997,14 @@ async function exportDocx(onlyLvf=false){
    HP("Lesopzet",HeadingLevel.HEADING_2),
    T(cols,tr)
   ];
-  doc=new Document({styles,sections:[{properties:{page:{size:{orientation:PageOrientation.LANDSCAPE},margin:{top:567,right:567,bottom:567,left:567}}},children:lvCard}]});
+  doc=new Document({styles,sections:[{headers:docHeader,properties:{page:{size:{orientation:PageOrientation.LANDSCAPE},margin:{top:567,right:567,bottom:567,left:567}}},children:lvCard}]});
  }else{
   const cover=[P("Proeve van Bekwaamheid",{b:1,s:40,c:1,a:200}),P("Kerntaak 1 Basis (B1K1)",{b:1,s:32,c:1,a:120}),P("“Aanbieden van een les of training”",{b:1,s:28,c:1,a:120}),P("Planningsverslag",{b:1,s:44,c:1,a:600}),
-   ...VOOR.map(([k,l])=>P(l+": "+(v[k]||""),{s:26,a:160})),P("",{a:400}),HP("Inhoud",HeadingLevel.HEADING_2),P("Hoofdstuk 1: Beginsituatie van de doelgroep"),P("Hoofdstuk 2: Lesvoorbereidingsformulier (LVF)"),new Paragraph({children:[new PageBreak()]})];
+   ...VOOR.map(([k,l])=>P(l.replace(/\s*\*$/,"")+": "+(v[k]||""),{s:26,a:160})),P("",{a:400}),HP("Inhoud",HeadingLevel.HEADING_2),P("Hoofdstuk 1: Beginsituatie van de doelgroep"),P("Hoofdstuk 2: Lesvoorbereidingsformulier (LVF)"),new Paragraph({children:[new PageBreak()]})];
   const ch1=[HP("Hoofdstuk 1: Beginsituatie van de doelgroep",HeadingLevel.HEADING_1)];
   secs().forEach(s=>{ch1.push(HP(s.t,HeadingLevel.HEADING_2));ch1.push(T([3000,6026],s.rows.map(([l,x])=>new TableRow({children:[C([P(l,{b:1})],3000,"E8EEF7"),C([P(x||"")],6026)]}))));ch1.push(P("",{a:60}))});
   const lv=[HP("Hoofdstuk 2: Lesvoorbereidingsformulier (LVF)",HeadingLevel.HEADING_1),HP("Lesdoelstelling",HeadingLevel.HEADING_2),P("De SB-deelnemers kunnen "+(S.doel||"")),HP("Lesopzet",HeadingLevel.HEADING_2),T(cols,tr)];
-  doc=new Document({styles,sections:[{children:[...cover,...ch1]},{properties:{page:{size:{orientation:PageOrientation.LANDSCAPE}}},children:lv}]});
+  doc=new Document({styles,sections:[{headers:docHeader,children:[...cover,...ch1]},{headers:docHeader,properties:{page:{size:{orientation:PageOrientation.LANDSCAPE}}},children:lv}]});
  }
  let blob;try{blob=await Packer.toBlob(doc)}catch(e){flash("Word maken mislukt: "+((e&&e.message)||e));return}
  const base=(v.naam||"student").replace(/\W+/g,"_");
