@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ROC Mondriaan | Vibe Coding Scholing – Lifestyle, Sport en Bewegen</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            mondriaan: {
+              purple: '#6B21A8',
+              magenta: '#D946EF',
+              orange: '#F97316',
+              teal: '#0D9488',
+              dark: '#0F172A'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+      min-height: 100vh;
+    }
+    .tile-card {
+      transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s ease, opacity 0.2s ease;
+    }
+    .tile-card:hover {
+      transform: translateY(-4px);
+    }
+    .tile-dragging {
+      opacity: 0.45;
+      transform: scale(0.97);
+    }
+    .tile-drag-over {
+      outline: 3px dashed #7e22ce;
+      outline-offset: 4px;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.3s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-purple-200 selection:text-purple-900">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-purple-700 via-fuchsia-600 to-orange-500 flex items-center justify-center text-white font-extrabold text-xl shadow-md">
+          ✨
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-purple-700 bg-purple-100 px-2 py-0.5 rounded-full">ROC Mondriaan</span>
+            <span id="cloudStatusBadge" class="inline-flex items-center gap-1.5 text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">
+              <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span> Verbinden met cloud...
+            </span>
+          </div>
+          <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight leading-tight mt-0.5">
+            Vibe Coding Scholing – Lifestyle, Sport en Bewegen
+          </h1>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <!-- Search bar -->
+        <div class="relative hidden md:block w-64">
+          <input
+            type="text"
+            id="searchInput"
+            oninput="handleSearch(this.value)"
+            placeholder="Zoek op docent, titel of vak..."
+            class="w-full pl-9 pr-4 py-2 text-sm bg-slate-100 border border-transparent focus:bg-white focus:border-purple-500 rounded-xl outline-none transition"
+          />
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+          </svg>
+        </div>
+
+        <!-- Admin Mode Indicator / Button -->
+        <div id="adminControls" class="flex items-center gap-2">
+          <button
+            id="loginBtn"
+            onclick="openLoginModal()"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-slate-900 text-white hover:bg-purple-700 transition shadow-sm"
+            title="Beheermodus voor aanpassen, verwijderen en sorteren"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+            </svg>
+            <span class="hidden sm:inline">Beheer</span>
+          </button>
+
+          <div id="adminActiveBar" class="hidden items-center gap-2">
+            <span class="hidden lg:inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-100 px-3 py-1.5 rounded-xl border border-emerald-200">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              Beheermodus actief
+            </span>
+            <button
+              onclick="logoutAdmin()"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold bg-rose-100 text-rose-700 hover:bg-rose-200 transition"
+              title="Beheermodus sluiten"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+              </svg>
+              <span class="hidden sm:inline">Uitloggen</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Search Bar -->
+    <div class="md:hidden px-4 pb-3">
+      <div class="relative">
+        <input
+          type="text"
+          id="mobileSearchInput"
+          oninput="handleSearch(this.value)"
+          placeholder="Zoek op docent, titel of vak..."
+          class="w-full pl-9 pr-4 py-2 text-sm bg-slate-100 border border-transparent focus:bg-white focus:border-purple-500 rounded-xl outline-none transition"
+        />
+        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+        </svg>
+      </div>
+    </div>
+  </header>
+
+  <!-- Cloud Error / Diagnostic Banner -->
+  <div id="cloudDiagnosticBanner" class="hidden bg-rose-50 border-b border-rose-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+      <div class="flex items-start gap-2.5 text-sm text-rose-900">
+        <svg class="w-5 h-5 text-rose-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+        </svg>
+        <div>
+          <p class="font-bold">Cloud-verbinding (Firebase) nog niet actief — lokale weergave ingeladen</p>
+          <p id="cloudDiagnosticText" class="text-xs text-rose-700 mt-0.5">Controleer of Firestore Database is aangemaakt in Firebase.</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="openFirewallHelpModal()" class="text-xs font-bold bg-rose-600 text-white px-3 py-1.5 rounded-lg hover:bg-rose-700 transition">
+          Oplossen
+        </button>
+        <button onclick="retryCloudConnection()" class="text-xs font-semibold bg-white border border-rose-300 text-rose-800 px-3 py-1.5 rounded-lg hover:bg-rose-100 transition">
+          Opnieuw proberen
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- Workshop Banner & Action Bar -->
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5 mb-8 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm">
+      <div>
+        <div class="flex flex-wrap items-center gap-2 text-xs font-bold text-purple-700 mb-1.5">
+          <span class="bg-purple-100 px-2.5 py-1 rounded-full">🤖 AI-Coach Workshop</span>
+          <span class="bg-orange-100 text-orange-800 px-2.5 py-1 rounded-full">Team Lifestyle, Sport en Bewegen</span>
+        </div>
+        <h2 id="pageTitle" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          Vibe Code Showcase & Proeftuin
+        </h2>
+        <p id="pageSubtitle" class="text-slate-600 text-sm sm:text-base mt-1 max-w-2xl">
+          Heb je tijdens de scholing een interactieve les, quiz of tool gebouwd met AI? Plaats hem hieronder zodat collega's hem direct kunnen testen en downloaden!
+        </p>
+      </div>
+
+      <!-- Direct Action Buttons (Accessible to all participating teachers!) -->
+      <div class="flex flex-wrap items-center gap-3 shrink-0">
+        <button
+          onclick="openScriptModal()"
+          class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl text-sm font-extrabold bg-gradient-to-r from-purple-700 via-fuchsia-600 to-orange-500 text-white hover:opacity-95 transition shadow-lg hover:shadow-xl cursor-pointer"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path>
+          </svg>
+          Deel jouw Vibe Code
+        </button>
+
+        <button
+          onclick="openFirewallHelpModal()"
+          class="inline-flex items-center gap-1.5 px-3.5 py-3 rounded-2xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition"
+          title="Uitleg & Cloud-status"
+        >
+          <svg class="w-4 h-4 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+          <span class="hidden sm:inline">Uitleg</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Filter Pills by Subject / Category -->
+    <div id="filterBar" class="flex items-center gap-2 overflow-x-auto pb-4 mb-4"></div>
+
+    <!-- Loading Indicator -->
+    <div id="loadingState" class="flex flex-col items-center justify-center py-20">
+      <div class="w-12 h-12 border-4 border-purple-200 border-t-purple-700 rounded-full animate-spin mb-4"></div>
+      <p class="text-slate-500 font-medium">Vibe code scripts van collega's ophalen...</p>
+    </div>
+
+    <!-- Vibe Code Scripts Grid View -->
+    <section id="scriptsGrid" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 animate-fade-in"></section>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden text-center py-16 bg-white rounded-3xl border border-dashed border-slate-300">
+      <div class="w-16 h-16 mx-auto bg-purple-100 text-purple-700 rounded-2xl flex items-center justify-center mb-4 text-3xl">
+        🚀
+      </div>
+      <h3 id="emptyStateTitle" class="text-lg font-bold text-slate-800">Nog geen vibe code scripts geplaatst</h3>
+      <p id="emptyStateSubtitle" class="text-sm text-slate-500 max-w-md mx-auto mt-1">
+        Klik op <strong>"Deel jouw Vibe Code"</strong> om het eerste resultaat van deze scholing op het bord te zetten!
+      </p>
+    </div>
+
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- 1. Admin Login Modal -->
+  <div id="loginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-100 animate-fade-in">
+      <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900">Beheerdersmodule</h3>
+            <p class="text-xs text-slate-500">Tegels bewerken, ordenen of verwijderen</p>
+          </div>
+        </div>
+        <button onclick="closeLoginModal()" class="text-slate-400 hover:text-slate-600 p-1">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-1.5">Beheerderswachtwoord</label>
+          <input
+            type="password"
+            id="adminPasswordInput"
+            required
+            placeholder="Voer wachtwoord in..."
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-purple-600 focus:ring-2 focus:ring-purple-200 outline-none transition text-slate-900"
+          />
+          <p id="loginErrorMsg" class="hidden text-xs font-semibold text-rose-600 mt-2">
+            Onjuist wachtwoord. Probeer het opnieuw.
+          </p>
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-2">
+          <button type="button" onclick="closeLoginModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+            Annuleren
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-purple-700 text-white hover:bg-purple-800 transition shadow-md">
+            Inloggen als beheerder
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. Add / Edit Vibe Code Script Modal -->
+  <div id="scriptModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-6 sm:p-8 shadow-2xl border border-slate-100 animate-fade-in">
+      <div class="flex items-center justify-between mb-5">
+        <div>
+          <h3 id="scriptModalTitle" class="text-xl font-extrabold text-slate-900">Jouw Vibe Code Script toevoegen</h3>
+          <p class="text-xs font-semibold text-purple-700 mt-0.5">Scholing Lifestyle, Sport en Bewegen</p>
+        </div>
+        <button onclick="closeScriptModal()" class="text-slate-400 hover:text-slate-600 p-1">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <form onsubmit="saveVibeScript(event)" class="space-y-4">
+        <input type="hidden" id="editScriptId" />
+        <input type="hidden" id="scriptTypeInput" value="script" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1.5">Jouw naam (Docent) *</label>
+            <input
+              type="text"
+              id="scriptAuthorInput"
+              required
+              placeholder="Bijv. Niek, Sergio, Karin..."
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-purple-600 focus:ring-2 focus:ring-purple-200 outline-none transition"
+            />
+          </div>
+
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1.5">Vak / Thema *</label>
+            <input
+              type="text"
+              id="scriptSubjectTagInput"
+              required
+              placeholder="Bijv. Trainingsleer, Anatomie, EHBO..."
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-purple-600 focus:ring-2 focus:ring-purple-200 outline-none transition"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-1.5">Titel van je app / les-script *</label>
+          <input
+            type="text"
+            id="scriptTitleInput"
+            required
+            placeholder="Bijv. Interactieve Spiergroepen Quiz of Hartslagmeter"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-purple-600 focus:ring-2 focus:ring-purple-200 outline-none transition"
+          />
+        </div>
+
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-1.5">Korte omschrijving of gebruikte AI-prompt</label>
+          <input
+            type="text"
+            id="scriptThemeInput"
+            placeholder="Bijv. Gemaakt met Gemini: 'Bouw een quiz over supercompensatie voor MBO niveau 3'"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-purple-600 focus:ring-2 focus:ring-purple-200 outline-none transition"
+          />
+        </div>
+
+        <!-- Mode Selector -->
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-2">Hoe wil je jouw creatie delen? *</label>
+          <div class="grid grid-cols-2 gap-2.5 p-1.5 bg-slate-100 rounded-2xl">
+            <button
+              type="button"
+              id="tabTypeScript"
+              onclick="switchScriptContentType('script')"
+              class="py-2.5 px-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition bg-white text-purple-700 shadow-sm"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path>
+              </svg>
+              HTML-code plakken / uploaden
+            </button>
+            <button
+              type="button"
+              id="tabTypeUrl"
+              onclick="switchScriptContentType('url')"
+              class="py-2.5 px-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition text-slate-600 hover:text-slate-900"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path>
+              </svg>
+              Link (URL) plakken
+            </button>
+          </div>
+        </div>
+
+        <!-- Option A: Embedded HTML Script -->
+        <div id="scriptInputContainer" class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="block text-sm font-bold text-slate-700">Plak hier de code uit Gemini / ChatGPT *</label>
+            <div class="flex items-center gap-2">
+              <label class="cursor-pointer text-xs font-semibold text-purple-700 hover:text-purple-900 bg-purple-50 hover:bg-purple-100 px-2.5 py-1 rounded-lg transition">
+                <span>📂 .html bestand kiezen</span>
+                <input type="file" accept=".html,.htm,.txt" onchange="loadHtmlFileIntoTextarea(event)" class="hidden" />
+              </label>
+              <button
+                type="button"
+                onclick="previewDraftScript()"
+                class="text-xs font-semibold text-teal-700 hover:text-teal-900 bg-teal-50 hover:bg-teal-100 px-2.5 py-1 rounded-lg transition"
+              >
+                👁️ Testen
+              </button>
+            </div>
+          </div>
+          <textarea
+            id="scriptContentInput"
+            rows="6"
+            placeholder="<!DOCTYPE html>&#10;<html>&#10;  <body>&#10;    <h1>Mijn Vibe Code App</h1>&#10;  </body>&#10;</html>"
+            class="w-full p-3.5 rounded-xl border border-slate-300 focus:border-purple-600 focus:ring-2 focus:ring-purple-200 outline-none transition font-mono text-xs bg-slate-900 text-emerald-300 leading-relaxed"
+          ></textarea>
+          <div class="flex items-center justify-between text-xs text-slate-500">
+            <span>Wordt direct opgeslagen en is door collega's te openen en te downloaden.</span>
+            <span id="scriptSizeIndicator" class="font-mono text-slate-400">0 KB</span>
+          </div>
+        </div>
+
+        <!-- Option B: URL Input -->
+        <div id="urlInputContainer" class="hidden">
+          <label class="block text-sm font-bold text-slate-700 mb-1.5">Website-link (URL) *</label>
+          <input
+            type="url"
+            id="scriptUrlInput"
+            placeholder="https://..."
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-purple-600 focus:ring-2 focus:ring-purple-200 outline-none transition font-mono text-sm"
+          />
+          <p class="text-xs text-slate-400 mt-1">Bijvoorbeeld een gedeelde Gemini Canvas-link of eigen pagina.</p>
+        </div>
+
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-2">Kies een kleur voor jouw tegel</label>
+          <div id="scriptColorPicker" class="grid grid-cols-4 sm:grid-cols-8 gap-2.5"></div>
+          <input type="hidden" id="scriptColorInput" value="purple" />
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeScriptModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+            Annuleren
+          </button>
+          <button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r from-purple-700 to-orange-500 text-white hover:opacity-95 transition shadow-md">
+            Plaats op het bord
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. Prompt / Details Modal (View full prompt/description) -->
+  <div id="promptModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-100 animate-fade-in">
+      <div class="flex items-center justify-between mb-4">
+        <span id="promptModalBadge" class="text-xs font-bold bg-purple-100 text-purple-800 px-3 py-1 rounded-full"></span>
+        <button onclick="closePromptModal()" class="text-slate-400 hover:text-slate-600 p-1">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <h3 id="promptModalTitle" class="text-xl font-extrabold text-slate-900 mb-2"></h3>
+      <p id="promptModalAuthor" class="text-xs font-semibold text-slate-500 mb-4"></p>
+      <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-sm text-slate-700 leading-relaxed whitespace-pre-wrap" id="promptModalBody"></div>
+      <div class="flex justify-end gap-2 mt-6">
+        <button id="promptModalLaunchBtn" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-purple-700 text-white hover:bg-purple-800 transition">
+          Open script
+        </button>
+        <button onclick="closePromptModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+          Sluiten
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Help / Info Modal -->
+  <div id="firewallHelpModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl border border-slate-100 animate-fade-in">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center text-xl">
+            ✨
+          </div>
+          <div>
+            <h3 class="text-xl font-extrabold text-slate-900">Hoe werkt deze Vibe Coding Proeftuin?</h3>
+            <p class="text-xs text-slate-500">ROC Mondriaan – Lifestyle, Sport en Bewegen</p>
+          </div>
+        </div>
+        <button onclick="closeFirewallHelpModal()" class="text-slate-400 hover:text-slate-600 p-1">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-4 text-sm text-slate-600 leading-relaxed">
+        <ol class="list-decimal pl-5 space-y-2.5">
+          <li><strong>Genereer een script met AI:</strong> Vraag aan Gemini of ChatGPT om een interactieve lesopdracht, quiz, calculator of spel in <em>één enkel HTML-bestand</em> te maken.</li>
+          <li><strong>Kopieer de code of download het bestand:</strong> Klik in de AI-tool op <em>Code kopiëren</em>.</li>
+          <li><strong>Deel op dit bord:</strong> Klik hierboven op <strong>"Deel jouw Vibe Code"</strong>, vul je naam en vak in, plak de code en klik op <em>Plaats op het bord</em>.</li>
+          <li><strong>Testen & Downloaden:</strong> Alle collega's zien jouw tegel direct verschijnen, kunnen het script op een nieuw tabblad uitproberen én als <code>.html</code>-bestand downloaden voor hun eigen les!</li>
+        </ol>
+
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
+          <strong>Beheerder (AI-coach):</strong> Log rechtsboven in via <strong>Beheer</strong> om tegels te verslepen, aan te passen of op te schonen. Firebase collectie: <code>mondriaan_lsb_vibecoding_scholing</code>.
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 mt-6 pt-4 border-t border-slate-100">
+        <button onclick="retryCloudConnection(); closeFirewallHelpModal();" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-purple-100 text-purple-800 hover:bg-purple-200 transition">
+          Cloud-verbinding verversen
+        </button>
+        <button onclick="closeFirewallHelpModal()" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-slate-900 text-white hover:bg-slate-800 transition">
+          Sluiten
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-semibold">
+      <span id="toastIcon" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+      <span id="toastMessage">Opgeslagen!</span>
+    </div>
+  </div>
+
+  <!-- ==================== FIREBASE & APP LOGIC ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      deleteDoc,
+      getDocs,
+      onSnapshot,
+      writeBatch
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const TILE_COLORS = {
+      purple:  { name: 'Mondriaan Paars', bg: 'from-purple-600 to-indigo-700', swatch: 'bg-purple-600' },
+      magenta: { name: 'Magenta',         bg: 'from-fuchsia-600 to-pink-600',  swatch: 'bg-fuchsia-600' },
+      orange:  { name: 'Sport Oranje',    bg: 'from-orange-500 to-amber-600',  swatch: 'bg-orange-500' },
+      teal:    { name: 'Fris Teal',       bg: 'from-teal-500 to-emerald-600',  swatch: 'bg-teal-500' },
+      blue:    { name: 'Oceaan Blauw',    bg: 'from-blue-600 to-cyan-600',     swatch: 'bg-blue-600' },
+      rose:    { name: 'Koraal Rood',     bg: 'from-rose-500 to-red-600',      swatch: 'bg-rose-500' },
+      emerald: { name: 'Smaragd Groen',   bg: 'from-emerald-500 to-green-600', swatch: 'bg-emerald-500' },
+      amber:   { name: 'Zonnig Goud',     bg: 'from-amber-500 to-yellow-600',  swatch: 'bg-amber-500' }
+    };
+
+    const DEMO_VIBE_HTML = `<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <title>Mini-Quiz Trainingsleer – Vibe Code Voorbeeld</title>
+  <script src="https://cdn.tailwindcss.com"><\/script>
+</head>
+<body class="bg-slate-100 min-h-screen flex items-center justify-center p-6 font-sans">
+  <div class="bg-white rounded-3xl shadow-xl max-w-lg w-full p-8">
+    <span class="text-xs font-bold uppercase tracking-wider text-purple-700 bg-purple-100 px-3 py-1 rounded-full">Vibe Code Voorbeeld</span>
+    <h1 class="text-2xl font-extrabold text-slate-900 mt-3">Check-in Quiz: Supercompensatie</h1>
+    <p class="text-sm text-slate-500 mt-1">Wanneer plan je de volgende trainingsprikkel voor optimale vooruitgang?</p>
+    <div class="space-y-3 mt-6">
+      <button onclick="answer(false, this)" class="w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-purple-500 font-semibold transition">A. Tijdens de herstelfase als je nog spierpijn hebt</button>
+      <button onclick="answer(true, this)" class="w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-purple-500 font-semibold transition">B. Op de top van de supercompensatie-curve</button>
+      <button onclick="answer(false, this)" class="w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-purple-500 font-semibold transition">C. Pas na twee weken volledige rust</button>
+    </div>
+    <p id="feedback" class="mt-5 text-sm font-bold"></p>
+  </div>
+  <script>
+    function answer(correct, btn) {
+      const fb = document.getElementById('feedback');
+      if (correct) {
+        btn.className = 'w-full text-left p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-bold';
+        fb.textContent = '✅ Helemaal goed! Op dat moment ligt het prestatieniveau tijdelijk hoger dan het beginniveau.';
+        fb.className = 'mt-5 text-sm font-bold text-emerald-700';
+      } else {
+        btn.className = 'w-full text-left p-4 rounded-2xl border-2 border-rose-500 bg-rose-50 text-rose-900 font-bold';
+        fb.textContent = '❌ Nog niet helemaal. Denk aan het moment waarop het lichaam zich boven het startniveau heeft hersteld.';
+        fb.className = 'mt-5 text-sm font-bold text-rose-700';
+      }
+    }
+  <\/script>
+</body>
+</html>`;
+
+    const DEFAULT_VIBE_SCRIPTS = [
+      {
+        id: 'vibecode-demo-1',
+        author: 'AI-Coaches (Voorbeeld)',
+        subjectTag: 'Trainingsleer',
+        title: 'Mini-Quiz Supercompensatie (Voorbeeld)',
+        theme: 'Prompt: "Maak een interactieve meerkeuzevraag over supercompensatie met directe feedback voor MBO Sport & Bewegen."',
+        contentType: 'script',
+        url: '',
+        scriptContent: DEMO_VIBE_HTML,
+        color: 'teal',
+        order: 0,
+        createdAt: Date.now()
+      }
+    ];
+
+    let vibeScripts = [];
+    let isAdmin = sessionStorage.getItem('mondriaan_lsb_vibecoding_admin') === 'true';
+    let searchQuery = '';
+    let activeSubjectFilter = 'ALL';
+    let useCloud = false;
+    let db = null;
+    let appId = 'mondriaan-lsb-vibecoding';
+    let unsubscribeScripts = null;
+    let draggedId = null;
+
+    const YOUR_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAEra8yjWngx8Bm31EkUUt81E8XFAW3qxI",
+      authDomain: "lessen-opslag.firebaseapp.com",
+      databaseURL: "https://lessen-opslag-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "lessen-opslag",
+      storageBucket: "lessen-opslag.firebasestorage.app",
+      messagingSenderId: "394896650861",
+      appId: "1:394896650861:web:13ace4254eb43bb6eb4564",
+      measurementId: "G-QEJC0M9B8G"
+    };
+
+    async function initStorage() {
+      if (unsubscribeScripts) { unsubscribeScripts(); unsubscribeScripts = null; }
+
+      let firebaseConfig = null;
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        firebaseConfig = JSON.parse(__firebase_config);
+        appId = typeof __app_id !== 'undefined' ? __app_id : 'mondriaan-lsb-vibecoding';
+      } else if (YOUR_FIREBASE_CONFIG.apiKey) {
+        firebaseConfig = YOUR_FIREBASE_CONFIG;
+        appId = 'mondriaan-lsb-vibecoding';
+      }
+
+      if (firebaseConfig) {
+        try {
+          const app = initializeApp(firebaseConfig);
+          const auth = getAuth(app);
+          db = getFirestore(app);
+
+          try {
+            const authPromise = (typeof __initial_auth_token !== 'undefined' && __initial_auth_token)
+              ? signInWithCustomToken(auth, __initial_auth_token)
+              : signInAnonymously(auth);
+            await Promise.race([
+              authPromise,
+              new Promise((_, reject) => setTimeout(() => reject(new Error('auth-timeout')), 4000))
+            ]);
+          } catch (authErr) {
+            console.warn("Auth overgeslagen of niet ingeschakeld, directe Firestore toegang...", authErr.message);
+          }
+
+          await setupFirestoreListener();
+        } catch (err) {
+          handleCloudFailure(err.message || "Kan geen verbinding maken met Firebase.");
+        }
+      } else {
+        loadFromLocalStorage();
+        updateCloudBadge(false, 'Lokaal opgeslagen');
+      }
+    }
+
+    function getScriptsCollectionRef() {
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        return collection(db, 'artifacts', appId, 'public', 'data', 'vibecoding_scholing');
+      }
+      return collection(db, 'mondriaan_lsb_vibecoding_scholing');
+    }
+
+    async function setupFirestoreListener() {
+      const scriptsRef = getScriptsCollectionRef();
+      let resolvedInitial = false;
+      const connectionTimeout = setTimeout(() => {
+        if (!resolvedInitial) {
+          handleCloudFailure("Time-out bij ophalen uit Firestore. Controleer of Firestore Database is aangemaakt in Firebase Console.");
+        }
+      }, 5000);
+
+      try {
+        const initialSnap = await getDocs(scriptsRef);
+        resolvedInitial = true;
+        clearTimeout(connectionTimeout);
+
+        useCloud = true;
+        hideDiagnosticBanner();
+        updateCloudBadge(true, 'Live verbonden (lessen-opslag)');
+
+        if (initialSnap.empty) {
+          for (const item of DEFAULT_VIBE_SCRIPTS) {
+            await setDoc(doc(scriptsRef, item.id), item);
+          }
+        }
+
+        unsubscribeScripts = onSnapshot(scriptsRef, (snapshot) => {
+          vibeScripts = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+          vibeScripts.sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+          renderView();
+        }, (err) => handleCloudFailure(err.message));
+
+      } catch (err) {
+        resolvedInitial = true;
+        clearTimeout(connectionTimeout);
+        let friendlyMsg = err.message || "Toegang geweigerd of database ontbreekt.";
+        if (err.code === 'permission-denied') {
+          friendlyMsg = "Toegang geweigerd (Permission Denied). Zet in Firestore onder 'Rules' allow read, write: if true;";
+        } else if (err.code === 'not-found' || friendlyMsg.includes('not found')) {
+          friendlyMsg = "Firestore Database bestaat nog niet. Klik in Firebase op Build > Firestore Database > Create database.";
+        }
+        handleCloudFailure(friendlyMsg);
+      }
+    }
+
+    function handleCloudFailure(reason) {
+      useCloud = false;
+      updateCloudBadge(false, 'Offline / Lokaal');
+      document.getElementById('cloudDiagnosticText').textContent = reason;
+      document.getElementById('cloudDiagnosticBanner').classList.remove('hidden');
+      loadFromLocalStorage();
+    }
+
+    function hideDiagnosticBanner() {
+      document.getElementById('cloudDiagnosticBanner').classList.add('hidden');
+    }
+
+    window.retryCloudConnection = function() {
+      updateCloudBadge(false, 'Opnieuw verbinden...');
+      document.getElementById('loadingState').classList.remove('hidden');
+      document.getElementById('scriptsGrid').classList.add('hidden');
+      initStorage();
+    };
+
+    function loadFromLocalStorage() {
+      const saved = localStorage.getItem('mondriaan_lsb_vibecoding_scholing');
+      if (saved) {
+        vibeScripts = JSON.parse(saved);
+      } else {
+        vibeScripts = [...DEFAULT_VIBE_SCRIPTS];
+        saveToLocalStorage();
+      }
+      vibeScripts.sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+      renderView();
+    }
+
+    function saveToLocalStorage() {
+      localStorage.setItem('mondriaan_lsb_vibecoding_scholing', JSON.stringify(vibeScripts));
+    }
+
+    function updateCloudBadge(isOnline, label) {
+      const badge = document.getElementById('cloudStatusBadge');
+      if (isOnline) {
+        badge.className = 'inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full';
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> ${label}`;
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full';
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span> ${label}`;
+      }
+    }
+
+    // ==================== REORDERING LOGIC (ADMIN ONLY) ====================
+    window.handleDragStart = function(event, id) {
+      if (!isAdmin) return;
+      draggedId = id;
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData('text/plain', id);
+      event.currentTarget.classList.add('tile-dragging');
+    };
+
+    window.handleDragEnd = function(event) {
+      event.currentTarget.classList.remove('tile-dragging');
+      document.querySelectorAll('.tile-drag-over').forEach(el => el.classList.remove('tile-drag-over'));
+      draggedId = null;
+    };
+
+    window.handleDragOver = function(event, targetId) {
+      if (!isAdmin || !draggedId || draggedId === targetId) return;
+      event.preventDefault();
+      event.dataTransfer.dropEffect = 'move';
+      event.currentTarget.classList.add('tile-drag-over');
+    };
+
+    window.handleDragLeave = function(event) {
+      event.currentTarget.classList.remove('tile-drag-over');
+    };
+
+    window.handleDrop = async function(event, targetId) {
+      event.preventDefault();
+      event.currentTarget.classList.remove('tile-drag-over');
+      if (!isAdmin || !draggedId || draggedId === targetId) return;
+
+      const list = [...vibeScripts];
+      const fromIdx = list.findIndex(s => s.id === draggedId);
+      const toIdx = list.findIndex(s => s.id === targetId);
+      if (fromIdx < 0 || toIdx < 0) return;
+
+      const [moved] = list.splice(fromIdx, 1);
+      list.splice(toIdx, 0, moved);
+      await saveNewOrder(list);
+    };
+
+    window.moveScriptStep = async function(scriptId, direction) {
+      if (!isAdmin) return;
+      const list = [...vibeScripts];
+      const idx = list.findIndex(s => s.id === scriptId);
+      const newIdx = idx + direction;
+      if (idx < 0 || newIdx < 0 || newIdx >= list.length) return;
+
+      const [moved] = list.splice(idx, 1);
+      list.splice(newIdx, 0, moved);
+      await saveNewOrder(list);
+    };
+
+    async function saveNewOrder(orderedList) {
+      orderedList.forEach((item, index) => { item.order = index; });
+      vibeScripts = orderedList;
+
+      if (useCloud && db) {
+        const scriptsRef = getScriptsCollectionRef();
+        const batch = writeBatch(db);
+        orderedList.forEach(item => {
+          batch.set(doc(scriptsRef, item.id), item);
+        });
+        await batch.commit();
+      } else {
+        saveToLocalStorage();
+        renderView();
+      }
+      showToast('Nieuwe volgorde opgeslagen');
+    }
+
+    // ==================== CRUD OPERATIONS ====================
+    async function persistVibeScript(scriptObj) {
+      if (useCloud && db) {
+        const scriptsRef = getScriptsCollectionRef();
+        await setDoc(doc(scriptsRef, scriptObj.id), scriptObj);
+      } else {
+        const idx = vibeScripts.findIndex(s => s.id === scriptObj.id);
+        if (idx >= 0) vibeScripts[idx] = scriptObj;
+        else vibeScripts.push(scriptObj);
+        saveToLocalStorage();
+        renderView();
+      }
+    }
+
+    async function removeVibeScript(scriptId) {
+      if (useCloud && db) {
+        const scriptsRef = getScriptsCollectionRef();
+        await deleteDoc(doc(scriptsRef, scriptId));
+      } else {
+        vibeScripts = vibeScripts.filter(s => s.id !== scriptId);
+        saveToLocalStorage();
+        renderView();
+      }
+    }
+
+    // ==================== FILTER & RENDERING ====================
+    function renderFilterBar() {
+      const bar = document.getElementById('filterBar');
+      const tags = [...new Set(vibeScripts.map(s => (s.subjectTag || '').trim()).filter(Boolean))];
+      if (tags.length === 0) {
+        bar.innerHTML = '';
+        return;
+      }
+
+      if (activeSubjectFilter !== 'ALL' && !tags.includes(activeSubjectFilter)) {
+        activeSubjectFilter = 'ALL';
+      }
+
+      const allPill = `
+        <button
+          onclick="setSubjectFilter('ALL')"
+          class="px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${activeSubjectFilter === 'ALL' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}"
+        >
+          Alles (${vibeScripts.length})
+        </button>
+      `;
+
+      const tagPills = tags.map(t => {
+        const count = vibeScripts.filter(s => (s.subjectTag || '').trim() === t).length;
+        const active = activeSubjectFilter === t;
+        return `
+          <button
+            onclick="setSubjectFilter('${escapeAttribute(t)}')"
+            class="px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${active ? 'bg-purple-700 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:bg-purple-50 hover:text-purple-700'}"
+          >
+            ${escapeHTML(t)} (${count})
+          </button>
+        `;
+      }).join('');
+
+      bar.innerHTML = allPill + tagPills;
+    }
+
+    window.setSubjectFilter = function(tag) {
+      activeSubjectFilter = tag;
+      renderView();
+    };
+
+    function renderView() {
+      document.getElementById('loadingState').classList.add('hidden');
+      updateAdminUI();
+      renderFilterBar();
+
+      const grid = document.getElementById('scriptsGrid');
+      const emptyState = document.getElementById('emptyState');
+
+      const q = searchQuery.toLowerCase().trim();
+      const allowReorder = isAdmin && !q && activeSubjectFilter === 'ALL';
+
+      const filtered = vibeScripts.filter(item => {
+        const matchesTag = activeSubjectFilter === 'ALL' || (item.subjectTag || '').trim() === activeSubjectFilter;
+        const matchesQuery = !q ||
+          (item.title && item.title.toLowerCase().includes(q)) ||
+          (item.author && item.author.toLowerCase().includes(q)) ||
+          (item.subjectTag && item.subjectTag.toLowerCase().includes(q)) ||
+          (item.theme && item.theme.toLowerCase().includes(q));
+        return matchesTag && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        grid.classList.add('hidden');
+        emptyState.classList.remove('hidden');
+        if (q || activeSubjectFilter !== 'ALL') {
+          document.getElementById('emptyStateTitle').textContent = 'Geen vibe code scripts gevonden voor deze selectie';
+          document.getElementById('emptyStateSubtitle').textContent = 'Wis het zoekveld of kies een ander vakfilter.';
+        } else {
+          document.getElementById('emptyStateTitle').textContent = 'Nog geen vibe code scripts geplaatst';
+          document.getElementById('emptyStateSubtitle').textContent = 'Klik op "Deel jouw Vibe Code" om het eerste resultaat van deze scholing op het bord te zetten!';
+        }
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      grid.classList.remove('hidden');
+      grid.innerHTML = filtered.map((item, idx) => createScriptTileHTML(item, idx, filtered.length, allowReorder)).join('');
+    }
+
+    function createScriptTileHTML(item, idx, total, allowReorder) {
+      const palette = TILE_COLORS[item.color] || TILE_COLORS.purple;
+      const isEmbeddedScript = item.contentType === 'script' && item.scriptContent;
+      const subjectLabel = item.subjectTag && item.subjectTag.trim() ? escapeHTML(item.subjectTag) : 'Vibe Code';
+      const authorLabel = item.author && item.author.trim() ? escapeHTML(item.author) : 'Collega LSB';
+
+      const draggableAttrs = allowReorder
+        ? `draggable="true" ondragstart="handleDragStart(event, '${item.id}')" ondragend="handleDragEnd(event)" ondragover="handleDragOver(event, '${item.id}')" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, '${item.id}')"`
+        : '';
+
+      return `
+        <div
+          ${draggableAttrs}
+          onclick="launchVibeScript('${item.id}')"
+          class="tile-card group relative rounded-3xl bg-gradient-to-br ${palette.bg} text-white shadow-md hover:shadow-2xl p-6 cursor-pointer flex flex-col justify-between min-h-[265px]"
+        >
+          <div>
+            <!-- Top Badges & Download -->
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-white/20 backdrop-blur-sm border border-white/25">
+                  ${subjectLabel}
+                </span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-black/20 text-white/95">
+                  👤 ${authorLabel}
+                </span>
+              </div>
+
+              <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation()">
+                ${isEmbeddedScript ? `
+                  <button
+                    onclick="downloadVibeScript('${item.id}')"
+                    class="h-9 px-3 rounded-xl bg-white/20 hover:bg-white hover:text-slate-900 flex items-center gap-1.5 text-xs font-bold transition shadow-sm"
+                    title="Download dit script als .html bestand"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                    </svg>
+                    <span class="hidden sm:inline">Download</span>
+                  </button>
+                ` : ''}
+
+                <button
+                  onclick="launchVibeScript('${item.id}')"
+                  class="w-9 h-9 rounded-xl bg-white/20 group-hover:bg-white group-hover:text-slate-900 flex items-center justify-center transition"
+                  title="Open op nieuwe pagina"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <h3 class="text-xl font-extrabold leading-snug tracking-tight">
+              ${escapeHTML(item.title)}
+            </h3>
+
+            ${item.theme ? `
+              <div
+                onclick="event.stopPropagation(); openPromptModal('${item.id}')"
+                class="mt-3 p-3 rounded-2xl bg-black/15 hover:bg-black/25 backdrop-blur-sm border border-white/10 transition"
+                title="Klik om de volledige prompt/omschrijving te lezen"
+              >
+                <span class="block text-[11px] uppercase tracking-wider font-bold text-white/75 mb-0.5">Toelichting / AI-Prompt</span>
+                <p class="text-sm font-medium text-white/95 line-clamp-2 leading-relaxed">
+                  ${escapeHTML(item.theme)}
+                </p>
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- Bottom Row -->
+          <div class="mt-5 pt-3 border-t border-white/20 flex items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 text-white/90 group-hover:text-white">
+              ${isEmbeddedScript ? 'Start Vibe Code' : 'Open Link'}
+              <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+              </svg>
+            </span>
+
+            ${isAdmin ? `
+              <div class="flex items-center gap-1" onclick="event.stopPropagation()">
+                ${allowReorder ? `
+                  <button
+                    onclick="moveScriptStep('${item.id}', -1)"
+                    ${idx === 0 ? 'disabled' : ''}
+                    class="px-2 py-1.5 rounded-xl bg-white/20 hover:bg-white hover:text-slate-900 disabled:opacity-30 font-bold text-xs transition"
+                    title="Verplaats naar voren"
+                  >←</button>
+                  <button
+                    onclick="moveScriptStep('${item.id}', 1)"
+                    ${idx === total - 1 ? 'disabled' : ''}
+                    class="px-2 py-1.5 rounded-xl bg-white/20 hover:bg-white hover:text-slate-900 disabled:opacity-30 font-bold text-xs transition"
+                    title="Verplaats naar achteren"
+                  >→</button>
+                ` : ''}
+                <button
+                  onclick="openScriptModal('${item.id}')"
+                  class="p-2 rounded-xl bg-white/20 hover:bg-white hover:text-slate-900 transition"
+                  title="Bewerken"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                  </svg>
+                </button>
+                <button
+                  onclick="confirmDeleteScript('${item.id}')"
+                  class="p-2 rounded-xl bg-rose-900/40 hover:bg-rose-600 text-white transition"
+                  title="Verwijderen"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                  </svg>
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== LAUNCH, DOWNLOAD & PROMPT PREVIEW ====================
+    window.launchVibeScript = function(scriptId) {
+      const item = vibeScripts.find(s => s.id === scriptId);
+      if (!item) return;
+
+      if (item.contentType === 'script' && item.scriptContent) {
+        openHtmlScriptInNewTab(item.scriptContent);
+      } else if (item.url) {
+        const validUrl = item.url.startsWith('http://') || item.url.startsWith('https://')
+          ? item.url
+          : 'https://' + item.url;
+        window.open(validUrl, '_blank', 'noopener,noreferrer');
+      } else {
+        showToast('Geen script of URL gekoppeld aan deze tegel.');
+      }
+    };
+
+    window.downloadVibeScript = function(scriptId) {
+      const item = vibeScripts.find(s => s.id === scriptId);
+      if (!item || !item.scriptContent) {
+        showToast('Geen downloadbare HTML-code aanwezig.');
+        return;
+      }
+
+      const safeFilename = (item.title || 'vibecode_script')
+        .toLowerCase()
+        .replace(/[^a-z0-9\-_]+/g, '_')
+        .replace(/^_+|_+$/g, '') + '.html';
+
+      const blob = new Blob([item.scriptContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = safeFilename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`Gedownload: ${safeFilename}`);
+    };
+
+    window.openPromptModal = function(scriptId) {
+      const item = vibeScripts.find(s => s.id === scriptId);
+      if (!item) return;
+      document.getElementById('promptModalBadge').textContent = item.subjectTag || 'Vibe Code';
+      document.getElementById('promptModalTitle').textContent = item.title;
+      document.getElementById('promptModalAuthor').textContent = `Gemaakt door: ${item.author || 'Collega LSB'}`;
+      document.getElementById('promptModalBody').textContent = item.theme || 'Geen extra omschrijving opgegeven.';
+      const launchBtn = document.getElementById('promptModalLaunchBtn');
+      launchBtn.onclick = () => {
+        closePromptModal();
+        launchVibeScript(item.id);
+      };
+      document.getElementById('promptModal').classList.remove('hidden');
+      document.getElementById('promptModal').classList.add('flex');
+    };
+
+    window.closePromptModal = function() {
+      document.getElementById('promptModal').classList.add('hidden');
+      document.getElementById('promptModal').classList.remove('flex');
+    };
+
+    function openHtmlScriptInNewTab(htmlCode) {
+      const blob = new Blob([htmlCode], { type: 'text/html;charset=utf-8' });
+      const blobUrl = URL.createObjectURL(blob);
+      const win = window.open(blobUrl, '_blank');
+      if (!win) {
+        alert('Pop-up geblokkeerd door je browser. Sta pop-ups toe voor deze pagina om het script op een nieuw tabblad te openen.');
+      }
+    }
+
+    window.previewDraftScript = function() {
+      const code = document.getElementById('scriptContentInput').value.trim();
+      if (!code) {
+        showToast('Plak eerst een HTML-script om te testen.');
+        return;
+      }
+      openHtmlScriptInNewTab(code);
+    };
+
+    window.handleSearch = function(val) {
+      searchQuery = val;
+      document.getElementById('searchInput').value = val;
+      document.getElementById('mobileSearchInput').value = val;
+      renderView();
+    };
+
+    // ==================== ADMIN AUTH ====================
+    function updateAdminUI() {
+      const loginBtn = document.getElementById('loginBtn');
+      const adminBar = document.getElementById('adminActiveBar');
+      if (isAdmin) {
+        loginBtn.classList.add('hidden');
+        adminBar.classList.remove('hidden');
+        adminBar.classList.add('flex');
+      } else {
+        loginBtn.classList.remove('hidden');
+        adminBar.classList.add('hidden');
+        adminBar.classList.remove('flex');
+      }
+    }
+
+    window.openLoginModal = function() {
+      document.getElementById('loginErrorMsg').classList.add('hidden');
+      document.getElementById('adminPasswordInput').value = '';
+      document.getElementById('loginModal').classList.remove('hidden');
+      document.getElementById('loginModal').classList.add('flex');
+      setTimeout(() => document.getElementById('adminPasswordInput').focus(), 100);
+    };
+
+    window.closeLoginModal = function() {
+      document.getElementById('loginModal').classList.add('hidden');
+      document.getElementById('loginModal').classList.remove('flex');
+    };
+
+    window.handleAdminLogin = function(e) {
+      e.preventDefault();
+      const pw = document.getElementById('adminPasswordInput').value;
+      if (pw === 'mon1234!') {
+        isAdmin = true;
+        sessionStorage.setItem('mondriaan_lsb_vibecoding_admin', 'true');
+        closeLoginModal();
+        renderView();
+        showToast('Beheermodus geactiveerd');
+      } else {
+        document.getElementById('loginErrorMsg').classList.remove('hidden');
+      }
+    };
+
+    window.logoutAdmin = function() {
+      isAdmin = false;
+      sessionStorage.removeItem('mondriaan_lsb_vibecoding_admin');
+      renderView();
+      showToast('Beheermodus afgesloten');
+    };
+
+    // ==================== MODAL & FORM ====================
+    function renderColorPicker(selectedColor) {
+      document.getElementById('scriptColorPicker').innerHTML = Object.entries(TILE_COLORS).map(([key, val]) => `
+        <button
+          type="button"
+          onclick="selectScriptColor('${key}')"
+          class="h-10 rounded-xl ${val.swatch} flex items-center justify-center text-white font-bold text-xs shadow-sm transition ${key === selectedColor ? 'ring-4 ring-offset-2 ring-slate-900 scale-105' : 'opacity-85 hover:opacity-100'}"
+          title="${val.name}"
+        >${key === selectedColor ? '✓' : ''}</button>
+      `).join('');
+    }
+
+    window.selectScriptColor = function(colorKey) {
+      document.getElementById('scriptColorInput').value = colorKey;
+      renderColorPicker(colorKey);
+    };
+
+    window.switchScriptContentType = function(type) {
+      document.getElementById('scriptTypeInput').value = type;
+      const tabUrl = document.getElementById('tabTypeUrl');
+      const tabScript = document.getElementById('tabTypeScript');
+      const urlBox = document.getElementById('urlInputContainer');
+      const scriptBox = document.getElementById('scriptInputContainer');
+
+      if (type === 'script') {
+        tabScript.className = 'py-2.5 px-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition bg-white text-purple-700 shadow-sm';
+        tabUrl.className = 'py-2.5 px-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition text-slate-600 hover:text-slate-900';
+        urlBox.classList.add('hidden');
+        scriptBox.classList.remove('hidden');
+        updateScriptSizeIndicator();
+      } else {
+        tabUrl.className = 'py-2.5 px-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition bg-white text-purple-700 shadow-sm';
+        tabScript.className = 'py-2.5 px-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition text-slate-600 hover:text-slate-900';
+        scriptBox.classList.add('hidden');
+        urlBox.classList.remove('hidden');
+      }
+    };
+
+    function updateScriptSizeIndicator() {
+      const val = document.getElementById('scriptContentInput').value || '';
+      const bytes = new Blob([val]).size;
+      const kb = (bytes / 1024).toFixed(1);
+      const el = document.getElementById('scriptSizeIndicator');
+      el.textContent = `${kb} KB / 950 KB max`;
+      el.className = bytes > 950 * 1024 ? 'font-mono text-rose-600 font-bold' : 'font-mono text-slate-400';
+    }
+
+    document.getElementById('scriptContentInput').addEventListener('input', updateScriptSizeIndicator);
+
+    window.loadHtmlFileIntoTextarea = function(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        document.getElementById('scriptContentInput').value = e.target.result;
+        if (!document.getElementById('scriptTitleInput').value) {
+          document.getElementById('scriptTitleInput').value = file.name.replace(/\.[^/.]+$/, '');
+        }
+        updateScriptSizeIndicator();
+        showToast(`Bestand "${file.name}" ingeladen`);
+      };
+      reader.readAsText(file);
+    };
+
+    window.openScriptModal = function(scriptId = null) {
+      const modal = document.getElementById('scriptModal');
+
+      if (scriptId && isAdmin) {
+        const item = vibeScripts.find(s => s.id === scriptId);
+        document.getElementById('scriptModalTitle').textContent = 'Vibe Code Script bewerken';
+        document.getElementById('editScriptId').value = item.id;
+        document.getElementById('scriptAuthorInput').value = item.author || '';
+        document.getElementById('scriptSubjectTagInput').value = item.subjectTag || '';
+        document.getElementById('scriptTitleInput').value = item.title;
+        document.getElementById('scriptThemeInput').value = item.theme || '';
+        document.getElementById('scriptUrlInput').value = item.url || '';
+        document.getElementById('scriptContentInput').value = item.scriptContent || '';
+        document.getElementById('scriptColorInput').value = item.color || 'purple';
+        switchScriptContentType(item.contentType === 'url' ? 'url' : 'script');
+        renderColorPicker(item.color || 'purple');
+      } else {
+        document.getElementById('scriptModalTitle').textContent = 'Jouw Vibe Code Script toevoegen';
+        document.getElementById('editScriptId').value = '';
+        document.getElementById('scriptAuthorInput').value = '';
+        document.getElementById('scriptSubjectTagInput').value = '';
+        document.getElementById('scriptTitleInput').value = '';
+        document.getElementById('scriptThemeInput').value = '';
+        document.getElementById('scriptUrlInput').value = '';
+        document.getElementById('scriptContentInput').value = '';
+        switchScriptContentType('script');
+        const colorKeys = Object.keys(TILE_COLORS);
+        const randomColor = colorKeys[vibeScripts.length % colorKeys.length];
+        document.getElementById('scriptColorInput').value = randomColor;
+        renderColorPicker(randomColor);
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+
+    window.closeScriptModal = function() {
+      document.getElementById('scriptModal').classList.add('hidden');
+      document.getElementById('scriptModal').classList.remove('flex');
+    };
+
+    window.saveVibeScript = async function(e) {
+      e.preventDefault();
+
+      const existingId = isAdmin ? document.getElementById('editScriptId').value : '';
+      const author = document.getElementById('scriptAuthorInput').value.trim();
+      const subjectTag = document.getElementById('scriptSubjectTagInput').value.trim();
+      const title = document.getElementById('scriptTitleInput').value.trim();
+      const theme = document.getElementById('scriptThemeInput').value.trim();
+      const contentType = document.getElementById('scriptTypeInput').value;
+      const url = document.getElementById('scriptUrlInput').value.trim();
+      const scriptContent = document.getElementById('scriptContentInput').value;
+      const color = document.getElementById('scriptColorInput').value;
+
+      if (contentType === 'url' && !url) {
+        alert('Vul een geldige link (URL) in of kies voor "HTML-code plakken / uploaden".');
+        return;
+      }
+
+      if (contentType === 'script') {
+        if (!scriptContent.trim()) {
+          alert('Plak eerst de HTML-code uit Gemini/ChatGPT of laad een .html bestand.');
+          return;
+        }
+        const byteSize = new Blob([scriptContent]).size;
+        if (byteSize > 950 * 1024) {
+          alert('Het script is groter dan 950 KB (maximale grootte per document in Firestore).');
+          return;
+        }
+      }
+
+      const existingObj = existingId ? vibeScripts.find(s => s.id === existingId) : null;
+      const scriptObj = {
+        id: existingId || 'vibecode-' + Date.now(),
+        author,
+        subjectTag,
+        title,
+        theme,
+        contentType,
+        url: contentType === 'url' ? url : '',
+        scriptContent: contentType === 'script' ? scriptContent : '',
+        color,
+        order: existingObj ? existingObj.order : vibeScripts.length,
+        createdAt: existingObj ? existingObj.createdAt : Date.now()
+      };
+
+      await persistVibeScript(scriptObj);
+      closeScriptModal();
+      showToast(existingId ? 'Vibe Code bijgewerkt!' : 'Jouw Vibe Code staat op het bord!');
+    };
+
+    window.confirmDeleteScript = async function(scriptId) {
+      if (!isAdmin) return;
+      const item = vibeScripts.find(s => s.id === scriptId);
+      if (confirm(`Weet je zeker dat je "${item.title}" van ${item.author} wilt verwijderen?`)) {
+        await removeVibeScript(scriptId);
+        showToast('Tegel verwijderd');
+      }
+    };
+
+    // ==================== UTILITIES ====================
+    window.openFirewallHelpModal = function() {
+      document.getElementById('firewallHelpModal').classList.remove('hidden');
+      document.getElementById('firewallHelpModal').classList.add('flex');
+    };
+
+    window.closeFirewallHelpModal = function() {
+      document.getElementById('firewallHelpModal').classList.add('hidden');
+      document.getElementById('firewallHelpModal').classList.remove('flex');
+    };
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 3000);
+    }
+
+    function escapeHTML(str) {
+      if (!str) return '';
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function escapeAttribute(str) {
+      if (!str) return '';
+      return str.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    }
+
+    initStorage();
+  </script>
+</body>
+</html>
