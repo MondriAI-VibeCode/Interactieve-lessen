@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Interactieve Les: SMART-doelen, Trainingswetten & 4-Weken Schema</title>
+    <title>Interactieve Les: SMART-doelen, Trainingswetten, Supercompensatie & 5-Weken Trainingsplan</title>
     <style>
         :root {
             --primary: #1e3a8a;
@@ -451,6 +451,298 @@
             border: 1px solid #cbd5e1;
         }
 
+        /* ===== Uitbreiding: plan-opbouw, supercompensatie-lab, simulator ===== */
+        .info-box {
+            background: #eff6ff;
+            border-left: 4px solid var(--primary-light);
+            padding: 1rem 1.25rem;
+            border-radius: 6px;
+            margin: 1rem 0;
+            color: #1e3a8a;
+        }
+
+        .info-box ul, .info-box ol {
+            margin: 0.4rem 0 0;
+            padding-left: 1.25rem;
+        }
+
+        .phase-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 0.6rem;
+            margin: 1rem 0;
+        }
+
+        .phase {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-top: 4px solid var(--primary-light);
+            border-radius: 8px;
+            padding: 0.75rem;
+            font-size: 0.88rem;
+        }
+
+        .phase strong {
+            display: block;
+            color: var(--primary);
+            margin-bottom: 0.2rem;
+        }
+
+        .order-row {
+            display: grid;
+            grid-template-columns: 110px 1fr;
+            gap: 0.75rem;
+            align-items: center;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.45rem 0.75rem;
+            margin-bottom: 0.45rem;
+        }
+
+        .order-row select {
+            margin-top: 0;
+        }
+
+        .order-row.correct { border-color: var(--success); background: var(--success-bg); }
+        .order-row.incorrect { border-color: var(--error); background: var(--error-bg); }
+
+        .btn-row {
+            display: flex;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+            margin: 0.75rem 0;
+        }
+
+        .btn-small {
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+        }
+
+        .btn-choice.active {
+            background: var(--accent);
+            color: #1e293b;
+            border-color: var(--accent);
+        }
+
+        .sim-controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 0.6rem;
+            margin: 0.75rem 0;
+        }
+
+        .sim-week {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.65rem;
+            font-size: 0.85rem;
+        }
+
+        .sim-week strong {
+            color: var(--primary);
+        }
+
+        .sim-week label {
+            display: block;
+            margin-top: 0.4rem;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        .sim-week select {
+            font-size: 0.82rem;
+            padding: 0.4rem 0.5rem;
+            margin-top: 0.15rem;
+        }
+
+        .chart-wrap {
+            position: relative;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.75rem;
+            margin: 1rem 0;
+        }
+
+        .chart-wrap svg {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .chart-title {
+            font-weight: 700;
+            color: var(--text);
+            font-size: 0.95rem;
+            margin: 0 0 0.2rem;
+        }
+
+        .chart-sub {
+            color: var(--text-muted);
+            font-size: 0.82rem;
+            margin: 0 0 0.5rem;
+        }
+
+        .chart-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.9rem;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 0.4rem;
+        }
+
+        .chart-legend span {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .swatch {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+            display: inline-block;
+        }
+
+        .swatch-line {
+            width: 18px;
+            height: 0;
+            border-top: 2px solid var(--primary);
+            display: inline-block;
+        }
+
+        .swatch-dash {
+            width: 18px;
+            height: 0;
+            border-top: 2px dashed #94a3b8;
+            display: inline-block;
+        }
+
+        .swatch-goal {
+            width: 18px;
+            height: 0;
+            border-top: 2px dashed #b45309;
+            display: inline-block;
+        }
+
+        .chart-tooltip {
+            position: absolute;
+            pointer-events: none;
+            background: #1e293b;
+            color: white;
+            font-size: 0.8rem;
+            line-height: 1.4;
+            padding: 0.5rem 0.7rem;
+            border-radius: 6px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            white-space: nowrap;
+            z-index: 5;
+        }
+
+        .stat-tiles {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 0.6rem;
+            margin: 0.75rem 0;
+        }
+
+        .stat-tile {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.7rem 0.9rem;
+        }
+
+        .stat-tile .label {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .stat-tile .value {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .status-pill {
+            display: inline-block;
+            padding: 0.1rem 0.55rem;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .status-ok { background: var(--success-bg); color: #14532d; }
+        .status-warn { background: #fef3c7; color: #92400e; }
+        .status-bad { background: var(--error-bg); color: #7f1d1d; }
+
+        .coach-box {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--secondary);
+            border-radius: 6px;
+            padding: 0.85rem 1rem;
+            font-size: 0.92rem;
+        }
+
+        .coach-box ul {
+            margin: 0.3rem 0 0;
+            padding-left: 1.2rem;
+        }
+
+        .missions {
+            list-style: none;
+            padding: 0;
+            margin: 0.5rem 0;
+        }
+
+        .missions li {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.55rem 0.8rem;
+            margin-bottom: 0.4rem;
+            display: flex;
+            gap: 0.6rem;
+            align-items: flex-start;
+        }
+
+        .missions li.done {
+            border-color: #86efac;
+            background: var(--success-bg);
+        }
+
+        .missions .tick {
+            font-weight: 700;
+            min-width: 1.4rem;
+        }
+
+        .small-table td, .small-table th {
+            padding: 0.45rem 0.6rem;
+            font-size: 0.85rem;
+        }
+
+        input.num-input {
+            width: 140px;
+            padding: 0.55rem 0.7rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            margin-top: 0.35rem;
+        }
+
+        .cert-box h3 {
+            page-break-after: avoid;
+        }
+
+        .cert-box table, .cert-box .chart-wrap {
+            page-break-inside: avoid;
+        }
+
         @media print {
             @page {
                 size: A4;
@@ -487,8 +779,8 @@
 <header>
     <div class="header-inner">
         <div class="header-title">
-            <h1>SMART-doelstellingen, Trainingswetten & 4-Weken Schema</h1>
-            <p>Interactieve module (ca. 45 min) — Sport & Bewegen</p>
+            <h1>SMART-doelstellingen, Trainingswetten & 5-Weken Trainingsplan</h1>
+            <p>Interactieve module (ca. 90 min, 2 lesuren) — Sport & Bewegen</p>
         </div>
         <div class="stats-bar">
             <span>Student: <strong id="display-name">-</strong></span>
@@ -504,9 +796,9 @@
 </header>
 
 <main>
-    <!-- SPIEKBREIF -->
+    <!-- SPIEKBRIEF -->
     <details class="spiekbrief">
-        <summary>📚 Uitgebreide Theorie-spiekbrief openen (SMART, Trainingswetten, Kracht- & Snelheidsmethodes)</summary>
+        <summary>📚 Uitgebreide Theorie-spiekbrief openen (SMART, Trainingswetten, Supercompensatie, Plan-opbouw, Kracht- & Snelheidsmethodes)</summary>
         <div class="spiekbrief-content">
             <div class="spiekbrief-box">
                 <h4>1. SMART-principe</h4>
@@ -515,7 +807,7 @@
                     <li><strong>M</strong>eetbaar: In concrete getallen (seconden, cm, kg, %).</li>
                     <li><strong>A</strong>cceptabel: Hoe pak je het aan (frequentie/methode)?</li>
                     <li><strong>R</strong>ealistisch: Haalbaar gezien anamnese & niveau.</li>
-                    <li><strong>T</strong>ijdgebonden: Start altijd met <em>"Na 4 weken trainen..."</em></li>
+                    <li><strong>T</strong>ijdgebonden: Start altijd met <em>"Na 5 weken trainen..."</em></li>
                 </ul>
             </div>
 
@@ -531,7 +823,30 @@
             </div>
 
             <div class="spiekbrief-box">
-                <h4>3. Krachttrainingsmethodes (Richtlijnen)</h4>
+                <h4>3. Supercompensatie & Overtraining</h4>
+                <ul>
+                    <li><strong>Fase 1 – Belasting:</strong> de training put het lichaam uit → prestatievermogen daalt tijdelijk.</li>
+                    <li><strong>Fase 2 – Herstel:</strong> het lichaam herstelt in 24–72 uur terug naar het beginniveau.</li>
+                    <li><strong>Fase 3 – Supercompensatie:</strong> het lichaam herstelt <em>boven</em> het oude niveau. Dít is het moment voor de volgende prikkel.</li>
+                    <li><strong>Fase 4 – Terugval:</strong> komt er geen nieuwe prikkel, dan zakt het niveau weer terug (reversibiliteit).</li>
+                    <li><strong>Te vroeg opnieuw (te zwaar):</strong> je traint op een vermoeid lichaam → vermoeidheid stapelt → <em>overreaching</em> → <strong>overtraining</strong>.</li>
+                    <li><strong>Signalen overtraining:</strong> prestatie daalt, blijvend moe, hogere rusthartslag, slecht slapen, prikkelbaar, vaker blessures/ziek.</li>
+                </ul>
+            </div>
+
+            <div class="spiekbrief-box">
+                <h4>4. Opbouw van een trainingsplan (5 weken)</h4>
+                <ul>
+                    <li>Anamnese → Beginmeting → SMART-doel → Methode & oefeningen → Frequentie & rustdagen → Overload per week → Uitvoeren + logboek → Eindmeting & evaluatie.</li>
+                    <li><strong>Frequentie:</strong> minimaal <strong>2× per week</strong>, met 48–72 uur herstel tussen zware trainingen voor dezelfde spiergroep (bijv. ma + do).</li>
+                    <li><strong>Eén training:</strong> warming-up (10–15 min) → kern → cooling-down & evaluatie (logboek / RPE).</li>
+                    <li><strong>Trainingsbelasting (TB):</strong> sets × herhalingen × %1RM (bijv. 3 × 4 × 0,80 = 9,6).</li>
+                    <li><strong>Opbouw:</strong> wk1 basis → wk2 omvang ↑ → wk3 intensiteit ↑ → wk4 piekbelasting → wk5 taperen + eindtest.</li>
+                </ul>
+            </div>
+
+            <div class="spiekbrief-box">
+                <h4>5. Krachttrainingsmethodes (Richtlijnen)</h4>
                 <ul>
                     <li><strong>Maximale kracht:</strong> 90–95% 1RM | 1–3 reps | 4–8 sets | 2–4 min pauze (eenmalig zo zwaar mogelijk).</li>
                     <li><strong>Explosieve kracht:</strong> 80–90% 1RM | 3–6 reps | 3–5 sets | 90–120s pauze (eenmalig zo snel & krachtig mogelijk).</li>
@@ -542,7 +857,7 @@
             </div>
 
             <div class="spiekbrief-box">
-                <h4>4. Snelheidstrainingsmethodes (Richtlijnen)</h4>
+                <h4>6. Snelheidstrainingsmethodes (Richtlijnen)</h4>
                 <ul>
                     <li><strong>Reactiesnelheid:</strong> Zo snel mogelijk reageren op een visueel, auditief of tactiel startsignaal (0–5m) | 2–3 min pauze.</li>
                     <li><strong>Acceleratiesnelheid:</strong> Maximale versnelling vanuit stilstand (10–20m, bijv. falling starts, heuvelsprints, lichte sled) | 90s–3 min pauze.</li>
@@ -556,9 +871,21 @@
 
     <!-- START SCHERM -->
     <section id="round-0" class="card">
-        <h2>Welkom bij de les! <span class="badge">Duur: ca. 45 min</span></h2>
-        <p>In de vorige lessen heb je gewerkt met <strong>anamnese</strong>, <strong>snelheidstraining</strong> en <strong>krachtvormen</strong>. Vandaag breng je alles samen als trainer/coach: je stelt scherpe <strong>SMART-doelstellingen</strong> op, past de <strong>trainingswetten</strong> toe en bouwt een onderbouwd <strong>4-weken trainingsschema</strong> met <em>overload</em>.</p>
-        
+        <h2>Welkom bij de les! <span class="badge">Duur: ca. 90 min</span></h2>
+        <p>In de vorige lessen heb je gewerkt met <strong>anamnese</strong>, <strong>snelheidstraining</strong> en <strong>krachtvormen</strong>. Vandaag breng je alles samen als trainer/coach: je stelt scherpe <strong>SMART-doelstellingen</strong> op, past de <strong>trainingswetten</strong> toe, ontdekt in een <strong>simulator</strong> wat er gebeurt met je sporter bij goede of juist té zware training, en bouwt een onderbouwd <strong>5-weken trainingsplan</strong> waarin de sporter <strong>minimaal 2× per week</strong> traint.</p>
+
+        <div class="info-box">
+            <strong>Zo ziet de les eruit:</strong>
+            <ol>
+                <li>SMART-doelstellingen bouwen</li>
+                <li>Trainingswetten in de praktijk</li>
+                <li>Hoe bouw je een trainingsplan op?</li>
+                <li>🔬 Supercompensatie-lab: overload, herstel & overtraining simuleren</li>
+                <li>Voorbeeldanalyse: 5-weken acceleratieschema</li>
+                <li>Bouw en test je eigen 5-weken krachtschema</li>
+            </ol>
+        </div>
+
         <div class="alert-warning">
             ⚠️ <strong>Spelregels:</strong> Gebruik van AI is niet toegestaan bij deze opdracht! Je kunt pas door naar de volgende ronde als alle opdrachten en controlevragen in de huidige ronde 100% goed zijn beantwoord.
         </div>
@@ -573,8 +900,8 @@
 
     <!-- RONDE 1: SMART SLEEPOPDRACHT -->
     <section id="round-1" class="card hidden">
-        <h2>Ronde 1: SMART-doelstellingen bouwen <span class="badge">ca. 10 min</span></h2>
-        <p>Een sterk trainingsschema begint bij een scherp doel. Elke doelstelling begint verplicht met: <strong>"Na 4 weken trainen..."</strong>.</p>
+        <h2>Ronde 1: SMART-doelstellingen bouwen <span class="badge">ca. 12 min</span></h2>
+        <p>Een sterk trainingsplan begint bij een scherp doel. In deze les train je <strong>5 weken</strong>, dus elke doelstelling begint verplicht met: <strong>"Na 5 weken trainen..."</strong>.</p>
         <p><strong>Opdracht 1A:</strong> Sleep de tekstblokken hieronder naar het juiste SMART-onderdeel (of klik eerst op een tekstblok en klik daarna op het gewenste vak).</p>
 
         <!-- CASUS 1 -->
@@ -605,13 +932,34 @@
 
         <div class="question-group">
             <label class="q-title" for="r1-mc">Opdracht 1B (Controlevraag): Welk SMART-onderdeel ontbreekt in deze doelstelling?<br>
-            <em>"Na 4 weken trainen wil ik mijn 1RM squat verhogen door 2x per week maximale kracht te trainen, wat haalbaar is gezien mijn ervaring."</em></label>
+            <em>"Na 5 weken trainen wil ik mijn 1RM squat verhogen door 2x per week maximale kracht te trainen, wat haalbaar is gezien mijn ervaring."</em></label>
             <select id="r1-mc">
                 <option value="">-- Kies het juiste antwoord --</option>
                 <option value="S">Specifiek (er staat niet welke oefening)</option>
                 <option value="M">Meetbaar (er staat geen concreet aantal kg of percentage stijging bij)</option>
                 <option value="T">Tijdgebonden (er staat geen tijdsduur bij)</option>
                 <option value="A">Acceptabel (er staat geen trainingsfrequentie bij)</option>
+            </select>
+        </div>
+
+        <div class="question-group">
+            <label class="q-title" for="r1-real">Opdracht 1C: De volleybalster heeft een stahoogte van 2,82 m en traint 2 jaar aan krachttraining. Welk doel is <strong>realistisch</strong> voor een plan van 5 weken (2× per week)?</label>
+            <select id="r1-real">
+                <option value="">-- Kies het realistische doel --</option>
+                <option value="20">+20 cm stahoogte (van 2,82 m naar 3,02 m)</option>
+                <option value="4">+4 cm stahoogte (van 2,82 m naar 2,86 m)</option>
+                <option value="0">"Ik wil hoger springen" (geen getal nodig)</option>
+                <option value="12">+12 cm stahoogte, maar dan 1× per week trainen</option>
+            </select>
+        </div>
+
+        <div class="question-group">
+            <label class="q-title" for="r1-freq">Opdracht 1D: In het SMART-doel staat bij <em>Acceptabel</em> hoe vaak je traint. Waarom kies je in een 5-weken plan voor <strong>minimaal 2 trainingen per week</strong>?</label>
+            <select id="r1-freq">
+                <option value="">-- Kies het juiste antwoord --</option>
+                <option value="saai">Omdat 1× per week saai is voor de sporter</option>
+                <option value="prikkel">Bij 1× per week zakt het effect van de vorige training alweer weg voordat de nieuwe prikkel komt. Met 2× per week valt de nieuwe training in de supercompensatiefase en stapelt het effect zich op.</option>
+                <option value="meer">Hoe vaker hoe beter: daarom zou 7× per week nog beter zijn</option>
             </select>
         </div>
 
@@ -624,11 +972,11 @@
 
     <!-- RONDE 2: TRAININGSWETTEN -->
     <section id="round-2" class="card hidden">
-        <h2>Ronde 2: Trainingswetten in de Praktijk <span class="badge">ca. 7 min</span></h2>
-        <p>Om ervoor te zorgen dat het lichaam van jouw sporter zich echt aanpast tijdens een 4-weken schema, moet je de <strong>trainingswetten</strong> toepassen. Koppel elke praktijksituatie aan de juiste trainingswet.</p>
+        <h2>Ronde 2: Trainingswetten in de Praktijk <span class="badge">ca. 10 min</span></h2>
+        <p>Om ervoor te zorgen dat het lichaam van jouw sporter zich echt aanpast tijdens een 5-weken plan, moet je de <strong>trainingswetten</strong> toepassen. Koppel elke praktijksituatie aan de juiste trainingswet.</p>
 
         <div class="question-group">
-            <label class="q-title" for="r2-q1">1. In week 1 doet de sporter 3×4 herhalingen op 80% 1RM. In week 3 verhoog je dit naar 4×4 herhalingen op 85% 1RM. Welke wet pas je hier toe?</label>
+            <label class="q-title" for="r2-q1">1. In week 1 doet de sporter 3×4 herhalingen op 80% 1RM. In week 3 verhoog je dit naar 4×5 herhalingen op 85% 1RM. Welke wet pas je hier toe?</label>
             <select id="r2-q1">
                 <option value="">-- Kies de juiste trainingswet --</option>
                 <option value="overload">Wet van de Overload (steeds een iets zwaardere prikkel geven)</option>
@@ -658,12 +1006,32 @@
         </div>
 
         <div class="question-group">
-            <label class="q-title" for="r2-q4">4. Wat gebeurt er als je de <em>Wet van de Overload</em> veel te snel toepast (bijvoorbeeld in week 2 direct +30% gewicht toevoegen)?</label>
+            <label class="q-title" for="r2-q4">4. Wat gebeurt er als je de <em>Wet van de Overload</em> veel te snel toepast (bijvoorbeeld in week 2 direct +30% gewicht toevoegen én elke dag trainen)?</label>
             <select id="r2-q4">
                 <option value="">-- Kies het juiste gevolg --</option>
                 <option value="sneller">De sporter boekt twee keer zo snel supercompensatie</option>
-                <option value="overbelasting">Kans op overbelasting, blessures en onvoldoende herstel</option>
+                <option value="overbelasting">Kans op overbelasting/overtraining, blessures en onvoldoende herstel</option>
                 <option value="reversibiliteit">De spiervezels veranderen direct in slow-twitch vezels</option>
+            </select>
+        </div>
+
+        <div class="question-group">
+            <label class="q-title" for="r2-q5">5. De volleybalster heeft na week 3 een griep en traint 2,5 week niet. Bij de eindtest springt ze weer bijna even hoog als bij de beginmeting. Welke wet zie je hier?</label>
+            <select id="r2-q5">
+                <option value="">-- Kies de juiste trainingswet --</option>
+                <option value="overload">Wet van de Overload</option>
+                <option value="reversibiliteit">Wet van de Reversibiliteit (zonder prikkel verdwijnt het effect)</option>
+                <option value="specificiteit">Wet van de Specificiteit</option>
+            </select>
+        </div>
+
+        <div class="question-group">
+            <label class="q-title" for="r2-q6">6. Een beginnende sporter wint met hetzelfde schema 8 cm sprongkracht, een international maar 1 cm. Welke wet verklaart dit verschil?</label>
+            <select id="r2-q6">
+                <option value="">-- Kies de juiste trainingswet --</option>
+                <option value="supercompensatie">Wet van de Supercompensatie</option>
+                <option value="reversibiliteit">Wet van de Reversibiliteit</option>
+                <option value="verminderd">Wet van de Verminderde Meeropbrengst (hoe getrainder, hoe kleiner de winst)</option>
             </select>
         </div>
 
@@ -671,56 +1039,260 @@
         <button class="btn" onclick="checkRound2()">Controleer Ronde 2</button>
     </section>
 
-    <!-- RONDE 3: VOORBEELDSCHEMA ACCELERATIE -->
+    <!-- RONDE 3: OPBOUW TRAININGSPLAN -->
     <section id="round-3" class="card hidden">
-        <h2>Ronde 3: Voorbeeldanalyse — 4-Weken Schema Acceleratie <span class="badge">ca. 10 min</span></h2>
-        <p>Hieronder zie je een uitgewerkt <strong>4-weken trainingsschema voor acceleratietraining</strong> voor de voetballer uit Casus 1 (<em>SMART-doel: Na 4 weken trainen heeft de sporter zijn acceleratiesnelheid op de eerste 15m verbeterd van 2,65s naar 2,52s...</em>).</p>
-        <p>Bestudeer goed hoe de <strong>trainingsmethode</strong>, <strong>oefenvormen</strong> en <strong>overload</strong> zijn opgebouwd:</p>
+        <h2>Ronde 3: Hoe bouw je een trainingsplan op? <span class="badge">ca. 15 min</span></h2>
+        <p>Een trainingsplan is meer dan een lijstje oefeningen. Je doorloopt als trainer steeds dezelfde stappen, je plant de <strong>frequentie en rustdagen</strong>, je bouwt elke training op dezelfde manier op en je houdt bij hoe zwaar een training is met de <strong>trainingsbelasting (TB)</strong>.</p>
+
+        <h3>Opdracht 3A: Zet de 8 stappen van een trainingsplan in de juiste volgorde</h3>
+        <p>Geef bij elke stap aan welk nummer (1 t/m 8) hij krijgt.</p>
+        <div id="order-list"></div>
+
+        <h3>Opdracht 3B: De opbouw van één training</h3>
+        <p>Elke training in je 5-weken plan heeft dezelfde opbouw. Bij welk deel van de training hoort elk onderdeel?</p>
+        <div class="question-group">
+            <label class="q-title" for="r3b-1">a. 10 min inlopen, dynamische mobiliteit (lunges, leg swings) en 3 opbouwende sprongen op 50–70%</label>
+            <select id="r3b-1">
+                <option value="">-- Kies het deel --</option>
+                <option value="wu">Warming-up</option>
+                <option value="kern">Kern</option>
+                <option value="cd">Cooling-down & evaluatie</option>
+            </select>
+        </div>
+        <div class="question-group">
+            <label class="q-title" for="r3b-2">b. 4 sets × 5 Trap Bar Jumps op 85% 1RM met 120 sec pauze</label>
+            <select id="r3b-2">
+                <option value="">-- Kies het deel --</option>
+                <option value="wu">Warming-up</option>
+                <option value="kern">Kern</option>
+                <option value="cd">Cooling-down & evaluatie</option>
+            </select>
+        </div>
+        <div class="question-group">
+            <label class="q-title" for="r3b-3">c. Rustig uitlopen, statisch rekken en in het logboek noteren hoe zwaar de training voelde (RPE 1–10) en hoe je hebt geslapen</label>
+            <select id="r3b-3">
+                <option value="">-- Kies het deel --</option>
+                <option value="wu">Warming-up</option>
+                <option value="kern">Kern</option>
+                <option value="cd">Cooling-down & evaluatie</option>
+            </select>
+        </div>
+
+        <h3>Opdracht 3C: Frequentie en rustdagen plannen</h3>
+        <div class="question-group">
+            <label class="q-title" for="r3c-1">1. De volleybalster heeft teamtraining op dinsdag en vrijdag en een wedstrijd op zaterdag. Op welke dagen plan je haar 2 explosieve krachttrainingen?</label>
+            <select id="r3c-1">
+                <option value="">-- Kies de beste dagen --</option>
+                <option value="mada">Maandag + dinsdag (direct achter elkaar, dan is het klaar)</option>
+                <option value="mado">Maandag + donderdag (48–72 uur herstel ertussen en niet vlak voor de wedstrijd)</option>
+                <option value="vrza">Vrijdag + zaterdagochtend (vlak voor de wedstrijd)</option>
+            </select>
+        </div>
+        <div class="question-group">
+            <label class="q-title" for="r3c-2">2. Hoeveel hersteltijd plan je minimaal tussen twee <strong>zware</strong> explosieve krachttrainingen voor dezelfde spiergroepen?</label>
+            <select id="r3c-2">
+                <option value="">-- Kies de hersteltijd --</option>
+                <option value="12">12 uur</option>
+                <option value="48">48–72 uur</option>
+                <option value="7d">7 dagen</option>
+            </select>
+        </div>
+        <div class="question-group">
+            <label class="q-title" for="r3c-3">3. Waarom doe je zowel een <strong>beginmeting</strong> (week 1) als een <strong>eindmeting</strong> (week 5) met precies dezelfde test?</label>
+            <select id="r3c-3">
+                <option value="">-- Kies het juiste antwoord --</option>
+                <option value="vergelijk">Alleen zo kun je eerlijk vergelijken of het SMART-doel (bijv. +4 cm) is gehaald en het plan evalueren</option>
+                <option value="cijfer">Zodat de sporter een cijfer krijgt</option>
+                <option value="warm">Omdat een test een goede warming-up is</option>
+            </select>
+        </div>
+
+        <h3>Opdracht 3D: Trainingsbelasting (TB) berekenen</h3>
+        <div class="info-box">
+            Met de <strong>trainingsbelasting</strong> maak je overload zichtbaar in één getal:<br>
+            <strong>TB = sets × herhalingen × %1RM</strong> &nbsp;→&nbsp; voorbeeld: 3 sets × 4 reps × 0,80 = <strong>9,6</strong>
+        </div>
+        <div class="question-group">
+            <label class="q-title" for="r3d-1">a. Bereken de TB van <strong>4 sets × 4 reps op 80% 1RM</strong>:</label>
+            <input type="text" inputmode="decimal" class="num-input" id="r3d-1" placeholder="TB (bijv. 9,6)">
+        </div>
+        <div class="question-group">
+            <label class="q-title" for="r3d-2">b. Bereken de TB van <strong>4 sets × 5 reps op 85% 1RM</strong>:</label>
+            <input type="text" inputmode="decimal" class="num-input" id="r3d-2" placeholder="TB (bijv. 9,6)">
+        </div>
+        <div class="question-group">
+            <label class="q-title" for="r3d-3">c. Een trainer gaat van week 1 (TB 9,6) in één keer naar week 2 met <strong>6 sets × 6 reps op 95%</strong> (TB 34,2). Wat vind je hiervan?</label>
+            <select id="r3d-3">
+                <option value="">-- Kies het juiste antwoord --</option>
+                <option value="goed">Prima, hoe groter de sprong hoe sneller het resultaat</option>
+                <option value="fout">Veel te grote stap (meer dan 3× zo zwaar): grote kans op overbelasting. Verhoog de TB per week geleidelijk (ongeveer 10–35%).</option>
+            </select>
+        </div>
+
+        <div id="feedback-3" class="feedback hidden"></div>
+        <button class="btn" onclick="checkRound3()">Controleer Ronde 3</button>
+    </section>
+
+    <!-- RONDE 4: SUPERCOMPENSATIE-LAB -->
+    <section id="round-4" class="card hidden">
+        <h2>Ronde 4: 🔬 Supercompensatie-lab <span class="badge">ca. 20 min</span></h2>
+        <p>Wat gebeurt er nu écht in het lichaam van de volleybalster als je traint? In dit lab <strong>simuleer</strong> je haar prestatie (stahoogte bij de bloksprong) en haar vermoeidheid, dag voor dag. Zo zie je direct het effect van <strong>overload</strong>, <strong>herstel</strong> en <strong>overtraining</strong>.</p>
+
+        <div class="phase-grid">
+            <div class="phase"><strong>1. Belasting</strong>Na de training ben je moe: je prestatie zakt even <em>onder</em> je beginniveau.</div>
+            <div class="phase"><strong>2. Herstel</strong>In 24–72 uur herstelt het lichaam terug naar het beginniveau.</div>
+            <div class="phase"><strong>3. Supercompensatie</strong>Het lichaam herstelt <em>boven</em> het oude niveau. Ideaal moment voor een nieuwe prikkel!</div>
+            <div class="phase"><strong>4. Terugval</strong>Geen nieuwe prikkel? Dan zakt het niveau langzaam terug (reversibiliteit).</div>
+        </div>
+
+        <p style="font-size:0.85rem; color:var(--text-muted);"><em>Let op: dit is een vereenvoudigd rekenmodel (gesimuleerde sporter) om de principes zichtbaar te maken. Echte sporters reageren individueel verschillend.</em></p>
+
+        <h3>Experiment A: Wanneer plan je de volgende training?</h3>
+        <p>De volleybalster doet steeds dezelfde stevige training (<strong>4 × 4 Trap Bar Jumps op 80% 1RM, TB 12,8</strong>). Jij bepaalt hoeveel dagen er tussen de trainingen zitten. Probeer <strong>alle drie</strong> de opties en kijk wat er met haar stahoogte gebeurt in 3 weken.</p>
+        <div class="btn-row">
+            <button class="btn btn-outline btn-small btn-choice" data-iv="1" onclick="runExperimentA(1)">Elke dag trainen (24 uur rust)</button>
+            <button class="btn btn-outline btn-small btn-choice" data-iv="3" onclick="runExperimentA(3)">Om de 3 dagen (± 72 uur rust)</button>
+            <button class="btn btn-outline btn-small btn-choice" data-iv="7" onclick="runExperimentA(7)">1× per week (7 dagen rust)</button>
+        </div>
+        <div id="expA-chart"></div>
+        <div id="expA-feedback"></div>
+
+        <h3 style="margin-top:2rem;">Experiment B: De 5-weken simulator</h3>
+        <p>Stel per week in <strong>hoe vaak</strong> de volleybalster traint en <strong>hoe zwaar</strong> elke training is. Klik daarna op <em>Simuleer</em>. De eindtest (bloksprong) is op <strong>donderdag van week 5</strong>. Doel: van <strong>2,82 m naar 2,86 m</strong>.</p>
+        <div class="info-box" style="font-size:0.9rem;">
+            <strong>Dagindeling:</strong> 1× = ma | 2× = ma + do | 3× = ma + wo + vr | 4× = ma + di + do + vr | 5× = ma t/m vr | 6× = ma t/m za. In week 5 tellen alleen de trainingen vóór de eindtest op donderdag.
+        </div>
+
+        <div class="btn-row">
+            <span style="align-self:center; font-size:0.9rem; color:var(--text-muted);">Snel invullen:</span>
+            <button class="btn btn-outline btn-small" onclick="presetSim('licht')">Te licht</button>
+            <button class="btn btn-outline btn-small" onclick="presetSim('extreem')">Alles extreem</button>
+            <button class="btn btn-outline btn-small" onclick="presetSim('leeg')">Leegmaken</button>
+        </div>
+        <div class="sim-controls" id="sim-controls"></div>
+        <button class="btn btn-secondary" onclick="runSimulatorB()">▶ Simuleer 5 weken</button>
+
+        <div id="simB-result"></div>
+
+        <h3 style="margin-top:2rem;">Jouw missies in het lab</h3>
+        <ul class="missions" id="missions">
+            <li id="mis-A"><span class="tick">☐</span><span><strong>Experiment A:</strong> probeer alle drie de rustintervallen (1, 3 en 7 dagen).</span></li>
+            <li id="mis-1"><span class="tick">☐</span><span><strong>Missie 1 – Overtraining:</strong> laat de sporter in de simulator <em>overtraind</em> raken (rode status). Kijk wat er met haar stahoogte gebeurt.</span></li>
+            <li id="mis-2"><span class="tick">☐</span><span><strong>Missie 2 – Geen overload:</strong> laat haar 5 weken lang minimaal 2× per week met <em>steeds dezelfde</em> belasting trainen en laat zien dat ze het doel dan niet haalt.</span></li>
+            <li id="mis-3"><span class="tick">☐</span><span><strong>Missie 3 – Het perfecte plan:</strong> haal het doel (≥ 2,86 m bij de eindtest) met elke week minimaal 2 trainingen, <em>zonder</em> oranje of rode vermoeidheidsstatus.</span></li>
+        </ul>
+
+        <h3>Controlevragen over het lab</h3>
+        <div class="question-group">
+            <label class="q-title" for="r4-q1">1. Waarom zakt de stahoogte direct na een zware training eerst een beetje (onder 2,82 m)?</label>
+            <select id="r4-q1">
+                <option value="">-- Kies het juiste antwoord --</option>
+                <option value="moe">De training zorgt eerst voor vermoeidheid (energievoorraden leeg, kleine spierschade); pas na herstel volgt supercompensatie</option>
+                <option value="slecht">Omdat de training slecht was gekozen</option>
+                <option value="spier">Omdat je spieren kleiner worden door krachttraining</option>
+            </select>
+        </div>
+        <div class="question-group">
+            <label class="q-title" for="r4-q2">2. Wat zag je in Experiment A bij <em>elke dag</em> zwaar trainen?</label>
+            <select id="r4-q2">
+                <option value="">-- Kies het juiste antwoord --</option>
+                <option value="beter">De sporter werd het snelst beter, want ze trainde het meest</option>
+                <option value="stapel">De nieuwe prikkel kwam in de vermoeidheidsfase: vermoeidheid stapelde zich op en de stahoogte daalde steeds verder (overtraining)</option>
+                <option value="gelijk">Er gebeurde niets, de stahoogte bleef precies gelijk</option>
+            </select>
+        </div>
+        <div class="question-group">
+            <label class="q-title" for="r4-q3">3. Waarom haalt de sporter het doel niet als ze 5 weken lang precies dezelfde training doet (Missie 2)?</label>
+            <select id="r4-q3">
+                <option value="">-- Kies het juiste antwoord --</option>
+                <option value="overload">Het lichaam went aan de prikkel: dezelfde belasting is na een paar weken niet meer zwaar genoeg. Je moet de belasting geleidelijk verhogen (overload).</option>
+                <option value="moe">Omdat ze daar overtraind van raakt</option>
+                <option value="spec">Omdat de oefening niet specifiek is</option>
+            </select>
+        </div>
+        <div class="question-group">
+            <label class="q-title" for="r4-q4">4. Waarom ga je in week 5, vlak voor de eindtest, juist <strong>minder</strong> zwaar trainen (taperen)?</label>
+            <select id="r4-q4">
+                <option value="">-- Kies het juiste antwoord --</option>
+                <option value="lui">Omdat de sporter dan even rust verdient als beloning</option>
+                <option value="taper">De opgebouwde vermoeidheid verdwijnt, terwijl de opgebouwde aanpassingen blijven: zo test je in de supercompensatiefase en springt ze het hoogst</option>
+                <option value="rev">Om de Wet van de Reversibiliteit te laten werken</option>
+            </select>
+        </div>
+        <div class="question-group">
+            <label class="q-title">5. Welke signalen wijzen op <strong>overtraining</strong>? (vink alle juiste aan)</label>
+            <div class="checkbox-grid">
+                <label class="checkbox-item"><input type="checkbox" name="r4-sign" value="prestatie"> Prestaties dalen ondanks hard trainen</label>
+                <label class="checkbox-item"><input type="checkbox" name="r4-sign" value="moe"> Aanhoudende vermoeidheid, ook na rustdagen</label>
+                <label class="checkbox-item"><input type="checkbox" name="r4-sign" value="hartslag"> Verhoogde rusthartslag in de ochtend</label>
+                <label class="checkbox-item"><input type="checkbox" name="r4-sign" value="slaap"> Slecht slapen en prikkelbaar zijn</label>
+                <label class="checkbox-item"><input type="checkbox" name="r4-sign" value="herstel"> Sneller herstel dan normaal</label>
+                <label class="checkbox-item"><input type="checkbox" name="r4-sign" value="zin"> Veel meer zin in trainen dan normaal</label>
+            </div>
+        </div>
+
+        <div id="feedback-4" class="feedback hidden"></div>
+        <button class="btn" onclick="checkRound4()">Controleer Ronde 4</button>
+    </section>
+
+    <!-- RONDE 5: VOORBEELDSCHEMA ACCELERATIE -->
+    <section id="round-5" class="card hidden">
+        <h2>Ronde 5: Voorbeeldanalyse — 5-Weken Schema Acceleratie <span class="badge">ca. 10 min</span></h2>
+        <p>Hieronder zie je een uitgewerkt <strong>5-weken trainingsschema voor acceleratietraining</strong> voor de voetballer uit Casus 1 (<em>SMART-doel: Na 5 weken trainen heeft de sporter zijn acceleratiesnelheid op de eerste 15m verbeterd van 2,65s naar 2,52s...</em>). Hij traint <strong>2× per week: maandag (training A) en donderdag (training B)</strong>, naast zijn teamtrainingen.</p>
+        <p>Bestudeer goed hoe de <strong>trainingsmethode</strong>, <strong>oefenvormen</strong>, <strong>frequentie</strong> en <strong>overload</strong> zijn opgebouwd:</p>
 
         <div style="overflow-x:auto;">
             <table>
                 <thead>
                     <tr>
                         <th>Week</th>
-                        <th>Trainingsmethode & Focus</th>
-                        <th>Oefenvorm (Specifiek)</th>
-                        <th>Belasting (Sets × Afstand)</th>
+                        <th>Methode & Focus</th>
+                        <th>Oefenvorm (per training, 2× per week)</th>
+                        <th>Belasting per training</th>
                         <th>Pauze (Herstel)</th>
                         <th>Hoe zie je hier Overload?</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
-                        <td><strong>Week 1</strong></td>
-                        <td>Acceleratiesnelheid<br><em>(Starttechniek & eerste passen)</em></td>
-                        <td>1. Falling starts (10m)<br>2. Heuvelsprints lichte helling (10m)</td>
-                        <td>4 × 10m<br>3 × 10m<br><strong>Totaal: 70m</strong></td>
+                        <td><strong>Week 1</strong><br><em>ma + do</em></td>
+                        <td>Acceleratiesnelheid<br><em>(Beginmeting + starttechniek)</em></td>
+                        <td>Ma: <strong>Beginmeting 15m sprint</strong> + falling starts (10m)<br>Do: Falling starts + heuvelsprints (10m)</td>
+                        <td>4 × 10m + 3 × 10m<br><strong>70m per training</strong></td>
                         <td>90 sec na elke sprint<br>(3 min tussen oefeningen)</td>
                         <td>Basisprikkel: focus op techniek en explosieve afzet zonder vermoeidheid.</td>
                     </tr>
                     <tr>
-                        <td><strong>Week 2</strong></td>
+                        <td><strong>Week 2</strong><br><em>ma + do</em></td>
                         <td>Acceleratiesnelheid<br><em>(Meer sprintvolume)</em></td>
-                        <td>1. Three-point starts (15m)<br>2. Heuvelsprints (15m)</td>
-                        <td>4 × 15m<br>3 × 15m<br><strong>Totaal: 105m</strong></td>
+                        <td>Three-point starts (15m)<br>Heuvelsprints (15m)</td>
+                        <td>4 × 15m + 3 × 15m<br><strong>105m per training</strong></td>
                         <td>2 min na elke sprint<br>(3 min tussen oefeningen)</td>
-                        <td><strong>Overload in omvang:</strong> sprintafstand stijgt van 10m naar 15m (+35m totaal).</td>
+                        <td><strong>Overload in omvang:</strong> sprintafstand stijgt van 10m naar 15m (+35m per training).</td>
                     </tr>
                     <tr>
-                        <td><strong>Week 3</strong></td>
+                        <td><strong>Week 3</strong><br><em>ma + do</em></td>
                         <td>Acceleratiesnelheid + Weerstand<br><em>(Horizontale kracht)</em></td>
-                        <td>1. Sled sprints (15m, +10% lich.gew.)<br>2. Vrije acceleratiesprints (20m)</td>
-                        <td>4 × 15m<br>3 × 20m<br><strong>Totaal: 120m</strong></td>
+                        <td>Sled sprints (15m, +10% lich.gew.)<br>Vrije acceleratiesprints (20m)</td>
+                        <td>4 × 15m + 3 × 20m<br><strong>120m per training</strong></td>
                         <td>2,5 min na elke sprint<br>(4 min tussen oefeningen)</td>
                         <td><strong>Overload in intensiteit & weerstand:</strong> toevoegen van sled + langere sprint (20m).</td>
                     </tr>
                     <tr>
-                        <td><strong>Week 4</strong></td>
-                        <td>Acceleratiesnelheid<br><em>(Pieken & Eindtest)</em></td>
-                        <td>1. Contrast-sprint (2×10m sled + 2×20m vrij)<br>2. Eindtest 15m sprint (elektronisch)</td>
-                        <td>2 × (10m + 20m)<br>2 × 15m test<br><strong>Totaal: 90m</strong></td>
+                        <td><strong>Week 4</strong><br><em>ma + do</em></td>
+                        <td>Acceleratiesnelheid + Weerstand<br><em>(Piekbelasting)</em></td>
+                        <td>Sled sprints (15m, +15% lich.gew.)<br>Vrije acceleratiesprints (20m)</td>
+                        <td>5 × 15m + 4 × 20m<br><strong>155m per training</strong></td>
+                        <td>3 min na elke sprint<br>(4 min tussen oefeningen)</td>
+                        <td><strong>Overload in omvang én weerstand:</strong> zwaardere sled (+15%) en meer herhalingen. Zwaarste week van het plan.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Week 5</strong><br><em>ma + do</em></td>
+                        <td>Acceleratiesnelheid<br><em>(Taperen & Eindmeting)</em></td>
+                        <td>Ma: Contrast-sprint (2×10m sled + 2×20m vrij)<br>Do: <strong>Eindmeting 15m sprint</strong> (elektronisch)</td>
+                        <td>Ma: 60m<br>Do: 2 × 15m test</td>
                         <td>3 min volledige rust tussen elke sprint</td>
-                        <td><strong>Taperen / Supercompensatie:</strong> volume iets omlaag voor maximale frisheid bij de eindtest.</td>
+                        <td><strong>Taperen / Supercompensatie:</strong> volume flink omlaag voor maximale frisheid bij de eindtest.</td>
                     </tr>
                 </tbody>
             </table>
@@ -729,8 +1301,8 @@
         <h3>Interactieve denkvragen over dit voorbeeldschema:</h3>
 
         <div class="question-group">
-            <label class="q-title" for="r3-q1">1. Logische oefenvorm: Waarom kiezen we in dit acceleratieschema voor afstanden van 10 tot 20 meter en niet voor sprints van 80 meter?</label>
-            <select id="r3-q1">
+            <label class="q-title" for="r5-q1">1. Logische oefenvorm: Waarom kiezen we in dit acceleratieschema voor afstanden van 10 tot 20 meter en niet voor sprints van 80 meter?</label>
+            <select id="r5-q1">
                 <option value="">-- Kies het logische antwoord --</option>
                 <option value="80m">Omdat 80 meter te makkelijk is voor een voetballer</option>
                 <option value="specifiek">Bij acceleratie gaat het om de versnellingsfase vanuit stilstand (eerste 10-20m). Bij 80m train je vooral topsnelheid en snelheidsuithoudingsvermogen (Wet van Specificiteit).</option>
@@ -739,8 +1311,8 @@
         </div>
 
         <div class="question-group">
-            <label class="q-title" for="r3-q2">2. Pauzetijd: Waarom is de pauze tussen de sprints zo lang (90 sec tot 3 min) vergeleken met bijvoorbeeld krachtuithoudingsvermogen (45 sec)?</label>
-            <select id="r3-q2">
+            <label class="q-title" for="r5-q2">2. Pauzetijd: Waarom is de pauze tussen de sprints zo lang (90 sec tot 3 min) vergeleken met bijvoorbeeld krachtuithoudingsvermogen (45 sec)?</label>
+            <select id="r5-q2">
                 <option value="">-- Kies het logische antwoord --</option>
                 <option value="atp">Het fosfaatsysteem (ATP-CP) en centrale zenuwstelsel moeten volledig herstellen, anders train je op vermoeidheid in plaats van maximale versnelling.</option>
                 <option value="hartslag">Zodat de hartslag onder de 80 slagen per minuut zakt</option>
@@ -749,30 +1321,50 @@
         </div>
 
         <div class="question-group">
-            <label class="q-title" for="r3-q3">3. Overload herkennen: Op welke twee manieren wordt in week 2 en week 3 de <em>Wet van de Overload</em> toegepast?</label>
-            <select id="r3-q3">
+            <label class="q-title" for="r5-q3">3. Overload herkennen: Op welke manieren wordt in week 2 t/m 4 de <em>Wet van de Overload</em> toegepast?</label>
+            <select id="r5-q3">
                 <option value="">-- Kies het logische antwoord --</option>
                 <option value="pauze">Door de pauzetijd steeds korter te maken en de afstand te verkleinen</option>
-                <option value="beide">Door in week 2 de omvang/totale afstand te verhogen (70m → 105m) en in week 3 externe weerstand (sled) en 20m sprints toe te voegen.</option>
+                <option value="beide">Week 2 meer omvang (70m → 105m), week 3 externe weerstand (sled) en 20m sprints, week 4 zwaardere sled én meer herhalingen (155m).</option>
                 <option value="duurloop">Door in week 3 een duurloop van 30 minuten toe te voegen</option>
             </select>
         </div>
 
-        <div id="feedback-3" class="feedback hidden"></div>
-        <button class="btn" onclick="checkRound3()">Controleer Ronde 3</button>
-    </section>
-
-    <!-- RONDE 4: ZELF 4-WEKEN SCHEMA BOUWEN -->
-    <section id="round-4" class="card hidden">
-        <h2>Ronde 4: Bouw nu zelf jouw 4-Weken Krachtschema! <span class="badge">ca. 12 min</span></h2>
-        <p>Nu is het jouw beurt als trainer! Stel het <strong>4-weken trainingsschema</strong> samen voor de <strong>volleybalster (Casus 2)</strong> met het SMART-doel uit Ronde 1:</p>
-        <div class="alert-warning" style="background:#eff6ff; border-color:var(--primary-light); color:#1e3a8a;">
-            <strong>Doelstelling Casus 2:</strong> "Na 4 weken trainen heeft de speelster haar explosieve sprongkracht verbeterd zodat haar maximale stahoogte bij de bloksprong met 4 cm is toegenomen (van 2,82m naar 2,86m) met behulp van 2 explosieve krachttrainingen per week naast haar teamtrainingen..."
+        <div class="question-group">
+            <label class="q-title" for="r5-q4">4. Frequentie: Waarom zijn de trainingen op <strong>maandag en donderdag</strong> gepland en niet op maandag en dinsdag?</label>
+            <select id="r5-q4">
+                <option value="">-- Kies het logische antwoord --</option>
+                <option value="herstel">Zo zit er 72 uur herstel tussen: de tweede training valt in de supercompensatiefase in plaats van in de vermoeidheidsfase</option>
+                <option value="rooster">Omdat het rooster van de sportschool dat toevallig zo heeft</option>
+                <option value="rev">Zodat de sporter tussendoor kan detrainen (reversibiliteit)</option>
+            </select>
         </div>
 
         <div class="question-group">
-            <label class="q-title" for="r4-method">Stap 1: Kies de juiste verschijningsvorm en trainingsmethode:</label>
-            <select id="r4-method">
+            <label class="q-title" for="r5-q5">5. Wat zou er gebeuren als de trainer in week 5 nog een keer de piekbelasting van week 4 (155m met zware sled) zou geven, 1 dag voor de eindtest?</label>
+            <select id="r5-q5">
+                <option value="">-- Kies het logische antwoord --</option>
+                <option value="beter">De sporter is dan extra goed opgewarmd en sprint sneller</option>
+                <option value="moe">De sporter start de eindtest vermoeid (vermoeidheidsfase): de gemeten tijd valt waarschijnlijk tegen, ook al is hij wel sterker geworden</option>
+                <option value="niks">Dat maakt niets uit voor de eindtest</option>
+            </select>
+        </div>
+
+        <div id="feedback-5" class="feedback hidden"></div>
+        <button class="btn" onclick="checkRound5()">Controleer Ronde 5</button>
+    </section>
+
+    <!-- RONDE 6: ZELF 5-WEKEN SCHEMA BOUWEN -->
+    <section id="round-6" class="card hidden">
+        <h2>Ronde 6: Bouw én test jouw 5-Weken Krachtschema! <span class="badge">ca. 18 min</span></h2>
+        <p>Nu is het jouw beurt als trainer! Stel het <strong>5-weken trainingsschema</strong> samen voor de <strong>volleybalster (Casus 2)</strong> met het SMART-doel uit Ronde 1. Test daarna je schema in de simulator: haalt ze het doel?</p>
+        <div class="alert-warning" style="background:#eff6ff; border-color:var(--primary-light); color:#1e3a8a;">
+            <strong>Doelstelling Casus 2:</strong> "Na 5 weken trainen heeft de speelster haar explosieve sprongkracht verbeterd zodat haar maximale stahoogte bij de bloksprong met 4 cm is toegenomen (van 2,82m naar 2,86m) met behulp van 2 explosieve krachttrainingen per week naast haar teamtrainingen..."
+        </div>
+
+        <div class="question-group">
+            <label class="q-title" for="r6-method">Stap 1: Kies de juiste verschijningsvorm en trainingsmethode:</label>
+            <select id="r6-method">
                 <option value="">-- Kies trainingsmethode --</option>
                 <option value="uhv">Krachtuithoudingsvermogen (20–50% 1RM, 12–20 reps, 45s pauze)</option>
                 <option value="explosief">Explosieve kracht (80–90% 1RM, 3–6 reps, 90–120s pauze, maximale uitvoeringssnelheid)</option>
@@ -783,16 +1375,36 @@
         <div class="question-group">
             <label class="q-title">Stap 2: Kies precies 2 specifieke oefenvormen die passen bij een bloksprong (Wet van de Specificiteit):</label>
             <div class="checkbox-grid">
-                <label class="checkbox-item"><input type="checkbox" name="r4-ex" value="bicep"> Seated Bicep Curls</label>
-                <label class="checkbox-item"><input type="checkbox" name="r4-ex" value="boxjump"> Countermovement Box Jumps</label>
-                <label class="checkbox-item"><input type="checkbox" name="r4-ex" value="legext"> Seated Leg Extension</label>
-                <label class="checkbox-item"><input type="checkbox" name="r4-ex" value="squatjump"> Trap Bar Jumps / Squat Jumps</label>
-                <label class="checkbox-item"><input type="checkbox" name="r4-ex" value="plank"> Voorwaartse Plank (60 sec)</label>
+                <label class="checkbox-item"><input type="checkbox" name="r6-ex" value="bicep"> Seated Bicep Curls</label>
+                <label class="checkbox-item"><input type="checkbox" name="r6-ex" value="boxjump"> Countermovement Box Jumps</label>
+                <label class="checkbox-item"><input type="checkbox" name="r6-ex" value="legext"> Seated Leg Extension</label>
+                <label class="checkbox-item"><input type="checkbox" name="r6-ex" value="squatjump"> Trap Bar Jumps / Squat Jumps</label>
+                <label class="checkbox-item"><input type="checkbox" name="r6-ex" value="plank"> Voorwaartse Plank (60 sec)</label>
             </div>
         </div>
 
         <div class="question-group">
-            <label class="q-title">Stap 3: Bouw de <em>Overload</em> op over 4 weken (kies per week de juiste instelling):</label>
+            <label class="q-title" for="r6-freq">Stap 3: Hoe vaak en op welke dagen traint ze? (teamtraining di + vr, wedstrijd za)</label>
+            <select id="r6-freq" onchange="clearR6Sim()">
+                <option value="">-- Kies frequentie --</option>
+                <option value="1">1× per week (maandag)</option>
+                <option value="2">2× per week (maandag + donderdag)</option>
+                <option value="5">5× per week (maandag t/m vrijdag)</option>
+            </select>
+        </div>
+
+        <div class="question-group">
+            <label class="q-title" for="r6-wu">Stap 4: Welke warming-up zet je vóór elke training?</label>
+            <select id="r6-wu">
+                <option value="">-- Kies warming-up --</option>
+                <option value="statisch">5 min statisch rekken (30 sec per spier vasthouden)</option>
+                <option value="dynamisch">10 min inlopen + dynamische mobiliteit + 3 opbouwende sprongen (50–70%)</option>
+                <option value="geen">Geen warming-up, dan is de sporter nog fris voor de kern</option>
+            </select>
+        </div>
+
+        <div class="question-group">
+            <label class="q-title">Stap 5: Bouw de <em>Overload</em> op over 5 weken (kies per week de belasting per training):</label>
             <div style="overflow-x:auto;">
                 <table>
                     <thead>
@@ -806,13 +1418,13 @@
                     <tbody>
                         <tr>
                             <td><strong>Week 1</strong></td>
-                            <td>Basisprikkel & techniek</td>
+                            <td>Beginmeting, basisprikkel & techniek</td>
                             <td>
-                                <select id="r4-w1">
+                                <select id="r6-w1" onchange="clearR6Sim()">
                                     <option value="">-- Kies belasting Week 1 --</option>
-                                    <option value="goed">3 sets × 4 reps | 80% 1RM</option>
-                                    <option value="fout1">5 sets × 15 reps | 40% 1RM</option>
-                                    <option value="fout2">4 sets × 5 reps | 90% 1RM</option>
+                                    <option value="basis">3 sets × 4 reps | 80% 1RM (TB 9,6)</option>
+                                    <option value="kuv">5 sets × 15 reps | 40% 1RM (krachtuithouding)</option>
+                                    <option value="zwaar">5 sets × 6 reps | 90% 1RM (TB 27)</option>
                                 </select>
                             </td>
                             <td>90 sec</td>
@@ -821,11 +1433,11 @@
                             <td><strong>Week 2</strong></td>
                             <td>Overload in omvang (+1 set)</td>
                             <td>
-                                <select id="r4-w2">
+                                <select id="r6-w2" onchange="clearR6Sim()">
                                     <option value="">-- Kies belasting Week 2 --</option>
-                                    <option value="fout1">2 sets × 4 reps | 75% 1RM (minder omvang)</option>
-                                    <option value="goed">4 sets × 4 reps | 80% 1RM (+1 set omvang)</option>
-                                    <option value="fout2">4 sets × 20 reps | 30% 1RM</option>
+                                    <option value="licht">2 sets × 4 reps | 70% 1RM (TB 5,6 — minder)</option>
+                                    <option value="omvang">4 sets × 4 reps | 80% 1RM (TB 12,8 — +1 set)</option>
+                                    <option value="extreem">6 sets × 6 reps | 95% 1RM (TB 34,2 — tot uitputting)</option>
                                 </select>
                             </td>
                             <td>105 sec</td>
@@ -834,23 +1446,36 @@
                             <td><strong>Week 3</strong></td>
                             <td>Overload in intensiteit (+5% 1RM)</td>
                             <td>
-                                <select id="r4-w3">
+                                <select id="r6-w3" onchange="clearR6Sim()">
                                     <option value="">-- Kies belasting Week 3 --</option>
-                                    <option value="fout1">4 sets × 4 reps | 80% 1RM (geen verzwaring)</option>
-                                    <option value="goed">4 sets × 5 reps | 85% 1RM (+5% gewicht & +1 rep)</option>
-                                    <option value="fout2">1 set × 1 rep | 100% 1RM</option>
+                                    <option value="omvang">4 sets × 4 reps | 80% 1RM (TB 12,8 — geen verzwaring)</option>
+                                    <option value="intens">4 sets × 5 reps | 85% 1RM (TB 17 — +5% & +1 rep)</option>
+                                    <option value="max1">1 set × 1 rep | 100% 1RM</option>
                                 </select>
                             </td>
                             <td>120 sec</td>
                         </tr>
                         <tr>
                             <td><strong>Week 4</strong></td>
-                            <td>Supercompensatie & Eindtest bloksprong</td>
+                            <td>Piekbelasting (omvang + intensiteit)</td>
                             <td>
-                                <select id="r4-w4">
+                                <select id="r6-w4" onchange="clearR6Sim()">
                                     <option value="">-- Kies belasting Week 4 --</option>
-                                    <option value="goed">3 sets × 3 reps | 85% 1RM (taperen) + Bloksprong-test</option>
-                                    <option value="fout1">6 sets × 6 reps | 90% 1RM (uitputting voor test)</option>
+                                    <option value="top">5 sets × 5 reps | 85% 1RM (TB 21,25 — +1 set)</option>
+                                    <option value="extreem">6 sets × 6 reps | 95% 1RM (TB 34,2 — tot uitputting)</option>
+                                    <option value="basis">3 sets × 4 reps | 80% 1RM (TB 9,6 — terug naar week 1)</option>
+                                </select>
+                            </td>
+                            <td>120 sec</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Week 5</strong></td>
+                            <td>Taperen (ma) & Eindtest bloksprong (do)</td>
+                            <td>
+                                <select id="r6-w5" onchange="clearR6Sim()">
+                                    <option value="">-- Kies belasting Week 5 --</option>
+                                    <option value="taper">3 sets × 3 reps | 85% 1RM (TB 7,65 — taperen) + Bloksprong-test</option>
+                                    <option value="zwaar">5 sets × 6 reps | 90% 1RM (TB 27 — nog één keer vol erop)</option>
                                 </select>
                             </td>
                             <td>120 sec</td>
@@ -858,19 +1483,21 @@
                     </tbody>
                 </table>
             </div>
+            <button class="btn btn-secondary" onclick="runSimulatorR6()">▶ Test mijn schema in de simulator</button>
+            <div id="r6-sim"></div>
         </div>
 
         <div class="question-group">
-            <label class="q-title" for="r4-explain">Stap 4 (Onderbouwing): Leg in je eigen woorden uit hoe jij in dit schema van week 1 naar week 3 de <em>Wet van de Overload</em> hebt toegepast:</label>
-            <textarea id="r4-explain" rows="3" placeholder="Beschrijf wat er verandert in sets/herhalingen (omvang) en in percentage 1RM/gewicht (intensiteit)..."></textarea>
+            <label class="q-title" for="r6-explain">Stap 6 (Onderbouwing): Leg in je eigen woorden uit hoe jij in dit schema de <em>Wet van de Overload</em> hebt toegepast (week 1 → 4) en waarom je in week 5 tapert. Gebruik wat je in de simulator hebt gezien.</label>
+            <textarea id="r6-explain" rows="4" placeholder="Beschrijf wat er verandert in sets/herhalingen (omvang) en in percentage 1RM/gewicht (intensiteit), en wat taperen doet met de vermoeidheid voor de eindtest..."></textarea>
         </div>
 
-        <div id="feedback-4" class="feedback hidden"></div>
-        <button class="btn" onclick="checkRound4()">Controleer Schema & Rond Les Af</button>
+        <div id="feedback-6" class="feedback hidden"></div>
+        <button class="btn" onclick="checkRound6()">Controleer Schema & Rond Les Af</button>
     </section>
 
-    <!-- RONDE 5: EINDOVERZICHT & CERTIFICAAT -->
-    <section id="round-5" class="card hidden">
+    <!-- RONDE 7: EINDOVERZICHT & CERTIFICAAT -->
+    <section id="round-7" class="card hidden">
         <div class="cert-box" id="export-area">
             <h2 style="color:var(--success); border-bottom-color:var(--success);">🎓 Officieel Certificaat & Inleveroverzicht</h2>
             <div class="cert-meta">
@@ -878,36 +1505,46 @@
                 <div><strong>Voltooid op:</strong> <span id="cert-date"></span></div>
                 <div><strong>Foutpogingen:</strong> <span id="cert-mistakes"></span></div>
             </div>
-            <p><strong>Module:</strong> SMART-doelstellingen, Trainingswetten & 4-Weken Trainingsschema (Kracht & Snelheid)</p>
+            <p><strong>Module:</strong> SMART-doelstellingen, Trainingswetten, Supercompensatie & 5-Weken Trainingsplan (Kracht & Snelheid)</p>
 
             <h3>1. Opgestelde SMART-doelstellingen</h3>
             <ul>
-                <li><strong>Casus 1 (Acceleratiesnelheid):</strong> Na 4 weken trainen heeft de sporter zijn acceleratiesnelheid op de eerste 15 meter verbeterd van 2,65 seconden naar 2,52 seconden (een winst van 0,13 sec) door 2x per week gericht op startsnelheid te trainen volgens het schema, wat haalbaar is gezien zijn huidige trainingsniveau en blessurevrije anamnese.</li>
-                <li><strong>Casus 2 (Explosieve kracht):</strong> Na 4 weken trainen heeft de speelster haar explosieve sprongkracht verbeterd zodat haar maximale stahoogte bij de bloksprong met 4 cm is toegenomen (van 2,82m naar 2,86m) met behulp van 2 explosieve krachttrainingen per week naast haar teamtrainingen, omdat ze al 2 jaar krachttraining doet en voldoende hersteltijd tussen de sessies plant.</li>
+                <li><strong>Casus 1 (Acceleratiesnelheid):</strong> Na 5 weken trainen heeft de sporter zijn acceleratiesnelheid op de eerste 15 meter verbeterd van 2,65 seconden naar 2,52 seconden (een winst van 0,13 sec) door 2x per week gericht op startsnelheid te trainen volgens het schema, wat haalbaar is gezien zijn huidige trainingsniveau en blessurevrije anamnese.</li>
+                <li><strong>Casus 2 (Explosieve kracht):</strong> Na 5 weken trainen heeft de speelster haar explosieve sprongkracht verbeterd zodat haar maximale stahoogte bij de bloksprong met 4 cm is toegenomen (van 2,82m naar 2,86m) met behulp van 2 explosieve krachttrainingen per week naast haar teamtrainingen, omdat ze al 2 jaar krachttraining doet en voldoende hersteltijd tussen de sessies plant.</li>
             </ul>
 
-            <h3>2. Zelfgebouwd 4-Weken Krachtschema (Explosieve kracht — Volleybal)</h3>
+            <h3>2. Zelfgebouwd 5-Weken Krachtschema (Explosieve kracht — Volleybal)</h3>
             <p><strong>Trainingsmethode:</strong> Explosieve kracht (80–90% 1RM, 3–6 herhalingen, 90–120s pauze)<br>
+            <strong>Frequentie:</strong> 2× per week (maandag + donderdag), 72 uur herstel tussen de trainingen<br>
+            <strong>Warming-up:</strong> 10 min inlopen + dynamische mobiliteit + 3 opbouwende sprongen<br>
             <strong>Gekozen specifieke oefenvormen:</strong> Countermovement Box Jumps & Trap Bar Jumps / Squat Jumps</p>
-            <table>
+            <table class="small-table">
                 <thead>
                     <tr>
                         <th>Week</th>
                         <th>Focus</th>
-                        <th>Belasting & Omvang</th>
+                        <th>Belasting per training (ma + do)</th>
+                        <th>TB</th>
                         <th>Pauze</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr><td>Week 1</td><td>Basisprikkel & techniek</td><td>3 sets × 4 reps | 80% 1RM</td><td>90 sec</td></tr>
-                    <tr><td>Week 2</td><td>Overload in omvang</td><td>4 sets × 4 reps | 80% 1RM (+1 set)</td><td>105 sec</td></tr>
-                    <tr><td>Week 3</td><td>Overload in intensiteit</td><td>4 sets × 5 reps | 85% 1RM (+5% gewicht)</td><td>120 sec</td></tr>
-                    <tr><td>Week 4</td><td>Supercompensatie & Eindtest</td><td>3 sets × 3 reps | 85% 1RM + Bloksprong-test</td><td>120 sec</td></tr>
+                    <tr><td>Week 1</td><td>Beginmeting, basisprikkel & techniek</td><td>3 sets × 4 reps | 80% 1RM</td><td>9,6</td><td>90 sec</td></tr>
+                    <tr><td>Week 2</td><td>Overload in omvang</td><td>4 sets × 4 reps | 80% 1RM (+1 set)</td><td>12,8</td><td>105 sec</td></tr>
+                    <tr><td>Week 3</td><td>Overload in intensiteit</td><td>4 sets × 5 reps | 85% 1RM (+5% gewicht)</td><td>17,0</td><td>120 sec</td></tr>
+                    <tr><td>Week 4</td><td>Piekbelasting</td><td>5 sets × 5 reps | 85% 1RM (+1 set)</td><td>21,25</td><td>120 sec</td></tr>
+                    <tr><td>Week 5</td><td>Taperen (ma) & Eindtest (do)</td><td>3 sets × 3 reps | 85% 1RM + Bloksprong-test</td><td>7,65</td><td>120 sec</td></tr>
                 </tbody>
             </table>
 
-            <h3>3. Jouw onderbouwing van de Wet van de Overload</h3>
-            <p id="cert-explain" style="background:#f8fafc; padding:0.85rem; border-left:4px solid var(--secondary); border-radius:4px;"></p>
+            <h3>3. Simulatieresultaat van het schema</h3>
+            <div id="cert-sim"></div>
+
+            <h3>4. Supercompensatie-lab</h3>
+            <p id="cert-lab"></p>
+
+            <h3>5. Jouw onderbouwing van de Wet van de Overload & taperen</h3>
+            <p id="cert-explain" style="background:#f8fafc; padding:0.85rem; border-left:4px solid var(--secondary); border-radius:4px; white-space:pre-wrap;"></p>
         </div>
 
         <div class="alert-warning no-print" style="margin-top:1.25rem;">
@@ -919,29 +1556,32 @@
         </div>
     </section>
 </main>
-
 <script>
     let studentName = "";
     let mistakes = 0;
     let selectedBlock = null;
+    const TOTAL_ROUNDS = 6;
 
     const smartData = {
         c1: [
             { id: "c1-S", type: "S", text: "heeft de sporter zijn acceleratiesnelheid op de eerste 15 meter verbeterd" },
             { id: "c1-R", type: "R", text: "wat haalbaar is gezien zijn huidige trainingsniveau en blessurevrije anamnese." },
-            { id: "c1-T", type: "T", text: "Na 4 weken trainen" },
-            { id: "c1-A", type: "A", text: "door 2x per week gericht op startsnelheid te trainen volgens het schema" },
+            { id: "c1-T", type: "T", text: "Na 5 weken trainen" },
+            { id: "c1-A", type: "A", text: "door 2x per week (ma + do) gericht op startsnelheid te trainen volgens het schema" },
             { id: "c1-M", type: "M", text: "van 2,65 seconden naar 2,52 seconden (een winst van 0,13 sec)" }
         ],
         c2: [
             { id: "c2-M", type: "M", text: "zodat haar maximale stahoogte bij de bloksprong met 4 cm is toegenomen (van 2,82m naar 2,86m)" },
-            { id: "c2-T", type: "T", text: "Na 4 weken trainen" },
+            { id: "c2-T", type: "T", text: "Na 5 weken trainen" },
             { id: "c2-R", type: "R", text: "omdat ze al 2 jaar krachttraining doet en voldoende hersteltijd tussen de sessies plant." },
             { id: "c2-S", type: "S", text: "heeft de speelster haar explosieve sprongkracht verbeterd" },
             { id: "c2-A", type: "A", text: "met behulp van 2 explosieve krachttrainingen per week naast haar teamtrainingen" }
         ]
     };
 
+    /* =========================================================
+       ALGEMENE NAVIGATIE
+       ========================================================= */
     function updateHeader(roundText, progressPercent) {
         document.getElementById("display-name").textContent = studentName || "-";
         document.getElementById("display-round").textContent = roundText;
@@ -955,11 +1595,33 @@
     }
 
     function showSection(roundNum) {
-        for (let i = 0; i <= 5; i++) {
+        for (let i = 0; i <= 7; i++) {
             document.getElementById("round-" + i).classList.add("hidden");
         }
         document.getElementById("round-" + roundNum).classList.remove("hidden");
         window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function goToRound(n) {
+        const pct = Math.round(5 + (n - 1) * (90 / TOTAL_ROUNDS));
+        updateHeader("Ronde " + n + " / " + TOTAL_ROUNDS, pct);
+        showSection(n);
+    }
+
+    function showFeedback(roundNum, errors, intro, successMsg, nextFn) {
+        const fb = document.getElementById("feedback-" + roundNum);
+        if (errors.length > 0) {
+            addMistake();
+            fb.className = "feedback error";
+            fb.innerHTML = "<strong>" + intro + "</strong><ul>" + errors.map(e => `<li>${e}</li>`).join("") + "</ul>";
+            fb.classList.remove("hidden");
+            return false;
+        }
+        fb.className = "feedback success";
+        fb.innerHTML = successMsg;
+        fb.classList.remove("hidden");
+        setTimeout(nextFn, 1300);
+        return true;
     }
 
     function startLesson() {
@@ -973,10 +1635,14 @@
         fb.classList.add("hidden");
         studentName = input;
         initSmartBlocks();
-        updateHeader("Ronde 1 / 4", 15);
-        showSection(1);
+        initOrderList();
+        initSimControls();
+        goToRound(1);
     }
 
+    /* =========================================================
+       RONDE 1: SMART SLEEPBLOKKEN
+       ========================================================= */
     function initSmartBlocks() {
         selectedBlock = null;
         ["c1", "c2"].forEach(caseKey => {
@@ -1087,140 +1753,691 @@
             errors.unshift("Sleep of klik eerst alle 10 tekstblokken in de vakken.");
         }
 
-        const mc = document.getElementById("r1-mc").value;
-        if (mc !== "M") {
+        if (document.getElementById("r1-mc").value !== "M") {
             errors.push("Opdracht 1B is nog niet juist: kijk goed welk meetbaar getal of eenheid ontbreekt.");
         }
-
-        const fb = document.getElementById("feedback-1");
-        if (errors.length > 0) {
-            addMistake();
-            fb.className = "feedback error";
-            fb.innerHTML = "<strong>Nog niet helemaal goed! Verbeter de volgende punten:</strong><ul>" + errors.map(e => `<li>${e}</li>`).join("") + "</ul>";
-            fb.classList.remove("hidden");
-        } else {
-            fb.className = "feedback success";
-            fb.innerHTML = "✅ Uitstekend! Beide SMART-doelstellingen en de controlevraag zijn helemaal goed. Door naar Ronde 2...";
-            fb.classList.remove("hidden");
-            setTimeout(() => {
-                updateHeader("Ronde 2 / 4", 40);
-                showSection(2);
-            }, 1300);
+        if (document.getElementById("r1-real").value !== "4") {
+            errors.push("Opdracht 1C: Een doel moet meetbaar én haalbaar zijn in 5 weken. Een getrainde sporter wint in 5 weken een paar centimeter, geen 12 of 20 cm.");
         }
+        if (document.getElementById("r1-freq").value !== "prikkel") {
+            errors.push("Opdracht 1D: Denk aan supercompensatie: wanneer moet de volgende prikkel komen voordat het effect weer wegzakt? (En: méér is niet altijd beter!)");
+        }
+
+        showFeedback(1, errors, "Nog niet helemaal goed! Verbeter de volgende punten:",
+            "✅ Uitstekend! Beide SMART-doelstellingen en de controlevragen zijn helemaal goed. Door naar Ronde 2...",
+            () => goToRound(2));
     }
 
+    /* =========================================================
+       RONDE 2: TRAININGSWETTEN
+       ========================================================= */
     function checkRound2() {
-        const q1 = document.getElementById("r2-q1").value;
-        const q2 = document.getElementById("r2-q2").value;
-        const q3 = document.getElementById("r2-q3").value;
-        const q4 = document.getElementById("r2-q4").value;
+        const v = id => document.getElementById(id).value;
         let errors = [];
 
-        if (q1 !== "overload") errors.push("Vraag 1: Het steeds iets zwaarder maken van de prikkel heet de <em>Wet van de Overload</em>.");
-        if (q2 !== "specificiteit") errors.push("Vraag 2: Het trainen van exact dezelfde beweging en energiesystemen als de sport heet <em>Specificiteit</em>.");
-        if (q3 !== "supercompensatie") errors.push("Vraag 3: Voldoende herstel plannen zodat het lichaam boven het oude niveau herstelt is <em>Supercompensatie</em>.");
-        if (q4 !== "overbelasting") errors.push("Vraag 4: Een te snelle stijging in belasting leidt tot overbelasting en blessures.");
+        if (v("r2-q1") !== "overload") errors.push("Vraag 1: Het steeds iets zwaarder maken van de prikkel heet de <em>Wet van de Overload</em>.");
+        if (v("r2-q2") !== "specificiteit") errors.push("Vraag 2: Het trainen van exact dezelfde beweging en energiesystemen als de sport heet <em>Specificiteit</em>.");
+        if (v("r2-q3") !== "supercompensatie") errors.push("Vraag 3: Voldoende herstel plannen zodat het lichaam boven het oude niveau herstelt is <em>Supercompensatie</em>.");
+        if (v("r2-q4") !== "overbelasting") errors.push("Vraag 4: Een te snelle stijging in belasting leidt tot overbelasting, overtraining en blessures.");
+        if (v("r2-q5") !== "reversibiliteit") errors.push("Vraag 5: Stopt de prikkel, dan verdwijnt het opgebouwde effect weer. Welke wet heet ook wel 'omkeerbaarheid'?");
+        if (v("r2-q6") !== "verminderd") errors.push("Vraag 6: Hoe getrainder iemand is, hoe kleiner de winst per training. Welke wet is dat?");
 
-        const fb = document.getElementById("feedback-2");
-        if (errors.length > 0) {
-            addMistake();
-            fb.className = "feedback error";
-            fb.innerHTML = "<strong>Let op, nog niet alles klopt:</strong><ul>" + errors.map(e => `<li>${e}</li>`).join("") + "</ul>";
-            fb.classList.remove("hidden");
-        } else {
-            fb.className = "feedback success";
-            fb.innerHTML = "✅ Top! Je beheerst de trainingswetten. Op naar het voorbeeldschema in Ronde 3...";
-            fb.classList.remove("hidden");
-            setTimeout(() => {
-                updateHeader("Ronde 3 / 4", 65);
-                showSection(3);
-            }, 1300);
-        }
+        showFeedback(2, errors, "Let op, nog niet alles klopt:",
+            "✅ Top! Je beheerst de trainingswetten. Op naar de opbouw van een trainingsplan in Ronde 3...",
+            () => goToRound(3));
+    }
+
+    /* =========================================================
+       RONDE 3: OPBOUW TRAININGSPLAN
+       ========================================================= */
+    const planSteps = [
+        { id: "s-evaluatie", text: "Eindmeting (zelfde test) en evaluatie: is het SMART-doel gehaald? Wat pas je aan?", pos: 8 },
+        { id: "s-smart", text: "SMART-doel opstellen op basis van de anamnese en de beginmeting", pos: 3 },
+        { id: "s-anamnese", text: "Anamnese afnemen (sport, positie, blessures, trainingservaring, beschikbare tijd)", pos: 1 },
+        { id: "s-overload", text: "Overload per week uitwerken (sets, reps, %1RM, pauzes) inclusief taperweek", pos: 6 },
+        { id: "s-begin", text: "Beginmeting / nulmeting afnemen (bijv. stahoogte bloksprong of 15m sprint)", pos: 2 },
+        { id: "s-uitvoer", text: "Plan uitvoeren en elke training bijhouden in een logboek (RPE, slaap, vermoeidheid)", pos: 7 },
+        { id: "s-methode", text: "Passende trainingsmethode en specifieke oefeningen kiezen", pos: 4 },
+        { id: "s-freq", text: "Frequentie en rustdagen plannen (minimaal 2× per week, 48–72 uur herstel)", pos: 5 }
+    ];
+
+    function initOrderList() {
+        const list = document.getElementById("order-list");
+        list.innerHTML = "";
+        planSteps.forEach(step => {
+            const row = document.createElement("div");
+            row.className = "order-row";
+            row.id = "row-" + step.id;
+            let opts = '<option value="">Stap…</option>';
+            for (let i = 1; i <= planSteps.length; i++) opts += `<option value="${i}">Stap ${i}</option>`;
+            row.innerHTML = `<select id="${step.id}">${opts}</select><span>${step.text}</span>`;
+            list.appendChild(row);
+        });
+    }
+
+    function parseNum(id) {
+        const raw = String(document.getElementById(id).value).replace(",", ".").trim();
+        return raw === "" ? NaN : parseFloat(raw);
     }
 
     function checkRound3() {
-        const q1 = document.getElementById("r3-q1").value;
-        const q2 = document.getElementById("r3-q2").value;
-        const q3 = document.getElementById("r3-q3").value;
         let errors = [];
+        let orderOk = true;
+        const used = [];
+        planSteps.forEach(step => {
+            const val = parseInt(document.getElementById(step.id).value, 10);
+            const row = document.getElementById("row-" + step.id);
+            row.classList.remove("correct", "incorrect");
+            used.push(val);
+            if (val === step.pos) {
+                row.classList.add("correct");
+            } else {
+                row.classList.add("incorrect");
+                orderOk = false;
+            }
+        });
+        if (!orderOk) {
+            const dubbel = used.filter((v, i) => !isNaN(v) && used.indexOf(v) !== i).length > 0;
+            errors.push("3A: De volgorde van de stappen klopt nog niet (rood = verkeerde plek)." + (dubbel ? " Let op: je hebt een stapnummer dubbel gebruikt." : "") + " Tip: je kunt pas een SMART-doel maken als je weet waar de sporter nu staat.");
+        }
 
-        if (q1 !== "specifiek") errors.push("Vraag 1: Kijk naar de Wet van de Specificiteit — bij acceleratie gaat het om de eerste 10–20 meter.");
-        if (q2 !== "atp") errors.push("Vraag 2: Bij maximale snelheid moet het fosfaatsysteem (ATP-CP) volledig herstellen, anders train je uithoudingsvermogen.");
-        if (q3 !== "beide") errors.push("Vraag 3: Kijk in de laatste kolom van het schema naar week 2 (omvang) en week 3 (weerstand/intensiteit).");
+        const v = id => document.getElementById(id).value;
+        if (v("r3b-1") !== "wu" || v("r3b-2") !== "kern" || v("r3b-3") !== "cd") {
+            errors.push("3B: Een training bestaat uit warming-up (opwarmen & activeren), kern (de eigenlijke trainingsprikkel) en cooling-down & evaluatie (afbouwen en logboek).");
+        }
+        if (v("r3c-1") !== "mado") errors.push("3C-1: Kies dagen met 48–72 uur herstel ertussen en zonder zware training vlak voor de wedstrijd.");
+        if (v("r3c-2") !== "48") errors.push("3C-2: Na een zware explosieve training heeft het lichaam ongeveer 2–3 dagen nodig om te herstellen en te supercompenseren.");
+        if (v("r3c-3") !== "vergelijk") errors.push("3C-3: Je meet aan het begin en eind met dezelfde test om eerlijk te kunnen vergelijken en je SMART-doel te evalueren.");
 
-        const fb = document.getElementById("feedback-3");
-        if (errors.length > 0) {
-            addMistake();
-            fb.className = "feedback error";
-            fb.innerHTML = "<strong>Controleer je antwoorden over het voorbeeldschema:</strong><ul>" + errors.map(e => `<li>${e}</li>`).join("") + "</ul>";
-            fb.classList.remove("hidden");
+        const tb1 = parseNum("r3d-1");
+        const tb2 = parseNum("r3d-2");
+        if (isNaN(tb1) || Math.abs(tb1 - 12.8) > 0.05) errors.push("3D-a: Reken opnieuw: 4 × 4 × 0,80 = ?");
+        if (isNaN(tb2) || Math.abs(tb2 - 17) > 0.05) errors.push("3D-b: Reken opnieuw: 4 × 5 × 0,85 = ?");
+        if (v("r3d-3") !== "fout") errors.push("3D-c: Een sprong van TB 9,6 naar 34,2 is meer dan 3× zo zwaar. Is dat nog een <em>geleidelijke</em> overload?");
+
+        showFeedback(3, errors, "Controleer je trainingsplan-kennis:",
+            "✅ Sterk! Je weet hoe een trainingsplan is opgebouwd. Nu ga je in het Supercompensatie-lab zien wat er in het lichaam gebeurt...",
+            () => goToRound(4));
+    }
+
+    /* =========================================================
+       SIMULATIEMODEL (vereenvoudigd fitness-vermoeidheidsmodel)
+       - Elke training geeft een prikkel én vermoeidheid.
+       - Prikkel boven de drempel → aanpassing (supercompensatie), die
+         in een paar dagen zichtbaar wordt.
+       - Drempel stijgt naarmate de sporter sterker wordt → overload nodig.
+       - Trainen terwijl je nog vermoeid bent → minder (of negatief) effect
+         en opbouw van chronische vermoeidheid → overtraining.
+       - Zonder nieuwe prikkel zakt de aanpassing langzaam weg (reversibiliteit).
+       Uitkomst: verschil in stahoogte (cm) t.o.v. de beginmeting (2,82 m).
+       ========================================================= */
+    const MODEL = {
+        thr0: 6, thrK: 1.1,          // prikkeldrempel en stijging met fitheid
+        gainK: 0.16, effMax: 9,      // omzetting prikkel → cm winst
+        tol: 16, tolGrow: 2.5, tolK: 0.8, // belastbaarheid per training groeit mee met fitheid (te zwaar = schade)
+        lag: 2,                       // aanpassing (supercompensatie) begint pas na ± 2 dagen herstel
+        bThr: 10, bK: 0.6, bDec: 0.8, fB: 0.4, // zware trainingen: extra, langzaam herstellende vermoeidheid
+        penMax: 10,                   // maximaal prestatieverlies door vermoeidheid (cm)
+        warnF: 22,                    // grens voor oranje status (overreaching)
+        real: 0.35,                  // deel van de aanpassing dat per dag zichtbaar wordt
+        aDec: 0.5, chDec: 0.88,      // herstel acute / chronische vermoeidheid per dag
+        cDec: 0.983,                 // reversibiliteit per dag
+        fA: 0.18, fCh: 0.07,         // invloed vermoeidheid op prestatie
+        chTrig: 12, chK: 0.35,        // trainen op vermoeid lichaam → chronische vermoeidheid
+        qMax: 22, qMin: -0.25, cMin: -2.5
+    };
+
+    const LOADS = {
+        licht:   { label: "Licht — 2×4 | 70% 1RM",                 tb: 5.6,   stim: 5.6 },
+        basis:   { label: "Basis — 3×4 | 80% 1RM",                 tb: 9.6,   stim: 9.6 },
+        omvang:  { label: "Omvang — 4×4 | 80% 1RM",                tb: 12.8,  stim: 12.8 },
+        intens:  { label: "Intensief — 4×5 | 85% 1RM",             tb: 17,    stim: 17 },
+        top:     { label: "Piek — 5×5 | 85% 1RM",                  tb: 21.25, stim: 21.25 },
+        taper:   { label: "Taper — 3×3 | 85% 1RM",                 tb: 7.65,  stim: 7.65 },
+        zwaar:   { label: "Zeer zwaar — 5×6 | 90% 1RM",            tb: 27,    stim: 27 },
+        extreem: { label: "Extreem — 6×6 | 95% 1RM (uitputting)",  tb: 34.2,  stim: 34.2 },
+        // alleen in Ronde 6
+        kuv:     { label: "Krachtuithouding — 5×15 | 40% 1RM",     tb: 30,    stim: 4,  fat: 14 },
+        max1:    { label: "1×1 | 100% 1RM",                        tb: 1,     stim: 1 }
+    };
+
+    const PATTERN = { 0: [], 1: [0], 2: [0, 3], 3: [0, 2, 4], 4: [0, 1, 3, 4], 5: [0, 1, 2, 3, 4], 6: [0, 1, 2, 3, 4, 5] };
+    const DAYNAMES = ["ma", "di", "wo", "do", "vr", "za", "zo"];
+    const TEST_DAY = 4 * 7 + 3; // donderdag week 5
+
+    // sessions: array van {fat, stim, key} of null per dag
+    function runModel(sessions) {
+        const M = MODEL;
+        let A = 0, B = 0, Ch = 0, C = 0, Pn = 0;
+        const queue = {};
+        const out = [];
+        sessions.forEach((s, day) => {
+            const fb = A + B + Ch;
+            let q = 1;
+            if (s) {
+                const thr = M.thr0 + M.thrK * Math.max(0, C);
+                const eff = Math.min(M.effMax, Math.max(0, s.stim - thr));
+                const over = Math.max(0, s.fat - (M.tol + M.tolGrow * Math.max(0, C)));
+                q = Math.max(M.qMin, 1 - fb / M.qMax - over * 0.08);
+                if (over > 0) Ch += over * M.tolK;
+                let g = eff * M.gainK * q;
+                if (q < 0 && eff === 0) g += M.qMin * 0.5;
+                queue[day + M.lag] = (queue[day + M.lag] || 0) + g;
+                if (fb > M.chTrig) Ch += M.chK * s.fat;
+                A += s.fat;
+                B += M.bK * Math.max(0, s.fat - M.bThr);
+            }
+            Pn += queue[day] || 0;
+            const r = Pn > 0 ? Pn * M.real : Pn;
+            C += r; Pn -= r;
+            A *= M.aDec; B *= M.bDec; Ch *= M.chDec; C *= M.cDec;
+            C = Math.max(M.cMin, C);
+            const rawPen = M.fA * A + M.fB * B + M.fCh * Ch;
+            const perf = C - M.penMax * (1 - Math.exp(-rawPen / M.penMax)); // vermoeidheid drukt de prestatie (met een maximum)
+            out.push({ day, session: s, perf, fatigue: A + B + Ch, chronic: Ch, status: statusOf(A + B + Ch, Ch) });
+        });
+        return out;
+    }
+
+    function statusOf(F, Ch) {
+        if (Ch >= 12) return "bad";
+        if (Ch > 0.5 || F >= MODEL.warnF) return "warn";
+        return "ok";
+    }
+
+    const STATUS = {
+        ok:   { label: "Hersteld / normaal moe", icon: "✅", cls: "status-ok",   color: "#16a34a" },
+        warn: { label: "Overreaching (let op!)", icon: "⚠️", cls: "status-warn", color: "#d97706" },
+        bad:  { label: "Overtraind",             icon: "🚨", cls: "status-bad",  color: "#dc2626" }
+    };
+    const STATUS_RANK = { ok: 0, warn: 1, bad: 2 };
+
+    function sessionFor(key) {
+        const L = LOADS[key];
+        if (!L) return null;
+        return { key, stim: L.stim, fat: L.fat !== undefined ? L.fat : L.tb, tb: L.tb };
+    }
+
+    // weeks: [{freq, key}] × 5  → dagen 0 t/m TEST_DAY
+    function simulateWeeks(weeks) {
+        const sessions = [];
+        for (let w = 0; w < 5; w++) {
+            const pat = PATTERN[weeks[w].freq] || [];
+            for (let d = 0; d < 7; d++) {
+                const dayIdx = w * 7 + d;
+                if (dayIdx > TEST_DAY) break;
+                const train = pat.includes(d) && dayIdx < TEST_DAY && weeks[w].key;
+                sessions.push(train ? sessionFor(weeks[w].key) : null);
+            }
+        }
+        return runModel(sessions);
+    }
+
+    function fmtM(cmRel) {
+        // afgerond naar beneden op hele cm: 285,9 cm telt nog niet als 2,86 m
+        return (Math.floor(282 + cmRel + 1e-9) / 100).toFixed(2).replace(".", ",") + " m";
+    }
+    function fmtCm(cmRel) {
+        const t = Math.trunc(cmRel * 10 + (cmRel >= 0 ? 1e-9 : -1e-9)) / 10;
+        const v = t.toFixed(1).replace(".", ",");
+        return (cmRel >= 0 ? "+" : "") + v + " cm";
+    }
+    function fmt1(x) {
+        return (Math.round(x * 100) / 100).toString().replace(".", ",");
+    }
+
+    /* ---------- Grafiek (SVG) ---------- */
+    function renderChart(container, days, opts) {
+        opts = opts || {};
+        const n = days.length;
+        const W = 900, H = 400, padL = 58, padR = 18;
+        const pT0 = 34, pT1 = 248, pB0 = 292, pB1 = 366;
+        const step = (W - padL - padR) / n;
+        const x = i => padL + (i + 0.5) * step;
+
+        const perfVals = days.map(d => d.perf);
+        let yMin = Math.min(-1, Math.floor(Math.min(...perfVals)));
+        let yMax = Math.max(opts.goal ? 5 : 3, Math.ceil(Math.max(...perfVals) + 0.5));
+        const range = yMax - yMin;
+        const tick = range > 14 ? 3 : range > 8 ? 2 : 1;
+        yMin = Math.floor(yMin / tick) * tick;
+        const y = v => pT1 - (v - yMin) / (yMax - yMin) * (pT1 - pT0);
+
+        const maxF = Math.max(20, ...days.map(d => d.fatigue));
+        const yF = f => pB1 - (f / maxF) * (pB1 - pB0);
+
+        let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${opts.aria || "Simulatie van stahoogte en vermoeidheid per dag"}" font-family="Segoe UI, system-ui, sans-serif">`;
+
+        // gridlijnen + y-labels prestatie
+        for (let v = yMin; v <= yMax + 0.001; v += tick) {
+            svg += `<line x1="${padL}" x2="${W - padR}" y1="${y(v)}" y2="${y(v)}" stroke="#e2e8f0" stroke-width="1"/>`;
+            svg += `<text x="${padL - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#64748b">${((282 + v) / 100).toFixed(2).replace(".", ",")}</text>`;
+        }
+        svg += `<text x="${padL}" y="16" font-size="12" font-weight="700" fill="#1e293b">Stahoogte bloksprong (m)</text>`;
+
+        // weekscheiding
+        for (let w = 0; w * 7 < n; w++) {
+            const xs = padL + w * 7 * step;
+            if (w > 0) svg += `<line x1="${xs}" x2="${xs}" y1="${pT0}" y2="${pB1}" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="2 3"/>`;
+            svg += `<text x="${xs + 4}" y="${pT0 + 12}" font-size="11" fill="#64748b">Week ${w + 1}</text>`;
+        }
+
+        // beginniveau & doel
+        svg += `<line x1="${padL}" x2="${W - padR}" y1="${y(0)}" y2="${y(0)}" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4"/>`;
+        svg += `<text x="${W - padR - 4}" y="${y(0) + 15}" text-anchor="end" font-size="11" fill="#64748b">Beginmeting 2,82 m</text>`;
+        if (opts.goal) {
+            svg += `<line x1="${padL}" x2="${W - padR}" y1="${y(4)}" y2="${y(4)}" stroke="#b45309" stroke-width="2" stroke-dasharray="6 4"/>`;
+            svg += `<text x="${W - padR - 4}" y="${y(4) - 6}" text-anchor="end" font-size="11" font-weight="600" fill="#92400e">Doel 2,86 m</text>`;
+        }
+
+        // prestatielijn
+        const pts = days.map((d, i) => `${x(i).toFixed(1)},${y(d.perf).toFixed(1)}`);
+        svg += `<polyline points="${pts.join(" ")}" fill="none" stroke="#1e3a8a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+
+        // trainingsmarkers
+        days.forEach((d, i) => {
+            if (d.session) {
+                svg += `<circle cx="${x(i)}" cy="${y(d.perf)}" r="5" fill="#ffffff" stroke="#1e3a8a" stroke-width="2"/>`;
+            }
+        });
+
+        // eindtest
+        if (opts.testDay !== undefined && opts.testDay < n) {
+            const td = days[opts.testDay];
+            const cx = x(opts.testDay), cy = y(td.perf);
+            svg += `<rect x="${cx - 6}" y="${cy - 6}" width="12" height="12" transform="rotate(45 ${cx} ${cy})" fill="#f59e0b" stroke="#ffffff" stroke-width="2"/>`;
+            svg += `<text x="${cx - 10}" y="${cy - 12}" text-anchor="end" font-size="12" font-weight="700" fill="#1e293b">Eindtest: ${fmtM(td.perf)}</text>`;
+        }
+
+        // vermoeidheidspaneel
+        svg += `<text x="${padL}" y="${pB0 - 10}" font-size="12" font-weight="700" fill="#1e293b">Vermoeidheid</text>`;
+        svg += `<line x1="${padL}" x2="${W - padR}" y1="${pB1}" y2="${pB1}" stroke="#94a3b8" stroke-width="1"/>`;
+        days.forEach((d, i) => {
+            const h = Math.max(1, pB1 - yF(d.fatigue));
+            const bw = Math.max(2, step - 2);
+            svg += `<rect x="${x(i) - bw / 2}" y="${pB1 - h}" width="${bw}" height="${h}" rx="2" fill="${STATUS[d.status].color}"/>`;
+        });
+
+        // x-as labels
+        days.forEach((d, i) => {
+            if (n <= 22 || i % 7 === 0 || i === opts.testDay) {
+                svg += `<text x="${x(i)}" y="${pB1 + 16}" text-anchor="middle" font-size="10" fill="#64748b">${DAYNAMES[i % 7]}</text>`;
+            }
+        });
+        svg += `<text x="${W - padR}" y="${H - 2}" text-anchor="end" font-size="10" fill="#64748b">dag →</text>`;
+
+        // hover-laag
+        svg += `<line class="crosshair" x1="0" x2="0" y1="${pT0}" y2="${pB1}" stroke="#1e293b" stroke-width="1" opacity="0"/>`;
+        days.forEach((d, i) => {
+            svg += `<rect class="hit" data-i="${i}" x="${padL + i * step}" y="${pT0}" width="${step}" height="${pB1 - pT0}" fill="transparent"/>`;
+        });
+        svg += `</svg>`;
+
+        const legend = `<div class="chart-legend">
+            <span><i class="swatch-line"></i> Stahoogte</span>
+            <span><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="#fff" stroke="#1e3a8a" stroke-width="2"/></svg> Trainingsdag</span>
+            <span><i class="swatch-dash"></i> Beginniveau</span>
+            ${opts.goal ? '<span><i class="swatch-goal"></i> Doel</span>' : ''}
+            ${opts.testDay !== undefined ? '<span><svg width="14" height="14"><rect x="3" y="3" width="8" height="8" transform="rotate(45 7 7)" fill="#f59e0b"/></svg> Eindtest</span>' : ''}
+            <span><i class="swatch" style="background:#16a34a"></i> ✅ Hersteld</span>
+            <span><i class="swatch" style="background:#d97706"></i> ⚠️ Overreaching</span>
+            <span><i class="swatch" style="background:#dc2626"></i> 🚨 Overtraind</span>
+        </div>`;
+
+        container.innerHTML = `<div class="chart-wrap">
+            ${opts.title ? `<p class="chart-title">${opts.title}</p>` : ""}
+            ${opts.sub ? `<p class="chart-sub">${opts.sub}</p>` : ""}
+            ${svg}${legend}
+            <div class="chart-tooltip hidden"></div>
+        </div>`;
+
+        // interactie
+        const wrap = container.querySelector(".chart-wrap");
+        const svgEl = wrap.querySelector("svg");
+        const tip = wrap.querySelector(".chart-tooltip");
+        const cross = svgEl.querySelector(".crosshair");
+        svgEl.querySelectorAll(".hit").forEach(r => {
+            r.addEventListener("mouseenter", () => {
+                const i = +r.dataset.i;
+                const d = days[i];
+                const st = STATUS[d.status];
+                cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("opacity", "0.35");
+                const week = Math.floor(i / 7) + 1;
+                const training = d.session ? `Training: ${LOADS[d.session.key].label} (TB ${fmt1(d.session.tb)})` : (i === opts.testDay ? "🏁 Eindtest bloksprong" : "Rustdag");
+                tip.innerHTML = `<strong>Week ${week}, ${DAYNAMES[i % 7]} (dag ${i + 1})</strong><br>${training}<br>Stahoogte: <strong>${fmtM(d.perf)}</strong> (${fmtCm(d.perf)})<br>Vermoeidheid: ${fmt1(d.fatigue)} — ${st.icon} ${st.label}`;
+                tip.classList.remove("hidden");
+                const wrapRect = wrap.getBoundingClientRect();
+                const svgRect = svgEl.getBoundingClientRect();
+                const scale = svgRect.width / W;
+                let left = svgRect.left - wrapRect.left + x(i) * scale + 12;
+                if (left + tip.offsetWidth > wrapRect.width - 8) left = left - tip.offsetWidth - 24;
+                tip.style.left = Math.max(4, left) + "px";
+                tip.style.top = (svgRect.top - wrapRect.top + pT0 * scale + 10) + "px";
+            });
+        });
+        svgEl.addEventListener("mouseleave", () => {
+            tip.classList.add("hidden");
+            cross.setAttribute("opacity", "0");
+        });
+    }
+
+    function weekSummaryTable(days, weeks) {
+        let rows = "";
+        for (let w = 0; w < 5; w++) {
+            const slice = days.slice(w * 7, Math.min(days.length, w * 7 + 7));
+            if (!slice.length) continue;
+            const sessions = slice.filter(d => d.session);
+            const tbTot = sessions.reduce((s, d) => s + d.session.tb, 0);
+            const worst = slice.reduce((acc, d) => STATUS_RANK[d.status] > STATUS_RANK[acc] ? d.status : acc, "ok");
+            const last = slice[slice.length - 1];
+            const st = STATUS[worst];
+            const loadLabel = sessions.length ? LOADS[sessions[0].session.key].label : "—";
+            rows += `<tr><td><strong>Week ${w + 1}</strong></td><td>${sessions.length}×</td><td>${loadLabel}</td><td>${fmt1(tbTot)}</td><td>${fmtM(last.perf)} (${fmtCm(last.perf)})${w === 4 ? " <em>eindtest</em>" : ""}</td><td><span class="status-pill ${st.cls}">${st.icon} ${st.label}</span></td></tr>`;
+        }
+        return `<div style="overflow-x:auto;"><table class="small-table"><thead><tr><th>Week</th><th>Trainingen</th><th>Belasting per training</th><th>TB totaal week</th><th>Stahoogte eind van de week</th><th>Zwaarste status</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    }
+
+    function analyseRun(days, weeks) {
+        const test = days[TEST_DAY];
+        const firstBad = days.find(d => d.status === "bad");
+        const firstWarn = days.find(d => d.status === "warn");
+        const weekOf = d => Math.floor(d.day / 7) + 1;
+        const tips = [];
+        const goal = test.perf >= 4;
+
+        if (firstBad) {
+            tips.push(`🚨 <strong>Overtraind vanaf week ${weekOf(firstBad)}.</strong> De volgende training kwam steeds in de vermoeidheidsfase. De vermoeidheid stapelde zich op en het lichaam kon niet meer supercompenseren: de stahoogte <em>daalt</em> terwijl ze harder traint. In het echt: grote kans op blessures, slecht slapen en motivatieverlies. Oplossing: minder vaak, minder zwaar en meer rustdagen.`);
+        } else if (firstWarn) {
+            tips.push(`⚠️ <strong>Overreaching in week ${weekOf(firstWarn)}.</strong> De belasting was (te) groot of de rust te kort. Ze herstelt nog net niet volledig: de winst wordt kleiner en het blessurerisico groter.`);
+        }
+        const freqs = weeks.map(w => (w.key ? w.freq : 0));
+        const lowWeeks = freqs.map((f, i) => (f < 2 ? i + 1 : null)).filter(Boolean);
+        if (lowWeeks.length) {
+            tips.push(`📉 In week ${lowWeeks.join(", ")} traint ze minder dan 2× per week. Tussen de prikkels zakt het effect weer weg (reversibiliteit), waardoor de winst zich nauwelijks opstapelt.`);
+        }
+        const keys = weeks.map(w => w.key).filter(Boolean);
+        if (keys.length && keys.every(k => LOADS[k].stim <= 6)) {
+            tips.push("🪶 De prikkel is te licht: hij komt niet boven de prikkeldrempel. Het lichaam hoeft zich niet aan te passen → geen vooruitgang.");
+        } else if (keys.length === 5 && keys.every(k => k === keys[0]) && !firstBad) {
+            tips.push("➖ <strong>Geen overload:</strong> 5 weken dezelfde belasting. In het begin werkt het, maar het lichaam went eraan: de winst vlakt af. Verhoog de belasting geleidelijk per week.");
+        }
+        if (keys.includes("kuv")) {
+            tips.push("🎯 Krachtuithoudingsvermogen (5×15 op 40%) is niet specifiek voor een explosieve bloksprong (Wet van de Specificiteit): die week levert vooral vermoeidheid op en weinig sprongkracht.");
+        }
+        const w5 = weeks[4];
+        if (!firstBad && w5.key && w5.freq > 0 && LOADS[w5.key].tb > 10) {
+            tips.push("😓 Ze start de eindtest nog vermoeid door zware trainingen vlak ervoor. Met <strong>taperen</strong> in week 5 verdwijnt die vermoeidheid en meet je haar échte niveau.");
+        }
+        if (goal && !firstWarn && !firstBad && !lowWeeks.length) {
+            tips.unshift("✅ <strong>Doel gehaald!</strong> Geleidelijke overload, genoeg herstel tussen de trainingen en een taperweek: de supercompensaties stapelen zich netjes op.");
+        } else if (goal) {
+            tips.unshift("🎯 Het doel is gehaald, maar bekijk de opmerkingen hieronder: is dit plan ook veilig en verantwoord?");
         } else {
-            fb.className = "feedback success";
-            fb.innerHTML = "✅ Helder geanalyseerd! Nu ga je zelf het 4-weken schema bouwen in Ronde 4...";
-            fb.classList.remove("hidden");
-            setTimeout(() => {
-                updateHeader("Ronde 4 / 4", 85);
-                showSection(4);
-            }, 1300);
+            tips.unshift(`❌ <strong>Doel niet gehaald</strong> (${fmtCm(test.perf)} bij de eindtest, doel: +4,0 cm → 2,86 m).`);
+        }
+        return { test, goal, firstBad, firstWarn, lowWeeks, tips };
+    }
+
+    function resultBlock(days, weeks, analysis) {
+        const worst = days.reduce((acc, d) => STATUS_RANK[d.status] > STATUS_RANK[acc] ? d.status : acc, "ok");
+        const st = STATUS[worst];
+        const best = Math.max(...days.map(d => d.perf));
+        return `<div class="stat-tiles">
+                <div class="stat-tile"><div class="label">Eindtest (do week 5)</div><div class="value">${fmtM(analysis.test.perf)}</div><div class="label">${fmtCm(analysis.test.perf)} t.o.v. begin</div></div>
+                <div class="stat-tile"><div class="label">SMART-doel (2,86 m)</div><div class="value">${analysis.goal ? "✅ Gehaald" : "❌ Niet gehaald"}</div></div>
+                <div class="stat-tile"><div class="label">Hoogste stahoogte in 5 weken</div><div class="value">${fmtM(best)}</div></div>
+                <div class="stat-tile"><div class="label">Zwaarste vermoeidheidsstatus</div><div class="value" style="font-size:1rem; margin-top:0.35rem;"><span class="status-pill ${st.cls}">${st.icon} ${st.label}</span></div></div>
+            </div>
+            <div class="coach-box"><strong>🗣️ Analyse van de coach:</strong><ul>${analysis.tips.map(t => `<li>${t}</li>`).join("")}</ul></div>
+            ${weekSummaryTable(days, weeks)}`;
+    }
+
+    /* =========================================================
+       RONDE 4: SUPERCOMPENSATIE-LAB
+       ========================================================= */
+    const expATried = new Set();
+    const missions = { m1: false, m2: false, m3: false };
+
+    function runExperimentA(iv) {
+        const sessions = [];
+        for (let d = 0; d < 21; d++) sessions.push(d % iv === 0 ? sessionFor("omvang") : null);
+        const days = runModel(sessions);
+        expATried.add(iv);
+        document.querySelectorAll(".btn-choice").forEach(b => b.classList.toggle("active", +b.dataset.iv === iv));
+
+        const titles = { 1: "Elke dag zwaar trainen", 3: "Om de 3 dagen trainen", 7: "1× per week trainen" };
+        renderChart(document.getElementById("expA-chart"), days, {
+            title: `Experiment A — ${titles[iv]} (4×4 op 80% 1RM, 3 weken)`,
+            sub: "Gesimuleerde sporter. Beweeg met je muis over de grafiek voor de waarden per dag.",
+            aria: "Stahoogte en vermoeidheid per dag bij " + titles[iv]
+        });
+
+        const end = days[days.length - 1];
+        const texts = {
+            1: `🚨 <strong>Te weinig herstel!</strong> Elke nieuwe training valt in de <em>vermoeidheidsfase</em> van de vorige. De vermoeidheid stapelt zich op (oranje → rood) en de stahoogte zakt steeds verder: na 3 weken ${fmtM(end.perf)} (${fmtCm(end.perf)}). Dit is <strong>overtraining</strong>: harder werken, slechter presteren.`,
+            3: `✅ <strong>Goede timing!</strong> Elke nieuwe training valt in de <em>supercompensatiefase</em>: het lichaam is net hersteld en zit boven het oude niveau. Zo stapelen de winsten zich op als een trap: na 3 weken ${fmtM(end.perf)} (${fmtCm(end.perf)}). Zie je ook het kleine dipje direct na elke training (fase 1)?`,
+            7: `📉 <strong>Te lang gewacht!</strong> De supercompensatie zakt alweer weg (fase 4, reversibiliteit) voordat de nieuwe prikkel komt. Er is wel wat vooruitgang, maar veel minder: na 3 weken ${fmtM(end.perf)} (${fmtCm(end.perf)}). Daarom train je minimaal 2× per week.`
+        };
+        document.getElementById("expA-feedback").innerHTML = `<div class="coach-box">${texts[iv]}</div>`;
+        updateMissions();
+    }
+
+    const SIM_OPTIONS = ["licht", "basis", "omvang", "intens", "top", "taper", "zwaar", "extreem"];
+
+    function initSimControls() {
+        const wrap = document.getElementById("sim-controls");
+        wrap.innerHTML = "";
+        for (let w = 1; w <= 5; w++) {
+            let freqOpts = "";
+            for (let f = 0; f <= 6; f++) freqOpts += `<option value="${f}" ${f === 2 ? "selected" : ""}>${f === 0 ? "0× (rustweek)" : f + "× per week"}</option>`;
+            let loadOpts = `<option value="">-- kies --</option>`;
+            SIM_OPTIONS.forEach(k => loadOpts += `<option value="${k}">${LOADS[k].label} (TB ${fmt1(LOADS[k].tb)})</option>`);
+            const div = document.createElement("div");
+            div.className = "sim-week";
+            div.innerHTML = `<strong>Week ${w}</strong>${w === 5 ? ' <span style="font-size:0.75rem; color:var(--text-muted);">(do = eindtest)</span>' : ''}
+                <label for="sim-f${w}">Frequentie</label><select id="sim-f${w}">${freqOpts}</select>
+                <label for="sim-l${w}">Belasting per training</label><select id="sim-l${w}">${loadOpts}</select>`;
+            wrap.appendChild(div);
         }
     }
 
-    function checkRound4() {
-        const method = document.getElementById("r4-method").value;
-        const checkedEx = Array.from(document.querySelectorAll('input[name="r4-ex"]:checked')).map(cb => cb.value);
-        const w1 = document.getElementById("r4-w1").value;
-        const w2 = document.getElementById("r4-w2").value;
-        const w3 = document.getElementById("r4-w3").value;
-        const w4 = document.getElementById("r4-w4").value;
-        const explain = document.getElementById("r4-explain").value.trim();
+    function presetSim(type) {
+        for (let w = 1; w <= 5; w++) {
+            const f = document.getElementById("sim-f" + w);
+            const l = document.getElementById("sim-l" + w);
+            if (type === "licht") { f.value = "2"; l.value = "licht"; }
+            if (type === "extreem") { f.value = "5"; l.value = "extreem"; }
+            if (type === "leeg") { f.value = "2"; l.value = ""; }
+        }
+        if (type === "leeg") document.getElementById("simB-result").innerHTML = "";
+    }
 
+    function readSimWeeks() {
+        const weeks = [];
+        for (let w = 1; w <= 5; w++) {
+            weeks.push({ freq: parseInt(document.getElementById("sim-f" + w).value, 10), key: document.getElementById("sim-l" + w).value });
+        }
+        return weeks;
+    }
+
+    function runSimulatorB() {
+        const weeks = readSimWeeks();
+        const out = document.getElementById("simB-result");
+        const missing = weeks.map((w, i) => (w.freq > 0 && !w.key ? i + 1 : null)).filter(Boolean);
+        if (missing.length) {
+            out.innerHTML = `<div class="feedback error">Kies eerst een belasting voor week ${missing.join(", ")} (of zet de frequentie op 0×).</div>`;
+            return;
+        }
+        const days = simulateWeeks(weeks);
+        const analysis = analyseRun(days, weeks);
+        out.innerHTML = `<div id="simB-chart"></div>` + resultBlock(days, weeks, analysis);
+        renderChart(document.getElementById("simB-chart"), days, {
+            title: "Experiment B — Jouw 5-weken simulatie (volleybalster)",
+            sub: "Gesimuleerde sporter. Beweeg met je muis over de grafiek voor de waarden per dag.",
+            goal: true, testDay: TEST_DAY,
+            aria: "Stahoogte en vermoeidheid per dag over 5 weken"
+        });
+
+        // missies
+        if (analysis.firstBad) missions.m1 = true;
+        const keys = weeks.map(w => w.key);
+        if (keys.every(k => k && k === keys[0]) && weeks.every(w => w.freq >= 2) && !analysis.goal && !analysis.firstBad) missions.m2 = true;
+        if (analysis.goal && weeks.every(w => w.freq >= 2 && w.key) && !analysis.firstBad && !analysis.firstWarn) missions.m3 = true;
+        updateMissions();
+    }
+
+    function updateMissions() {
+        const set = (id, done) => {
+            const li = document.getElementById(id);
+            li.classList.toggle("done", done);
+            li.querySelector(".tick").textContent = done ? "✅" : "☐";
+        };
+        set("mis-A", expATried.size === 3);
+        set("mis-1", missions.m1);
+        set("mis-2", missions.m2);
+        set("mis-3", missions.m3);
+    }
+
+    function checkRound4() {
+        const v = id => document.getElementById(id).value;
+        let errors = [];
+        if (expATried.size < 3) errors.push("Experiment A: probeer alle drie de rustintervallen (elke dag, om de 3 dagen en 1× per week).");
+        if (!missions.m1) errors.push("Missie 1: laat de sporter in de simulator overtraind raken (rode status). Tip: train heel vaak en heel zwaar.");
+        if (!missions.m2) errors.push("Missie 2: kies in alle 5 weken dezelfde belasting (minimaal 2× per week) en laat zien dat het doel dan niet wordt gehaald.");
+        if (!missions.m3) errors.push("Missie 3: haal het doel (≥ 2,86 m) met elke week minimaal 2 trainingen en zonder oranje of rode status. Tip: bouw de TB geleidelijk op en tapeer in week 5.");
+        if (v("r4-q1") !== "moe") errors.push("Vraag 1: Denk aan fase 1 van supercompensatie: wat doet een training direct met je lichaam?");
+        if (v("r4-q2") !== "stapel") errors.push("Vraag 2: Kijk nog eens naar de grafiek bij 'elke dag trainen' in Experiment A.");
+        if (v("r4-q3") !== "overload") errors.push("Vraag 3: Wat gebeurt er met de prikkeldrempel als de sporter sterker wordt? Welke trainingswet hoort daarbij?");
+        if (v("r4-q4") !== "taper") errors.push("Vraag 4: Wat verdwijnt sneller: de vermoeidheid of de opgebouwde aanpassing?");
+        const signs = Array.from(document.querySelectorAll('input[name="r4-sign"]:checked')).map(c => c.value).sort().join(",");
+        if (signs !== ["hartslag", "moe", "prestatie", "slaap"].sort().join(",")) errors.push("Vraag 5: Vink alle échte signalen van overtraining aan (en alleen die). Snel herstel en extra zin horen er niet bij.");
+
+        showFeedback(4, errors, "Het lab is nog niet af:",
+            "✅ Knap onderzocht! Je hebt gezien hoe overload, herstel en overtraining werken. Op naar het voorbeeldschema in Ronde 5...",
+            () => goToRound(5));
+    }
+
+    /* =========================================================
+       RONDE 5: VOORBEELDSCHEMA
+       ========================================================= */
+    function checkRound5() {
+        const v = id => document.getElementById(id).value;
+        let errors = [];
+        if (v("r5-q1") !== "specifiek") errors.push("Vraag 1: Kijk naar de Wet van de Specificiteit — bij acceleratie gaat het om de eerste 10–20 meter.");
+        if (v("r5-q2") !== "atp") errors.push("Vraag 2: Bij maximale snelheid moet het fosfaatsysteem (ATP-CP) volledig herstellen, anders train je uithoudingsvermogen.");
+        if (v("r5-q3") !== "beide") errors.push("Vraag 3: Kijk in de laatste kolom van het schema naar week 2 (omvang), week 3 (weerstand) en week 4 (omvang + weerstand).");
+        if (v("r5-q4") !== "herstel") errors.push("Vraag 4: Denk aan Experiment A in het lab: wat gebeurt er als de tweede training te snel na de eerste komt?");
+        if (v("r5-q5") !== "moe") errors.push("Vraag 5: Denk aan taperen: in welke fase zit de sporter de dag na een zware training?");
+
+        showFeedback(5, errors, "Controleer je antwoorden over het voorbeeldschema:",
+            "✅ Helder geanalyseerd! Nu ga je zelf het 5-weken schema bouwen én testen in Ronde 6...",
+            () => goToRound(6));
+    }
+
+    /* =========================================================
+       RONDE 6: EIGEN SCHEMA
+       ========================================================= */
+    let r6Days = null;
+    let r6Analysis = null;
+
+    function clearR6Sim() {
+        r6Days = null;
+        r6Analysis = null;
+        document.getElementById("r6-sim").innerHTML = "";
+    }
+
+    function readR6Weeks() {
+        const freq = parseInt(document.getElementById("r6-freq").value, 10);
+        const keys = [1, 2, 3, 4, 5].map(w => document.getElementById("r6-w" + w).value);
+        return { freq, keys };
+    }
+
+    function runSimulatorR6() {
+        const { freq, keys } = readR6Weeks();
+        const out = document.getElementById("r6-sim");
+        if (isNaN(freq) || keys.some(k => !k)) {
+            out.innerHTML = `<div class="feedback error">Kies eerst de frequentie (stap 3) en de belasting voor alle 5 weken.</div>`;
+            return;
+        }
+        const weeks = keys.map(k => ({ freq, key: k }));
+        r6Days = simulateWeeks(weeks);
+        r6Analysis = analyseRun(r6Days, weeks);
+        out.innerHTML = `<div id="r6-chart"></div>` + resultBlock(r6Days, weeks, r6Analysis);
+        renderChart(document.getElementById("r6-chart"), r6Days, {
+            title: "Simulatie van jouw schema",
+            sub: "Gesimuleerde sporter. Beweeg met je muis over de grafiek voor de waarden per dag.",
+            goal: true, testDay: TEST_DAY,
+            aria: "Stahoogte en vermoeidheid per dag voor jouw schema"
+        });
+    }
+
+    function checkRound6() {
+        const method = document.getElementById("r6-method").value;
+        const checkedEx = Array.from(document.querySelectorAll('input[name="r6-ex"]:checked')).map(cb => cb.value);
+        const { freq, keys } = readR6Weeks();
+        const wu = document.getElementById("r6-wu").value;
+        const explain = document.getElementById("r6-explain").value.trim();
         let errors = [];
 
         if (method !== "explosief") {
             errors.push("Stap 1: Voor een bloksprong (eenmalig zo hoog/snel mogelijk springen) kies je voor <strong>Explosieve kracht</strong>.");
         }
-
         const validEx = checkedEx.length === 2 && checkedEx.includes("boxjump") && checkedEx.includes("squatjump");
         if (!validEx) {
             errors.push("Stap 2: Kies precies 2 specifieke sprongoefeningen die lijken op de bloksprong (<em>Countermovement Box Jumps</em> en <em>Trap Bar / Squat Jumps</em>).");
         }
-
-        if (w1 !== "goed" || w2 !== "goed" || w3 !== "goed" || w4 !== "goed") {
-            errors.push("Stap 3: Controleer je 4-weken opbouw. Zorg voor een logische opbouw: eerst techniek (80%), dan omvang (+1 set), dan intensiteit (85% 1RM) en in week 4 taperen voor de eindtest.");
+        if (freq !== 2) {
+            errors.push("Stap 3: Kies een frequentie die past bij het SMART-doel (minimaal 2× per week) en die genoeg herstel geeft naast de teamtrainingen.");
+        }
+        if (wu !== "dynamisch") {
+            errors.push("Stap 4: Voor explosieve training warm je dynamisch op en bouw je de sprongen op. Lang statisch rekken vóór explosief werk kan je sprongkracht juist verlagen.");
+        }
+        const correct = ["basis", "omvang", "intens", "top", "taper"];
+        if (keys.some((k, i) => k !== correct[i])) {
+            errors.push("Stap 5: Controleer je 5-weken opbouw: basis (80%) → omvang (+1 set) → intensiteit (85%) → piekbelasting (+1 set) → taperen voor de eindtest. Gebruik de simulator om te zien wat er misgaat!");
+        }
+        if (!r6Days) {
+            errors.push("Test je schema eerst in de simulator (knop <em>Test mijn schema in de simulator</em>).");
+        } else if (!r6Analysis.goal || r6Analysis.firstWarn || r6Analysis.firstBad) {
+            errors.push("Simulator: met dit schema haalt de sporter het doel niet veilig. Pas je schema aan en test opnieuw.");
         }
 
-        const lowerExplain = explain.toLowerCase();
-        const hasVolumeConcept = lowerExplain.includes("set") || lowerExplain.includes("omvang") || lowerExplain.includes("herhaling");
-        const hasIntensityConcept = lowerExplain.includes("85") || lowerExplain.includes("gewicht") || lowerExplain.includes("intensiteit") || lowerExplain.includes("zwaarder") || lowerExplain.includes("1rm");
-
-        if (explain.length < 20 || !hasVolumeConcept || !hasIntensityConcept) {
-            errors.push("Stap 4: Licht in je onderbouwing duidelijk toe dat zowel de <strong>omvang</strong> (sets/herhalingen) als de <strong>intensiteit</strong> (gewicht / % 1RM) omhoog gaat.");
+        const low = explain.toLowerCase();
+        const hasVolume = low.includes("set") || low.includes("omvang") || low.includes("herhaling") || low.includes("reps");
+        const hasIntensity = low.includes("85") || low.includes("gewicht") || low.includes("intensiteit") || low.includes("zwaarder") || low.includes("1rm") || low.includes("%");
+        const hasTaper = low.includes("taper") || low.includes("vermoeid") || low.includes("herstel") || low.includes("fris") || low.includes("supercompensatie") || low.includes("minder");
+        if (explain.length < 40 || !hasVolume || !hasIntensity || !hasTaper) {
+            errors.push("Stap 6: Licht in je onderbouwing toe dat zowel de <strong>omvang</strong> (sets/herhalingen) als de <strong>intensiteit</strong> (gewicht / % 1RM) omhoog gaat, én waarom je in week 5 <strong>tapert</strong> (vermoeidheid/herstel/supercompensatie).");
         }
 
-        const fb = document.getElementById("feedback-4");
-        if (errors.length > 0) {
-            addMistake();
-            fb.className = "feedback error";
-            fb.innerHTML = "<strong>Verbeter nog even de volgende onderdelen van je schema:</strong><ul>" + errors.map(e => `<li>${e}</li>`).join("") + "</ul>";
-            fb.classList.remove("hidden");
-        } else {
-            fb.className = "feedback success";
-            fb.innerHTML = "✅ Gefeliciteerd! Je hele trainingsplan klopt. Je certificaat wordt opgesteld...";
-            fb.classList.remove("hidden");
-
-            const now = new Date();
-            const formattedDate = now.toLocaleDateString('nl-NL', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' om ' + now.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
-
-            document.getElementById("cert-name").textContent = studentName;
-            document.getElementById("cert-date").textContent = formattedDate;
-            document.getElementById("cert-mistakes").textContent = mistakes;
-            document.getElementById("cert-explain").textContent = explain;
-
-            setTimeout(() => {
+        showFeedback(6, errors, "Verbeter nog even de volgende onderdelen van je schema:",
+            "✅ Gefeliciteerd! Je hele trainingsplan klopt én werkt in de simulator. Je certificaat wordt opgesteld...",
+            () => {
+                fillCertificate(explain);
                 updateHeader("Voltooid!", 100);
-                showSection(5);
-            }, 1300);
-        }
+                showSection(7);
+            });
+    }
+
+    function fillCertificate(explain) {
+        const now = new Date();
+        const formattedDate = now.toLocaleDateString('nl-NL', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' om ' + now.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
+        document.getElementById("cert-name").textContent = studentName;
+        document.getElementById("cert-date").textContent = formattedDate;
+        document.getElementById("cert-mistakes").textContent = mistakes;
+        document.getElementById("cert-explain").textContent = explain;
+
+        const weeks = readR6Weeks().keys.map(k => ({ freq: 2, key: k }));
+        const certSim = document.getElementById("cert-sim");
+        certSim.innerHTML = `<div id="cert-chart"></div><p>Eindtest in de simulator: <strong>${fmtM(r6Analysis.test.perf)}</strong> (${fmtCm(r6Analysis.test.perf)}) — SMART-doel ${r6Analysis.goal ? "<strong>gehaald</strong>" : "niet gehaald"}, zonder overreaching of overtraining.</p>` + weekSummaryTable(r6Days, weeks);
+        renderChart(document.getElementById("cert-chart"), r6Days, {
+            title: "Simulatie: stahoogte en vermoeidheid over 5 weken",
+            sub: "Gesimuleerde sporter (vereenvoudigd rekenmodel).",
+            goal: true, testDay: TEST_DAY
+        });
+
+        document.getElementById("cert-lab").innerHTML =
+            "In het Supercompensatie-lab heeft de student aangetoond dat (1) <strong>elke dag zwaar trainen</strong> leidt tot opstapeling van vermoeidheid en overtraining, (2) <strong>om de 2–3 dagen trainen</strong> de prikkels laat samenvallen met de supercompensatiefase, (3) <strong>1× per week</strong> te weinig is door reversibiliteit, (4) <strong>dezelfde belasting</strong> zonder overload tot stagnatie leidt en (5) een plan met <strong>geleidelijke overload en taperen</strong> het SMART-doel veilig haalt.";
     }
 
     function saveAsPDF() {
