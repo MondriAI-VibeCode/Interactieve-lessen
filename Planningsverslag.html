@@ -221,23 +221,27 @@ function updateH1Progress(){
 }
 
 function fillMatFromLvf(){
- const tot={},velden=new Set();
+ const maxTot={},velden=new Set();
  S.rows.forEach(r=>{
   if(!r.draw||!Array.isArray(r.draw.items))return;
+  const rowCnt={};
   r.draw.items.forEach(it=>{
    if(it.t==="field"&&FD[it.k])velden.add(FD[it.k][0]);
-   else if(STAMPS[it.t]&&!PC[it.t])tot[it.t]=(tot[it.t]||0)+1;
+   else if(STAMPS[it.t]&&!PC[it.t])rowCnt[it.t]=(rowCnt[it.t]||0)+1;
+  });
+  Object.keys(rowCnt).forEach(k=>{
+   if(rowCnt[k]>(maxTot[k]||0))maxTot[k]=rowCnt[k];
   });
  });
- const parts=Object.keys(tot).map(k=>`${tot[k]}× ${STAMPS[k].replace(/^\S+\s/,"")}`);
+ const parts=Object.keys(maxTot).map(k=>`${maxTot[k]}× ${STAMPS[k].replace(/^\S+\s/,"")}`);
  if(!parts.length&&!velden.size){flash("Teken eerst materialen in Hoofdstuk 2 (LVF) om ze hier over te nemen.");return}
- const line=(velden.size?`Veld/opstelling: ${[...velden].join(", ")}\n`:"")+(parts.length?`Benodigd materiaal (uit tekeningen): ${parts.join(", ")}`:"");
+ const line=(velden.size?`Veld/opstelling: ${[...velden].join(", ")}\n`:"")+(parts.length?`Benodigd materiaal (piekgebruik uit tekeningen): ${parts.join(", ")}`:"");
  const el=document.querySelector('[data-s="h"][data-k="mat"]');
  const apply=()=>{
   S.h.mat=line;
   if(el){el.value=line;grow(el)}
   updateH1Progress();save();
-  flash("Materialen uit de LVF-tekeningen ingevuld ✔");
+  flash("Materialen (hoogste aantal gelijktijdig nodig) ingevuld ✔");
  };
  if((S.h.mat||"").trim()&&S.h.mat!==line)dlg("Huidige tekst bij materialen vervangen door het overzicht uit de tekeningen?",null,apply);
  else apply();
@@ -253,7 +257,7 @@ function build(){
     <span class="sec-pill" id="secPill-${si}">0/${fs.length} ingevuld</span>
    </div>
    <div class="${useTwoCol?"g2":"g"}">`+fs.map(([k,l,ty,ph,full])=>{
-    const extraBtn=k==="mat"?`<button type="button" class="mini-btn" onclick="fillMatFromLvf()" title="Tel alle getekende materialen uit Hoofdstuk 2 automatisch op">📥 Neem over uit LVF-tekeningen</button>`:"";
+    const extraBtn=k==="mat"?`<button type="button" class="mini-btn" onclick="fillMatFromLvf()" title="Bepaalt per materiaalsoort het hoogste aantal dat tegelijk in een tekening voorkomt">📥 Neem over uit LVF-tekeningen</button>`:"";
     return `<div class="${full?"span-full":""}"><label><span>${l}</span>${extraBtn}</label>${ty=="t"?`<textarea data-s="h" data-k="${k}" placeholder="${esc(ph||"")}">${esc(S.h[k])}</textarea>`:`<input data-s="h" data-k="${k}" value="${esc(S.h[k])}" placeholder="${esc(ph||"")}">`}</div>`;
    }).join("")+`</div></div>`;
  }).join("");
