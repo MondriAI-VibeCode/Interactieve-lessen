@@ -1200,7 +1200,7 @@ function secs(){return H1.map(([t,,,fs],i)=>({t,rows:[...(i?[]:[["Naam",S.v.naam
 async function exportDocx(onlyLvf=false){
  if(!checkStudentDetails())return;
  if(!window.docx){flash("Word-bibliotheek niet geladen (internet nodig).");return}
- const{Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell,WidthType,ImageRun,PageOrientation,ShadingType,AlignmentType,PageBreak,HeadingLevel,Header}=docx;
+ const{Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell,WidthType,ImageRun,PageOrientation,ShadingType,AlignmentType,PageBreak,HeadingLevel,Header,Footer,PageNumber}=docx;
  const P=(t,o={})=>new Paragraph({alignment:o.c?AlignmentType.CENTER:undefined,spacing:{after:o.a??80},children:String(t??"").split("\n").map((l,i)=>new TextRun({text:l,bold:o.b,size:o.s||22,color:o.col,break:i?1:0}))});
  const HP=(t,lv)=>new Paragraph({heading:lv,children:[new TextRun(t)]});
  const C=(kids,w,sh)=>new TableCell({width:{size:w,type:WidthType.DXA},shading:sh?{type:ShadingType.CLEAR,color:"auto",fill:sh}:undefined,margins:{top:60,bottom:60,left:100,right:100},children:kids});
@@ -1208,6 +1208,9 @@ async function exportDocx(onlyLvf=false){
  const v=S.v;
  const wm=getWatermarkText();
  const docHeader=wm?{default:new Header({children:[new Paragraph({alignment:AlignmentType.RIGHT,children:[new TextRun({text:"© "+wm,size:16,color:"888888",italics:true})]})]})}:undefined;
+ const pnFooter=new Footer({children:[new Paragraph({alignment:AlignmentType.CENTER,children:[new TextRun({children:["Pagina ",PageNumber.CURRENT," van ",PageNumber.TOTAL_PAGES],size:18,color:"666666"})]})]});
+ const footers={default:pnFooter};
+ const coverFooters={default:pnFooter,first:new Footer({children:[new Paragraph("")]})};
  const sumMins=S.rows.reduce((acc,r)=>acc+parseMins(r.tijd),0);
  const cols=[1200,4100,5200,3458];
  const hd=[["Tijd"],["Bewegingsopdracht","Wat ga ik doen?"],["Organisatie","Hoe regel ik het?"],["Aanwijzingen en hulp"]];
@@ -1237,7 +1240,7 @@ async function exportDocx(onlyLvf=false){
    HP("Lesopzet",HeadingLevel.HEADING_2),
    T(cols,tr)
   ];
-  doc=new Document({styles,sections:[{headers:docHeader,properties:{page:{size:{orientation:PageOrientation.LANDSCAPE},margin:{top:567,right:567,bottom:567,left:567}}},children:lvCard}]});
+  doc=new Document({styles,sections:[{headers:docHeader,footers,properties:{page:{size:{orientation:PageOrientation.LANDSCAPE},margin:{top:567,right:567,bottom:567,left:567}}},children:lvCard}]});
  }else{
   const cover=[new Paragraph({alignment:AlignmentType.CENTER,spacing:{after:400},children:[new ImageRun({data:LOGO_BYTES(),type:"png",transformation:{width:260,height:101}})]}),P("Proeve van Bekwaamheid",{b:1,s:40,c:1,a:200}),P("Kerntaak 1 Basis (B1K1)",{b:1,s:32,c:1,a:120}),P("“Aanbieden van een les of training”",{b:1,s:28,c:1,a:120}),P("Planningsverslag",{b:1,s:44,c:1,a:600}),
    ...VOOR.map(([k,l])=>P(l.replace(/\s*\*$/,"")+": "+(v[k]||""),{s:26,a:160})),P("",{a:400}),HP("Inhoud",HeadingLevel.HEADING_2),P("Hoofdstuk 1: Beginsituatie van de doelgroep"),P("Hoofdstuk 2: Lesvoorbereidingsformulier (LVF)"),new Paragraph({children:[new PageBreak()]})];
@@ -1257,7 +1260,7 @@ async function exportDocx(onlyLvf=false){
    ch1.push(P("",{a:60}));
   });
   const lv=[HP("Hoofdstuk 2: Lesvoorbereidingsformulier (LVF)",HeadingLevel.HEADING_1),HP("Lesdoelstelling",HeadingLevel.HEADING_2),P("De SB-deelnemers kunnen "+(S.doel||"")),HP("Lesopzet",HeadingLevel.HEADING_2),T(cols,tr)];
-  doc=new Document({styles,sections:[{headers:docHeader,children:[...cover,...ch1]},{headers:docHeader,properties:{page:{size:{orientation:PageOrientation.LANDSCAPE}}},children:lv}]});
+  doc=new Document({styles,sections:[{headers:docHeader,footers:coverFooters,properties:{titlePage:true},children:[...cover,...ch1]},{headers:docHeader,footers,properties:{page:{size:{orientation:PageOrientation.LANDSCAPE}}},children:lv}]});
  }
  let blob;try{blob=await Packer.toBlob(doc)}catch(e){flash("Word maken mislukt: "+((e&&e.message)||e));return}
  const base=(v.naam||"student").replace(/\W+/g,"_");
