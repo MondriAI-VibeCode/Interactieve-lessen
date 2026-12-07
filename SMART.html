@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactieve Les: SMART-doelen, Trainingswetten & 4-Weken Schema</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #3b82f6;
+            --secondary: #0f766e;
+            --accent: #f59e0b;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --success: #16a34a;
+            --success-bg: #dcfce7;
+            --error: #dc2626;
+            --error-bg: #fee2e2;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 1.5rem 2rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-inner {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .header-title h1 {
+            margin: 0;
+            font-size: 1.4rem;
+        }
+
+        .header-title p {
+            margin: 0.2rem 0 0;
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .stats-bar {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .progress-container {
+            max-width: 1000px;
+            margin: 1rem auto 0;
+            background: rgba(255, 255, 255, 0.25);
+            height: 8px;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--accent);
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        main {
+            max-width: 1000px;
+            margin: 2rem auto;
+            padding: 0 1.5rem 4rem;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+            border: 1px solid var(--border);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        h2 {
+            color: var(--primary);
+            margin-top: 0;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .badge {
+            background: #e0e7ff;
+            color: var(--primary);
+            font-size: 0.8rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            font-weight: 600;
+        }
+
+        .alert-warning {
+            background: #fef3c7;
+            border-left: 4px solid var(--accent);
+            padding: 1rem 1.25rem;
+            border-radius: 6px;
+            margin: 1rem 0;
+            color: #92400e;
+            font-weight: 500;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn:hover {
+            background: #1e40af;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+        }
+
+        .btn-secondary:hover {
+            background: #115e59;
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: #eff6ff;
+        }
+
+        input[type="text"], select, textarea {
+            width: 100%;
+            padding: 0.65rem 0.85rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            margin-top: 0.35rem;
+            background: #fff;
+        }
+
+        input[type="text"]:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+
+        /* Spiekbrief Accordion */
+        details.spiekbrief {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+        }
+
+        details.spiekbrief summary {
+            padding: 0.9rem 1.25rem;
+            font-weight: 700;
+            color: var(--primary);
+            cursor: pointer;
+            user-select: none;
+            background: #e2e8f0;
+        }
+
+        .spiekbrief-content {
+            padding: 1.25rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1rem;
+            font-size: 0.88rem;
+        }
+
+        .spiekbrief-box {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .spiekbrief-box h4 {
+            margin: 0 0 0.5rem;
+            color: var(--secondary);
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 0.3rem;
+        }
+
+        .spiekbrief-box ul {
+            margin: 0.3rem 0 0;
+            padding-left: 1.15rem;
+        }
+
+        .spiekbrief-box li {
+            margin-bottom: 0.35rem;
+        }
+
+        /* Drag & Drop SMART Builder */
+        .smart-case {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .block-pool {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            background: #e2e8f0;
+            padding: 1rem;
+            border-radius: 8px;
+            min-height: 60px;
+            margin-bottom: 1rem;
+        }
+
+        .drag-block {
+            background: white;
+            border: 2px solid var(--primary-light);
+            color: var(--text);
+            padding: 0.55rem 0.85rem;
+            border-radius: 8px;
+            cursor: grab;
+            font-size: 0.9rem;
+            font-weight: 500;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+            user-select: none;
+            transition: transform 0.15s, border-color 0.15s;
+        }
+
+        .drag-block:active {
+            cursor: grabbing;
+        }
+
+        .drag-block.selected {
+            border-color: var(--accent);
+            background: #fef3c7;
+            transform: scale(1.02);
+        }
+
+        .smart-slots {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.65rem;
+        }
+
+        .slot-row {
+            display: grid;
+            grid-template-columns: 170px 1fr;
+            align-items: center;
+            gap: 0.75rem;
+            background: white;
+            padding: 0.5rem 0.75rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        @media (max-width: 650px) {
+            .slot-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .slot-label {
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: var(--primary);
+        }
+
+        .dropzone {
+            min-height: 44px;
+            border: 2px dashed #94a3b8;
+            border-radius: 6px;
+            padding: 0.35rem;
+            display: flex;
+            align-items: center;
+            background: #f8fafc;
+            transition: background 0.2s, border-color 0.2s;
+        }
+
+        .dropzone.drag-over {
+            background: #dbeafe;
+            border-color: var(--primary);
+        }
+
+        .dropzone.correct {
+            border: 2px solid var(--success);
+            background: var(--success-bg);
+        }
+
+        .dropzone.incorrect {
+            border: 2px solid var(--error);
+            background: var(--error-bg);
+        }
+
+        .dropzone .drag-block {
+            width: 100%;
+            margin: 0;
+            border-color: transparent;
+            box-shadow: none;
+        }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            font-size: 0.9rem;
+        }
+
+        th, td {
+            border: 1px solid #cbd5e1;
+            padding: 0.75rem;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th {
+            background: var(--primary);
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:nth-child(even) td {
+            background: #f8fafc;
+        }
+
+        /* Question blocks */
+        .question-group {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            padding: 1.1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .question-group label.q-title {
+            font-weight: 600;
+            display: block;
+            margin-bottom: 0.4rem;
+        }
+
+        .checkbox-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .checkbox-item {
+            background: white;
+            border: 1px solid #cbd5e1;
+            padding: 0.6rem 0.8rem;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+        }
+
+        .feedback {
+            margin-top: 1rem;
+            padding: 1rem 1.25rem;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+
+        .feedback.success {
+            background: var(--success-bg);
+            color: #14532d;
+            border: 1px solid #86efac;
+        }
+
+        .feedback.error {
+            background: var(--error-bg);
+            color: #7f1d1d;
+            border: 1px solid #fca5a5;
+        }
+
+        .feedback ul {
+            margin: 0.4rem 0 0;
+            padding-left: 1.25rem;
+        }
+
+        .cert-box {
+            border: 3px double var(--primary);
+            padding: 2rem;
+            border-radius: 12px;
+            background: #ffffff;
+        }
+
+        .cert-meta {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            background: #f1f5f9;
+            padding: 0.85rem 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            border: 1px solid #cbd5e1;
+        }
+
+        @media print {
+            @page {
+                size: A4;
+                margin: 15mm;
+            }
+            header, .no-print, details.spiekbrief {
+                display: none !important;
+            }
+            body {
+                background: white;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            main {
+                margin: 0;
+                padding: 0;
+                max-width: 100%;
+            }
+            .card {
+                box-shadow: none;
+                border: none;
+                padding: 0;
+                margin: 0;
+            }
+            .cert-box {
+                border: 2px solid #1e3a8a;
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-inner">
+        <div class="header-title">
+            <h1>SMART-doelstellingen, Trainingswetten & 4-Weken Schema</h1>
+            <p>Interactieve module (ca. 45 min) — Sport & Bewegen</p>
+        </div>
+        <div class="stats-bar">
+            <span>Student: <strong id="display-name">-</strong></span>
+            <span>|</span>
+            <span>Ronde: <strong id="display-round">Start</strong></span>
+            <span>|</span>
+            <span>Foutpogingen: <strong id="display-mistakes">0</strong></span>
+        </div>
+    </div>
+    <div class="progress-container">
+        <div class="progress-bar" id="progress-bar"></div>
+    </div>
+</header>
+
+<main>
+    <!-- SPIEKBREIF -->
+    <details class="spiekbrief">
+        <summary>📚 Uitgebreide Theorie-spiekbrief openen (SMART, Trainingswetten, Kracht- & Snelheidsmethodes)</summary>
+        <div class="spiekbrief-content">
+            <div class="spiekbrief-box">
+                <h4>1. SMART-principe</h4>
+                <ul>
+                    <li><strong>S</strong>pecifiek: Wat precies (welke kracht- of snelheidsvorm)?</li>
+                    <li><strong>M</strong>eetbaar: In concrete getallen (seconden, cm, kg, %).</li>
+                    <li><strong>A</strong>cceptabel: Hoe pak je het aan (frequentie/methode)?</li>
+                    <li><strong>R</strong>ealistisch: Haalbaar gezien anamnese & niveau.</li>
+                    <li><strong>T</strong>ijdgebonden: Start altijd met <em>"Na 4 weken trainen..."</em></li>
+                </ul>
+            </div>
+
+            <div class="spiekbrief-box">
+                <h4>2. Belangrijkste Trainingswetten</h4>
+                <ul>
+                    <li><strong>Overload:</strong> Steeds een iets zwaardere prikkel geven (meer sets, reps, afstand of gewicht).</li>
+                    <li><strong>Specificiteit:</strong> Train exact de beweging en energiesystemen die de sport vraagt.</li>
+                    <li><strong>Supercompensatie:</strong> Juiste balans tussen zware belasting en volledig herstel.</li>
+                    <li><strong>Reversibiliteit:</strong> Stop je met trainen, dan verdwijnt het opgebouwde effect.</li>
+                    <li><strong>Verminderde meeropbrengst:</strong> Hoe getrainder je bent, hoe kleiner de winst per prikkel.</li>
+                </ul>
+            </div>
+
+            <div class="spiekbrief-box">
+                <h4>3. Krachttrainingsmethodes (Richtlijnen)</h4>
+                <ul>
+                    <li><strong>Maximale kracht:</strong> 90–95% 1RM | 1–3 reps | 4–8 sets | 2–4 min pauze (eenmalig zo zwaar mogelijk).</li>
+                    <li><strong>Explosieve kracht:</strong> 80–90% 1RM | 3–6 reps | 3–5 sets | 90–120s pauze (eenmalig zo snel & krachtig mogelijk).</li>
+                    <li><strong>Snelkracht:</strong> 30–50% 1RM | 8–12 snelle reps | 3–5 sets | 90–120s pauze (herhaaldelijk snel tegen lichte weerstand).</li>
+                    <li><strong>Hypertrofie (spiermassa):</strong> 65–75% 1RM | 6–12 reps | 3–5 sets | 1–2 min pauze.</li>
+                    <li><strong>Krachtuithoudingsvermogen:</strong> 20–50% 1RM | 12–20 reps | 3–5 sets | 45s pauze.</li>
+                </ul>
+            </div>
+
+            <div class="spiekbrief-box">
+                <h4>4. Snelheidstrainingsmethodes (Richtlijnen)</h4>
+                <ul>
+                    <li><strong>Reactiesnelheid:</strong> Zo snel mogelijk reageren op een visueel, auditief of tactiel startsignaal (0–5m) | 2–3 min pauze.</li>
+                    <li><strong>Acceleratiesnelheid:</strong> Maximale versnelling vanuit stilstand (10–20m, bijv. falling starts, heuvelsprints, lichte sled) | 90s–3 min pauze.</li>
+                    <li><strong>Topsnelheid (maximale snelheid):</strong> Vliegende sprints (20–40m op 95–100% snelheid na aanloop) | 3–5 min volledige rust.</li>
+                    <li><strong>Handelingssnelheid / Wendsnelheid (Agility):</strong> Korte sprints met richtingsveranderingen, kap-/draaiacties of sportactie met bal | 90s–2 min pauze.</li>
+                    <li><strong>Snelheidsuithoudingsvermogen:</strong> Herhaalde sprints (bijv. 6×40m) met onvolledige rust (30–60s) om verzuring te weerstaan.</li>
+                </ul>
+            </div>
+        </div>
+    </details>
+
+    <!-- START SCHERM -->
+    <section id="round-0" class="card">
+        <h2>Welkom bij de les! <span class="badge">Duur: ca. 45 min</span></h2>
+        <p>In de vorige lessen heb je gewerkt met <strong>anamnese</strong>, <strong>snelheidstraining</strong> en <strong>krachtvormen</strong>. Vandaag breng je alles samen als trainer/coach: je stelt scherpe <strong>SMART-doelstellingen</strong> op, past de <strong>trainingswetten</strong> toe en bouwt een onderbouwd <strong>4-weken trainingsschema</strong> met <em>overload</em>.</p>
+        
+        <div class="alert-warning">
+            ⚠️ <strong>Spelregels:</strong> Gebruik van AI is niet toegestaan bij deze opdracht! Je kunt pas door naar de volgende ronde als alle opdrachten en controlevragen in de huidige ronde 100% goed zijn beantwoord.
+        </div>
+
+        <div class="question-group">
+            <label class="q-title" for="student-name">Vul je voor- en achternaam in om te starten:</label>
+            <input type="text" id="student-name" placeholder="Bijv. Sam de Vries">
+        </div>
+        <div id="feedback-0" class="feedback error hidden"></div>
+        <button class="btn" onclick="startLesson()">Start Interactieve Les ➜</button>
+    </section>
+
+    <!-- RONDE 1: SMART SLEEPOPDRACHT -->
+    <section id="round-1" class="card hidden">
+        <h2>Ronde 1: SMART-doelstellingen bouwen <span class="badge">ca. 10 min</span></h2>
+        <p>Een sterk trainingsschema begint bij een scherp doel. Elke doelstelling begint verplicht met: <strong>"Na 4 weken trainen..."</strong>.</p>
+        <p><strong>Opdracht 1A:</strong> Sleep de tekstblokken hieronder naar het juiste SMART-onderdeel (of klik eerst op een tekstblok en klik daarna op het gewenste vak).</p>
+
+        <!-- CASUS 1 -->
+        <div class="smart-case">
+            <h3>Casus 1: Voetballer (18 jaar) — Wil sneller weg zijn op de eerste meters</h3>
+            <div class="block-pool" id="pool-c1" ondragover="allowDrop(event)" ondrop="dropToPool(event, 'pool-c1')"></div>
+            <div class="smart-slots" id="slots-c1">
+                <div class="slot-row"><span class="slot-label">T — Tijdgebonden</span><div class="dropzone" data-case="c1" data-expected="T" ondragover="allowDrop(event)" ondrop="dropToSlot(event)" onclick="clickSlot(this)"></div></div>
+                <div class="slot-row"><span class="slot-label">S — Specifiek</span><div class="dropzone" data-case="c1" data-expected="S" ondragover="allowDrop(event)" ondrop="dropToSlot(event)" onclick="clickSlot(this)"></div></div>
+                <div class="slot-row"><span class="slot-label">M — Meetbaar</span><div class="dropzone" data-case="c1" data-expected="M" ondragover="allowDrop(event)" ondrop="dropToSlot(event)" onclick="clickSlot(this)"></div></div>
+                <div class="slot-row"><span class="slot-label">A — Acceptabel</span><div class="dropzone" data-case="c1" data-expected="A" ondragover="allowDrop(event)" ondrop="dropToSlot(event)" onclick="clickSlot(this)"></div></div>
+                <div class="slot-row"><span class="slot-label">R — Realistisch</span><div class="dropzone" data-case="c1" data-expected="R" ondragover="allowDrop(event)" ondrop="dropToSlot(event)" onclick="clickSlot(this)"></div></div>
+            </div>
+        </div>
+
+        <!-- CASUS 2 -->
+        <div class="smart-case">
+            <h3>Casus 2: Volleybalster (20 jaar) — Wil hoger kunnen blokkeren aan het net</h3>
+            <div class="block-pool" id="pool-c2" ondragover="allowDrop(event)" ondrop="dropToPool(event, 'pool-c2')"></div>
+            <div class="smart-slots" id="slots-c2">
+                <div class="slot-row"><span class="slot-label">T — Tijdgebonden</span><div class="dropzone" data-case="c2" data-expected="T" ondragover="allowDrop(event)" ondrop="dropToSlot(event)" onclick="clickSlot(this)"></div></div>
+                <div class="slot-row"><span class="slot-label">S — Specifiek</span><div class="dropzone" data-case="c2" data-expected="S" ondragover="allowDrop(event)" ondrop="dropToSlot(event)" onclick="clickSlot(this)"></div></div>
+                <div class="slot-row"><span class="slot-label">M — Meetbaar</span><div class="dropzone" data-case="c2" data-expected="M" ondragover="allowDrop(event)" ondrop="dropToSlot(event)" onclick="clickSlot(this)"></div></div>
+                <div class="slot-row"><span class="slot-label">A — Acceptabel</span><div class="dropzone" data-case="c2" data-expected="A" ondragover="allowDrop(event)" ondrop="dropToSlot(event)" onclick="clickSlot(this)"></div></div>
+                <div class="slot-row"><span class="slot-label">R — Realistisch</span><div class="dropzone" data-case="c2" data-expected="R" ondragover="allowDrop(event)" ondrop="dropToSlot(event)" onclick="clickSlot(this)"></div></div>
+            </div>
+        </div>
+
+        <div class="question-group">
+            <label class="q-title" for="r1-mc">Opdracht 1B (Controlevraag): Welk SMART-onderdeel ontbreekt in deze doelstelling?<br>
+            <em>"Na 4 weken trainen wil ik mijn 1RM squat verhogen door 2x per week maximale kracht te trainen, wat haalbaar is gezien mijn ervaring."</em></label>
+            <select id="r1-mc">
+                <option value="">-- Kies het juiste antwoord --</option>
+                <option value="S">Specifiek (er staat niet welke oefening)</option>
+                <option value="M">Meetbaar (er staat geen concreet aantal kg of percentage stijging bij)</option>
+                <option value="T">Tijdgebonden (er staat geen tijdsduur bij)</option>
+                <option value="A">Acceptabel (er staat geen trainingsfrequentie bij)</option>
+            </select>
+        </div>
+
+        <div id="feedback-1" class="feedback hidden"></div>
+        <div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-top:1rem;">
+            <button class="btn" onclick="checkRound1()">Controleer Ronde 1</button>
+            <button class="btn btn-outline" onclick="initSmartBlocks()">Reset Sleepblokken</button>
+        </div>
+    </section>
+
+    <!-- RONDE 2: TRAININGSWETTEN -->
+    <section id="round-2" class="card hidden">
+        <h2>Ronde 2: Trainingswetten in de Praktijk <span class="badge">ca. 7 min</span></h2>
+        <p>Om ervoor te zorgen dat het lichaam van jouw sporter zich echt aanpast tijdens een 4-weken schema, moet je de <strong>trainingswetten</strong> toepassen. Koppel elke praktijksituatie aan de juiste trainingswet.</p>
+
+        <div class="question-group">
+            <label class="q-title" for="r2-q1">1. In week 1 doet de sporter 3×4 herhalingen op 80% 1RM. In week 3 verhoog je dit naar 4×4 herhalingen op 85% 1RM. Welke wet pas je hier toe?</label>
+            <select id="r2-q1">
+                <option value="">-- Kies de juiste trainingswet --</option>
+                <option value="overload">Wet van de Overload (steeds een iets zwaardere prikkel geven)</option>
+                <option value="reversibiliteit">Wet van de Reversibiliteit (omkeerbaarheid)</option>
+                <option value="verminderd">Wet van de Verminderde Meeropbrengst</option>
+            </select>
+        </div>
+
+        <div class="question-group">
+            <label class="q-title" for="r2-q2">2. Je traint een 100m-sprinter niet met duurlopen van 10 km, maar met korte sprints vanuit het startblok en explosieve sprongvormen. Welke wet is dit?</label>
+            <select id="r2-q2">
+                <option value="">-- Kies de juiste trainingswet --</option>
+                <option value="supercompensatie">Wet van de Supercompensatie</option>
+                <option value="specificiteit">Wet van de Specificiteit (trainen wat de sport vraagt)</option>
+                <option value="overload">Wet van de Overload</option>
+            </select>
+        </div>
+
+        <div class="question-group">
+            <label class="q-title" for="r2-q3">3. Na een zware explosieve krachttraining op maandag plan je pas op donderdag de volgende zware prikkel voor dezelfde spiergroep, zodat het lichaam boven het oude niveau herstelt. Welke wet benut je?</label>
+            <select id="r2-q3">
+                <option value="">-- Kies de juiste trainingswet --</option>
+                <option value="supercompensatie">Wet van de Supercompensatie (balans belasting & herstel)</option>
+                <option value="specificiteit">Wet van de Specificiteit</option>
+                <option value="reversibiliteit">Wet van de Reversibiliteit</option>
+            </select>
+        </div>
+
+        <div class="question-group">
+            <label class="q-title" for="r2-q4">4. Wat gebeurt er als je de <em>Wet van de Overload</em> veel te snel toepast (bijvoorbeeld in week 2 direct +30% gewicht toevoegen)?</label>
+            <select id="r2-q4">
+                <option value="">-- Kies het juiste gevolg --</option>
+                <option value="sneller">De sporter boekt twee keer zo snel supercompensatie</option>
+                <option value="overbelasting">Kans op overbelasting, blessures en onvoldoende herstel</option>
+                <option value="reversibiliteit">De spiervezels veranderen direct in slow-twitch vezels</option>
+            </select>
+        </div>
+
+        <div id="feedback-2" class="feedback hidden"></div>
+        <button class="btn" onclick="checkRound2()">Controleer Ronde 2</button>
+    </section>
+
+    <!-- RONDE 3: VOORBEELDSCHEMA ACCELERATIE -->
+    <section id="round-3" class="card hidden">
+        <h2>Ronde 3: Voorbeeldanalyse — 4-Weken Schema Acceleratie <span class="badge">ca. 10 min</span></h2>
+        <p>Hieronder zie je een uitgewerkt <strong>4-weken trainingsschema voor acceleratietraining</strong> voor de voetballer uit Casus 1 (<em>SMART-doel: Na 4 weken trainen heeft de sporter zijn acceleratiesnelheid op de eerste 15m verbeterd van 2,65s naar 2,52s...</em>).</p>
+        <p>Bestudeer goed hoe de <strong>trainingsmethode</strong>, <strong>oefenvormen</strong> en <strong>overload</strong> zijn opgebouwd:</p>
+
+        <div style="overflow-x:auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Week</th>
+                        <th>Trainingsmethode & Focus</th>
+                        <th>Oefenvorm (Specifiek)</th>
+                        <th>Belasting (Sets × Afstand)</th>
+                        <th>Pauze (Herstel)</th>
+                        <th>Hoe zie je hier Overload?</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Week 1</strong></td>
+                        <td>Acceleratiesnelheid<br><em>(Starttechniek & eerste passen)</em></td>
+                        <td>1. Falling starts (10m)<br>2. Heuvelsprints lichte helling (10m)</td>
+                        <td>4 × 10m<br>3 × 10m<br><strong>Totaal: 70m</strong></td>
+                        <td>90 sec na elke sprint<br>(3 min tussen oefeningen)</td>
+                        <td>Basisprikkel: focus op techniek en explosieve afzet zonder vermoeidheid.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Week 2</strong></td>
+                        <td>Acceleratiesnelheid<br><em>(Meer sprintvolume)</em></td>
+                        <td>1. Three-point starts (15m)<br>2. Heuvelsprints (15m)</td>
+                        <td>4 × 15m<br>3 × 15m<br><strong>Totaal: 105m</strong></td>
+                        <td>2 min na elke sprint<br>(3 min tussen oefeningen)</td>
+                        <td><strong>Overload in omvang:</strong> sprintafstand stijgt van 10m naar 15m (+35m totaal).</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Week 3</strong></td>
+                        <td>Acceleratiesnelheid + Weerstand<br><em>(Horizontale kracht)</em></td>
+                        <td>1. Sled sprints (15m, +10% lich.gew.)<br>2. Vrije acceleratiesprints (20m)</td>
+                        <td>4 × 15m<br>3 × 20m<br><strong>Totaal: 120m</strong></td>
+                        <td>2,5 min na elke sprint<br>(4 min tussen oefeningen)</td>
+                        <td><strong>Overload in intensiteit & weerstand:</strong> toevoegen van sled + langere sprint (20m).</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Week 4</strong></td>
+                        <td>Acceleratiesnelheid<br><em>(Pieken & Eindtest)</em></td>
+                        <td>1. Contrast-sprint (2×10m sled + 2×20m vrij)<br>2. Eindtest 15m sprint (elektronisch)</td>
+                        <td>2 × (10m + 20m)<br>2 × 15m test<br><strong>Totaal: 90m</strong></td>
+                        <td>3 min volledige rust tussen elke sprint</td>
+                        <td><strong>Taperen / Supercompensatie:</strong> volume iets omlaag voor maximale frisheid bij de eindtest.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h3>Interactieve denkvragen over dit voorbeeldschema:</h3>
+
+        <div class="question-group">
+            <label class="q-title" for="r3-q1">1. Logische oefenvorm: Waarom kiezen we in dit acceleratieschema voor afstanden van 10 tot 20 meter en niet voor sprints van 80 meter?</label>
+            <select id="r3-q1">
+                <option value="">-- Kies het logische antwoord --</option>
+                <option value="80m">Omdat 80 meter te makkelijk is voor een voetballer</option>
+                <option value="specifiek">Bij acceleratie gaat het om de versnellingsfase vanuit stilstand (eerste 10-20m). Bij 80m train je vooral topsnelheid en snelheidsuithoudingsvermogen (Wet van Specificiteit).</option>
+                <option value="hypertrofie">Omdat 10-20 meter zorgt voor maximale spiermassa (hypertrofie)</option>
+            </select>
+        </div>
+
+        <div class="question-group">
+            <label class="q-title" for="r3-q2">2. Pauzetijd: Waarom is de pauze tussen de sprints zo lang (90 sec tot 3 min) vergeleken met bijvoorbeeld krachtuithoudingsvermogen (45 sec)?</label>
+            <select id="r3-q2">
+                <option value="">-- Kies het logische antwoord --</option>
+                <option value="atp">Het fosfaatsysteem (ATP-CP) en centrale zenuwstelsel moeten volledig herstellen, anders train je op vermoeidheid in plaats van maximale versnelling.</option>
+                <option value="hartslag">Zodat de hartslag onder de 80 slagen per minuut zakt</option>
+                <option value="langer">Omdat de training anders te snel afgelopen is</option>
+            </select>
+        </div>
+
+        <div class="question-group">
+            <label class="q-title" for="r3-q3">3. Overload herkennen: Op welke twee manieren wordt in week 2 en week 3 de <em>Wet van de Overload</em> toegepast?</label>
+            <select id="r3-q3">
+                <option value="">-- Kies het logische antwoord --</option>
+                <option value="pauze">Door de pauzetijd steeds korter te maken en de afstand te verkleinen</option>
+                <option value="beide">Door in week 2 de omvang/totale afstand te verhogen (70m → 105m) en in week 3 externe weerstand (sled) en 20m sprints toe te voegen.</option>
+                <option value="duurloop">Door in week 3 een duurloop van 30 minuten toe te voegen</option>
+            </select>
+        </div>
+
+        <div id="feedback-3" class="feedback hidden"></div>
+        <button class="btn" onclick="checkRound3()">Controleer Ronde 3</button>
+    </section>
+
+    <!-- RONDE 4: ZELF 4-WEKEN SCHEMA BOUWEN -->
+    <section id="round-4" class="card hidden">
+        <h2>Ronde 4: Bouw nu zelf jouw 4-Weken Krachtschema! <span class="badge">ca. 12 min</span></h2>
+        <p>Nu is het jouw beurt als trainer! Stel het <strong>4-weken trainingsschema</strong> samen voor de <strong>volleybalster (Casus 2)</strong> met het SMART-doel uit Ronde 1:</p>
+        <div class="alert-warning" style="background:#eff6ff; border-color:var(--primary-light); color:#1e3a8a;">
+            <strong>Doelstelling Casus 2:</strong> "Na 4 weken trainen heeft de speelster haar explosieve sprongkracht verbeterd zodat haar maximale stahoogte bij de bloksprong met 4 cm is toegenomen (van 2,82m naar 2,86m) met behulp van 2 explosieve krachttrainingen per week naast haar teamtrainingen..."
+        </div>
+
+        <div class="question-group">
+            <label class="q-title" for="r4-method">Stap 1: Kies de juiste verschijningsvorm en trainingsmethode:</label>
+            <select id="r4-method">
+                <option value="">-- Kies trainingsmethode --</option>
+                <option value="uhv">Krachtuithoudingsvermogen (20–50% 1RM, 12–20 reps, 45s pauze)</option>
+                <option value="explosief">Explosieve kracht (80–90% 1RM, 3–6 reps, 90–120s pauze, maximale uitvoeringssnelheid)</option>
+                <option value="hypertrofie">Hypertrofie slow twitch (65–75% 1RM, 6–12 reps, 1–2 min pauze)</option>
+            </select>
+        </div>
+
+        <div class="question-group">
+            <label class="q-title">Stap 2: Kies precies 2 specifieke oefenvormen die passen bij een bloksprong (Wet van de Specificiteit):</label>
+            <div class="checkbox-grid">
+                <label class="checkbox-item"><input type="checkbox" name="r4-ex" value="bicep"> Seated Bicep Curls</label>
+                <label class="checkbox-item"><input type="checkbox" name="r4-ex" value="boxjump"> Countermovement Box Jumps</label>
+                <label class="checkbox-item"><input type="checkbox" name="r4-ex" value="legext"> Seated Leg Extension</label>
+                <label class="checkbox-item"><input type="checkbox" name="r4-ex" value="squatjump"> Trap Bar Jumps / Squat Jumps</label>
+                <label class="checkbox-item"><input type="checkbox" name="r4-ex" value="plank"> Voorwaartse Plank (60 sec)</label>
+            </div>
+        </div>
+
+        <div class="question-group">
+            <label class="q-title">Stap 3: Bouw de <em>Overload</em> op over 4 weken (kies per week de juiste instelling):</label>
+            <div style="overflow-x:auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Week</th>
+                            <th>Trainingsdoel</th>
+                            <th>Sets × Herhalingen & Belasting (% 1RM)</th>
+                            <th>Pauze</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Week 1</strong></td>
+                            <td>Basisprikkel & techniek</td>
+                            <td>
+                                <select id="r4-w1">
+                                    <option value="">-- Kies belasting Week 1 --</option>
+                                    <option value="goed">3 sets × 4 reps | 80% 1RM</option>
+                                    <option value="fout1">5 sets × 15 reps | 40% 1RM</option>
+                                    <option value="fout2">4 sets × 5 reps | 90% 1RM</option>
+                                </select>
+                            </td>
+                            <td>90 sec</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Week 2</strong></td>
+                            <td>Overload in omvang (+1 set)</td>
+                            <td>
+                                <select id="r4-w2">
+                                    <option value="">-- Kies belasting Week 2 --</option>
+                                    <option value="fout1">2 sets × 4 reps | 75% 1RM (minder omvang)</option>
+                                    <option value="goed">4 sets × 4 reps | 80% 1RM (+1 set omvang)</option>
+                                    <option value="fout2">4 sets × 20 reps | 30% 1RM</option>
+                                </select>
+                            </td>
+                            <td>105 sec</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Week 3</strong></td>
+                            <td>Overload in intensiteit (+5% 1RM)</td>
+                            <td>
+                                <select id="r4-w3">
+                                    <option value="">-- Kies belasting Week 3 --</option>
+                                    <option value="fout1">4 sets × 4 reps | 80% 1RM (geen verzwaring)</option>
+                                    <option value="goed">4 sets × 5 reps | 85% 1RM (+5% gewicht & +1 rep)</option>
+                                    <option value="fout2">1 set × 1 rep | 100% 1RM</option>
+                                </select>
+                            </td>
+                            <td>120 sec</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Week 4</strong></td>
+                            <td>Supercompensatie & Eindtest bloksprong</td>
+                            <td>
+                                <select id="r4-w4">
+                                    <option value="">-- Kies belasting Week 4 --</option>
+                                    <option value="goed">3 sets × 3 reps | 85% 1RM (taperen) + Bloksprong-test</option>
+                                    <option value="fout1">6 sets × 6 reps | 90% 1RM (uitputting voor test)</option>
+                                </select>
+                            </td>
+                            <td>120 sec</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="question-group">
+            <label class="q-title" for="r4-explain">Stap 4 (Onderbouwing): Leg in je eigen woorden uit hoe jij in dit schema van week 1 naar week 3 de <em>Wet van de Overload</em> hebt toegepast:</label>
+            <textarea id="r4-explain" rows="3" placeholder="Beschrijf wat er verandert in sets/herhalingen (omvang) en in percentage 1RM/gewicht (intensiteit)..."></textarea>
+        </div>
+
+        <div id="feedback-4" class="feedback hidden"></div>
+        <button class="btn" onclick="checkRound4()">Controleer Schema & Rond Les Af</button>
+    </section>
+
+    <!-- RONDE 5: EINDOVERZICHT & CERTIFICAAT -->
+    <section id="round-5" class="card hidden">
+        <div class="cert-box" id="export-area">
+            <h2 style="color:var(--success); border-bottom-color:var(--success);">🎓 Officieel Certificaat & Inleveroverzicht</h2>
+            <div class="cert-meta">
+                <div><strong>Naam student:</strong> <span id="cert-name"></span></div>
+                <div><strong>Voltooid op:</strong> <span id="cert-date"></span></div>
+                <div><strong>Foutpogingen:</strong> <span id="cert-mistakes"></span></div>
+            </div>
+            <p><strong>Module:</strong> SMART-doelstellingen, Trainingswetten & 4-Weken Trainingsschema (Kracht & Snelheid)</p>
+
+            <h3>1. Opgestelde SMART-doelstellingen</h3>
+            <ul>
+                <li><strong>Casus 1 (Acceleratiesnelheid):</strong> Na 4 weken trainen heeft de sporter zijn acceleratiesnelheid op de eerste 15 meter verbeterd van 2,65 seconden naar 2,52 seconden (een winst van 0,13 sec) door 2x per week gericht op startsnelheid te trainen volgens het schema, wat haalbaar is gezien zijn huidige trainingsniveau en blessurevrije anamnese.</li>
+                <li><strong>Casus 2 (Explosieve kracht):</strong> Na 4 weken trainen heeft de speelster haar explosieve sprongkracht verbeterd zodat haar maximale stahoogte bij de bloksprong met 4 cm is toegenomen (van 2,82m naar 2,86m) met behulp van 2 explosieve krachttrainingen per week naast haar teamtrainingen, omdat ze al 2 jaar krachttraining doet en voldoende hersteltijd tussen de sessies plant.</li>
+            </ul>
+
+            <h3>2. Zelfgebouwd 4-Weken Krachtschema (Explosieve kracht — Volleybal)</h3>
+            <p><strong>Trainingsmethode:</strong> Explosieve kracht (80–90% 1RM, 3–6 herhalingen, 90–120s pauze)<br>
+            <strong>Gekozen specifieke oefenvormen:</strong> Countermovement Box Jumps & Trap Bar Jumps / Squat Jumps</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Week</th>
+                        <th>Focus</th>
+                        <th>Belasting & Omvang</th>
+                        <th>Pauze</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>Week 1</td><td>Basisprikkel & techniek</td><td>3 sets × 4 reps | 80% 1RM</td><td>90 sec</td></tr>
+                    <tr><td>Week 2</td><td>Overload in omvang</td><td>4 sets × 4 reps | 80% 1RM (+1 set)</td><td>105 sec</td></tr>
+                    <tr><td>Week 3</td><td>Overload in intensiteit</td><td>4 sets × 5 reps | 85% 1RM (+5% gewicht)</td><td>120 sec</td></tr>
+                    <tr><td>Week 4</td><td>Supercompensatie & Eindtest</td><td>3 sets × 3 reps | 85% 1RM + Bloksprong-test</td><td>120 sec</td></tr>
+                </tbody>
+            </table>
+
+            <h3>3. Jouw onderbouwing van de Wet van de Overload</h3>
+            <p id="cert-explain" style="background:#f8fafc; padding:0.85rem; border-left:4px solid var(--secondary); border-radius:4px;"></p>
+        </div>
+
+        <div class="alert-warning no-print" style="margin-top:1.25rem;">
+            📌 <strong>Inleveren als PDF:</strong> Klik op de knop hieronder en kies bij <em>Bestemming / Printer</em> voor <strong>"Opslaan als PDF"</strong>. Lever dit PDF-bestand in bij je docent.
+        </div>
+
+        <div class="no-print" style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-top:1rem;">
+            <button class="btn btn-secondary" onclick="saveAsPDF()">📄 Certificaat opslaan als PDF</button>
+        </div>
+    </section>
+</main>
+
+<script>
+    let studentName = "";
+    let mistakes = 0;
+    let selectedBlock = null;
+
+    const smartData = {
+        c1: [
+            { id: "c1-S", type: "S", text: "heeft de sporter zijn acceleratiesnelheid op de eerste 15 meter verbeterd" },
+            { id: "c1-R", type: "R", text: "wat haalbaar is gezien zijn huidige trainingsniveau en blessurevrije anamnese." },
+            { id: "c1-T", type: "T", text: "Na 4 weken trainen" },
+            { id: "c1-A", type: "A", text: "door 2x per week gericht op startsnelheid te trainen volgens het schema" },
+            { id: "c1-M", type: "M", text: "van 2,65 seconden naar 2,52 seconden (een winst van 0,13 sec)" }
+        ],
+        c2: [
+            { id: "c2-M", type: "M", text: "zodat haar maximale stahoogte bij de bloksprong met 4 cm is toegenomen (van 2,82m naar 2,86m)" },
+            { id: "c2-T", type: "T", text: "Na 4 weken trainen" },
+            { id: "c2-R", type: "R", text: "omdat ze al 2 jaar krachttraining doet en voldoende hersteltijd tussen de sessies plant." },
+            { id: "c2-S", type: "S", text: "heeft de speelster haar explosieve sprongkracht verbeterd" },
+            { id: "c2-A", type: "A", text: "met behulp van 2 explosieve krachttrainingen per week naast haar teamtrainingen" }
+        ]
+    };
+
+    function updateHeader(roundText, progressPercent) {
+        document.getElementById("display-name").textContent = studentName || "-";
+        document.getElementById("display-round").textContent = roundText;
+        document.getElementById("display-mistakes").textContent = mistakes;
+        document.getElementById("progress-bar").style.width = progressPercent + "%";
+    }
+
+    function addMistake() {
+        mistakes++;
+        document.getElementById("display-mistakes").textContent = mistakes;
+    }
+
+    function showSection(roundNum) {
+        for (let i = 0; i <= 5; i++) {
+            document.getElementById("round-" + i).classList.add("hidden");
+        }
+        document.getElementById("round-" + roundNum).classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function startLesson() {
+        const input = document.getElementById("student-name").value.trim();
+        const fb = document.getElementById("feedback-0");
+        if (input.length < 2) {
+            fb.textContent = "Vul eerst je voor- en achternaam in om te beginnen.";
+            fb.classList.remove("hidden");
+            return;
+        }
+        fb.classList.add("hidden");
+        studentName = input;
+        initSmartBlocks();
+        updateHeader("Ronde 1 / 4", 15);
+        showSection(1);
+    }
+
+    function initSmartBlocks() {
+        selectedBlock = null;
+        ["c1", "c2"].forEach(caseKey => {
+            const pool = document.getElementById("pool-" + caseKey);
+            pool.innerHTML = "";
+            document.querySelectorAll(`.dropzone[data-case="${caseKey}"]`).forEach(dz => {
+                dz.innerHTML = "";
+                dz.classList.remove("correct", "incorrect");
+            });
+
+            smartData[caseKey].forEach(item => {
+                const div = document.createElement("div");
+                div.className = "drag-block";
+                div.id = item.id;
+                div.textContent = item.text;
+                div.draggable = true;
+                div.dataset.case = caseKey;
+                div.dataset.type = item.type;
+
+                div.addEventListener("dragstart", (e) => {
+                    e.dataTransfer.setData("text/plain", item.id);
+                });
+
+                div.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    if (div.parentElement.classList.contains("dropzone")) {
+                        div.parentElement.classList.remove("correct", "incorrect");
+                        pool.appendChild(div);
+                        if (selectedBlock === div) selectedBlock = null;
+                        div.classList.remove("selected");
+                        return;
+                    }
+                    document.querySelectorAll(".drag-block").forEach(b => b.classList.remove("selected"));
+                    if (selectedBlock === div) {
+                        selectedBlock = null;
+                    } else {
+                        selectedBlock = div;
+                        div.classList.add("selected");
+                    }
+                });
+
+                pool.appendChild(div);
+            });
+        });
+    }
+
+    function allowDrop(e) {
+        e.preventDefault();
+    }
+
+    function dropToPool(e, poolId) {
+        e.preventDefault();
+        const id = e.dataTransfer.getData("text/plain");
+        const block = document.getElementById(id);
+        if (block && block.dataset.case === poolId.replace("pool-", "")) {
+            if (block.parentElement.classList.contains("dropzone")) {
+                block.parentElement.classList.remove("correct", "incorrect");
+            }
+            document.getElementById(poolId).appendChild(block);
+        }
+    }
+
+    function dropToSlot(e) {
+        e.preventDefault();
+        const id = e.dataTransfer.getData("text/plain");
+        const block = document.getElementById(id);
+        const zone = e.currentTarget;
+        placeBlockInZone(block, zone);
+    }
+
+    function clickSlot(zone) {
+        if (selectedBlock) {
+            placeBlockInZone(selectedBlock, zone);
+            selectedBlock.classList.remove("selected");
+            selectedBlock = null;
+        }
+    }
+
+    function placeBlockInZone(block, zone) {
+        if (!block || block.dataset.case !== zone.dataset.case) return;
+        if (zone.firstChild) {
+            const existing = zone.firstChild;
+            document.getElementById("pool-" + existing.dataset.case).appendChild(existing);
+        }
+        zone.classList.remove("correct", "incorrect");
+        zone.appendChild(block);
+    }
+
+    function checkRound1() {
+        let errors = [];
+        let allPlaced = true;
+
+        document.querySelectorAll(".dropzone").forEach(zone => {
+            zone.classList.remove("correct", "incorrect");
+            const child = zone.firstChild;
+            if (!child) {
+                allPlaced = false;
+                zone.classList.add("incorrect");
+            } else if (child.dataset.type === zone.dataset.expected) {
+                zone.classList.add("correct");
+            } else {
+                zone.classList.add("incorrect");
+                errors.push(`Bij ${zone.dataset.case === 'c1' ? 'Casus 1' : 'Casus 2'} staat het blokje bij <strong>${zone.previousElementSibling.textContent}</strong> nog niet goed.`);
+            }
+        });
+
+        if (!allPlaced) {
+            errors.unshift("Sleep of klik eerst alle 10 tekstblokken in de vakken.");
+        }
+
+        const mc = document.getElementById("r1-mc").value;
+        if (mc !== "M") {
+            errors.push("Opdracht 1B is nog niet juist: kijk goed welk meetbaar getal of eenheid ontbreekt.");
+        }
+
+        const fb = document.getElementById("feedback-1");
+        if (errors.length > 0) {
+            addMistake();
+            fb.className = "feedback error";
+            fb.innerHTML = "<strong>Nog niet helemaal goed! Verbeter de volgende punten:</strong><ul>" + errors.map(e => `<li>${e}</li>`).join("") + "</ul>";
+            fb.classList.remove("hidden");
+        } else {
+            fb.className = "feedback success";
+            fb.innerHTML = "✅ Uitstekend! Beide SMART-doelstellingen en de controlevraag zijn helemaal goed. Door naar Ronde 2...";
+            fb.classList.remove("hidden");
+            setTimeout(() => {
+                updateHeader("Ronde 2 / 4", 40);
+                showSection(2);
+            }, 1300);
+        }
+    }
+
+    function checkRound2() {
+        const q1 = document.getElementById("r2-q1").value;
+        const q2 = document.getElementById("r2-q2").value;
+        const q3 = document.getElementById("r2-q3").value;
+        const q4 = document.getElementById("r2-q4").value;
+        let errors = [];
+
+        if (q1 !== "overload") errors.push("Vraag 1: Het steeds iets zwaarder maken van de prikkel heet de <em>Wet van de Overload</em>.");
+        if (q2 !== "specificiteit") errors.push("Vraag 2: Het trainen van exact dezelfde beweging en energiesystemen als de sport heet <em>Specificiteit</em>.");
+        if (q3 !== "supercompensatie") errors.push("Vraag 3: Voldoende herstel plannen zodat het lichaam boven het oude niveau herstelt is <em>Supercompensatie</em>.");
+        if (q4 !== "overbelasting") errors.push("Vraag 4: Een te snelle stijging in belasting leidt tot overbelasting en blessures.");
+
+        const fb = document.getElementById("feedback-2");
+        if (errors.length > 0) {
+            addMistake();
+            fb.className = "feedback error";
+            fb.innerHTML = "<strong>Let op, nog niet alles klopt:</strong><ul>" + errors.map(e => `<li>${e}</li>`).join("") + "</ul>";
+            fb.classList.remove("hidden");
+        } else {
+            fb.className = "feedback success";
+            fb.innerHTML = "✅ Top! Je beheerst de trainingswetten. Op naar het voorbeeldschema in Ronde 3...";
+            fb.classList.remove("hidden");
+            setTimeout(() => {
+                updateHeader("Ronde 3 / 4", 65);
+                showSection(3);
+            }, 1300);
+        }
+    }
+
+    function checkRound3() {
+        const q1 = document.getElementById("r3-q1").value;
+        const q2 = document.getElementById("r3-q2").value;
+        const q3 = document.getElementById("r3-q3").value;
+        let errors = [];
+
+        if (q1 !== "specifiek") errors.push("Vraag 1: Kijk naar de Wet van de Specificiteit — bij acceleratie gaat het om de eerste 10–20 meter.");
+        if (q2 !== "atp") errors.push("Vraag 2: Bij maximale snelheid moet het fosfaatsysteem (ATP-CP) volledig herstellen, anders train je uithoudingsvermogen.");
+        if (q3 !== "beide") errors.push("Vraag 3: Kijk in de laatste kolom van het schema naar week 2 (omvang) en week 3 (weerstand/intensiteit).");
+
+        const fb = document.getElementById("feedback-3");
+        if (errors.length > 0) {
+            addMistake();
+            fb.className = "feedback error";
+            fb.innerHTML = "<strong>Controleer je antwoorden over het voorbeeldschema:</strong><ul>" + errors.map(e => `<li>${e}</li>`).join("") + "</ul>";
+            fb.classList.remove("hidden");
+        } else {
+            fb.className = "feedback success";
+            fb.innerHTML = "✅ Helder geanalyseerd! Nu ga je zelf het 4-weken schema bouwen in Ronde 4...";
+            fb.classList.remove("hidden");
+            setTimeout(() => {
+                updateHeader("Ronde 4 / 4", 85);
+                showSection(4);
+            }, 1300);
+        }
+    }
+
+    function checkRound4() {
+        const method = document.getElementById("r4-method").value;
+        const checkedEx = Array.from(document.querySelectorAll('input[name="r4-ex"]:checked')).map(cb => cb.value);
+        const w1 = document.getElementById("r4-w1").value;
+        const w2 = document.getElementById("r4-w2").value;
+        const w3 = document.getElementById("r4-w3").value;
+        const w4 = document.getElementById("r4-w4").value;
+        const explain = document.getElementById("r4-explain").value.trim();
+
+        let errors = [];
+
+        if (method !== "explosief") {
+            errors.push("Stap 1: Voor een bloksprong (eenmalig zo hoog/snel mogelijk springen) kies je voor <strong>Explosieve kracht</strong>.");
+        }
+
+        const validEx = checkedEx.length === 2 && checkedEx.includes("boxjump") && checkedEx.includes("squatjump");
+        if (!validEx) {
+            errors.push("Stap 2: Kies precies 2 specifieke sprongoefeningen die lijken op de bloksprong (<em>Countermovement Box Jumps</em> en <em>Trap Bar / Squat Jumps</em>).");
+        }
+
+        if (w1 !== "goed" || w2 !== "goed" || w3 !== "goed" || w4 !== "goed") {
+            errors.push("Stap 3: Controleer je 4-weken opbouw. Zorg voor een logische opbouw: eerst techniek (80%), dan omvang (+1 set), dan intensiteit (85% 1RM) en in week 4 taperen voor de eindtest.");
+        }
+
+        const lowerExplain = explain.toLowerCase();
+        const hasVolumeConcept = lowerExplain.includes("set") || lowerExplain.includes("omvang") || lowerExplain.includes("herhaling");
+        const hasIntensityConcept = lowerExplain.includes("85") || lowerExplain.includes("gewicht") || lowerExplain.includes("intensiteit") || lowerExplain.includes("zwaarder") || lowerExplain.includes("1rm");
+
+        if (explain.length < 20 || !hasVolumeConcept || !hasIntensityConcept) {
+            errors.push("Stap 4: Licht in je onderbouwing duidelijk toe dat zowel de <strong>omvang</strong> (sets/herhalingen) als de <strong>intensiteit</strong> (gewicht / % 1RM) omhoog gaat.");
+        }
+
+        const fb = document.getElementById("feedback-4");
+        if (errors.length > 0) {
+            addMistake();
+            fb.className = "feedback error";
+            fb.innerHTML = "<strong>Verbeter nog even de volgende onderdelen van je schema:</strong><ul>" + errors.map(e => `<li>${e}</li>`).join("") + "</ul>";
+            fb.classList.remove("hidden");
+        } else {
+            fb.className = "feedback success";
+            fb.innerHTML = "✅ Gefeliciteerd! Je hele trainingsplan klopt. Je certificaat wordt opgesteld...";
+            fb.classList.remove("hidden");
+
+            const now = new Date();
+            const formattedDate = now.toLocaleDateString('nl-NL', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' om ' + now.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
+
+            document.getElementById("cert-name").textContent = studentName;
+            document.getElementById("cert-date").textContent = formattedDate;
+            document.getElementById("cert-mistakes").textContent = mistakes;
+            document.getElementById("cert-explain").textContent = explain;
+
+            setTimeout(() => {
+                updateHeader("Voltooid!", 100);
+                showSection(5);
+            }, 1300);
+        }
+    }
+
+    function saveAsPDF() {
+        const originalTitle = document.title;
+        document.title = `Certificaat_Trainingsplan_${studentName.replace(/\s+/g, '_')}`;
+        window.print();
+        setTimeout(() => {
+            document.title = originalTitle;
+        }, 500);
+    }
+</script>
+
+</body>
+</html>
