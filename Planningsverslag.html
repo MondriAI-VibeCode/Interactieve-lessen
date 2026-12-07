@@ -76,6 +76,7 @@ canvas{width:100%;height:auto;border:1px solid var(--bd);border-radius:6px;touch
 </style></head><body>
 <header><h1>🏐 Planningsverslag generator <small style="font-weight:400;color:var(--mu)">B1K1 · Aanbieden van een les of training</small></h1>
 <span id="wmBadge" class="wm-top"></span>
+<span id="saveWarn" style="display:none;font-size:12.5px;font-weight:600;color:#b91c1c;background:rgba(220,38,38,.1);border:1px solid #dc2626;padding:3px 10px;border-radius:8px" title="Het browsergeheugen is vol. Je laatste wijzigingen zijn niet automatisch bewaard.">⚠️ Automatisch bewaren mislukt (geheugen vol) – klik op 💾 Opslaan!</span>
 <button onclick="nieuweLes()" title="Start een nieuwe lege les">📄 Nieuwe les</button><button onclick="opslaanBestand()" title="Sla deze les op als bestand op je computer">💾 Opslaan</button><button onclick="$('#openFile').click()" title="Open een eerder opgeslagen lesbestand">📂 Openen</button><input type="file" id="openFile" accept=".json,.pvles" style="display:none" onchange="openBestand(event)"><button class="p" onclick="exportDocx(false)">⬇ Word (.docx)</button><button onclick="exportDocx(true)" title="Download alleen het lesvoorbereidingsformulier als liggend Word-bestand voor op je klembord">📋 Leskaart (alleen LVF)</button><span id="msg"></span></header>
 <main>
 <div class="card"><h2><span>🎓 Voorblad &amp; studentgegevens</span></h2><div class="g" id="f-voor"></div></div>
@@ -92,7 +93,7 @@ canvas{width:100%;height:auto;border:1px solid var(--bd);border-radius:6px;touch
 <div class="draw-side">
 <div id="tools"></div>
 <div class="tg"><b>Groep deelnemers</b><input id="gn" type="number" min="1" max="40" value="6" style="width:58px" title="Aantal"><select id="gt" style="width:auto"><option value="player">Team A (blauw)</option><option value="opp">Team B (rood)</option><option value="p3">Team C (geel)</option><option value="p4">Team D (paars)</option></select><select id="gl" style="width:auto"><option value="rij">op een rij</option><option value="rijen">twee rijen</option><option value="cirkel">in een cirkel</option><option value="estafette">estafette-rij (+ pionnen)</option><option value="stations">4 stations / vakken</option><option value="los">verspreid</option></select><button onclick="addGroup()">+ Deelnemers</button><button onclick="addOne('coach')">+ Lesgever</button></div>
-<div class="tg"><b>Selectie &amp; groeperen <span id="selCount" style="font-weight:400"></span></b><label>Grootte <input id="sz" type="range" min="0.3" max="3" step="0.05" value="1" style="width:86px"></label><label>Draai <input id="rot" type="range" min="0" max="360" step="5" value="0" style="width:86px"></label><button onclick="lbl()">Label/tekst</button><button onclick="toggleView()" id="btnView" style="display:none" title="Zichtveld lesgever aan/uit">👁 Zichtveld</button><button onclick="layerMove(1)" title="Zet selectie bovenop">⬆ Voorgrond</button><button onclick="layerMove(-1)" title="Zet selectie achteraan">⬇ Achtergrond</button><button onclick="groupSel()" title="Maak een vaste groep van alle geselecteerde items">🔗 Groepeer</button><button onclick="ungroup()" title="Maak groep weer los">Ontgroepeer</button><button onclick="dup()" title="Dupliceer selectie of groep (Ctrl+D)">Dupliceer (Ctrl+D)</button><button onclick="delSel()" title="Verwijder selectie of groep">🗑 Verwijder</button></div>
+<div class="tg"><b>Selectie &amp; groeperen <span id="selCount" style="font-weight:400"></span></b><label>Grootte <input id="sz" type="range" min="0.3" max="3" step="0.05" value="1" style="width:86px"></label><label>Draai <input id="rot" type="range" min="0" max="360" step="5" value="0" style="width:86px"></label><button onclick="lbl()">Label/tekst</button><button onclick="toggleView()" id="btnView" style="display:none" title="Zichtveld lesgever aan/uit">👁 Zichtveld</button><button onclick="layerMove(1)" title="Zet selectie bovenop">⬆ Voorgrond</button><button onclick="layerMove(-1)" title="Zet selectie achteraan">⬇ Achtergrond</button><button onclick="groupSel()" title="Maak een vaste groep van alle geselecteerde items">🔗 Groepeer</button><button onclick="ungroup()" title="Maak groep weer los">Ontgroepeer</button><button onclick="dup()" title="Dupliceer selectie of groep (Ctrl+D)">Dupliceer (Ctrl+D)</button><button onclick="copySel()" title="Kopieer selectie; ook te plakken in de tekening van een andere opdracht">📋 Kopieer (Ctrl+C)</button><button onclick="pasteClip()" title="Plak gekopieerde items">📥 Plak (Ctrl+V)</button><button onclick="delSel()" title="Verwijder selectie of groep">🗑 Verwijder</button></div>
 <div class="tg" style="border-bottom:0;margin-bottom:0;padding-bottom:0"><b>Instellingen &amp; lijnen</b>
 <label>Ondergrond <select id="bg" style="width:auto" onchange="D.bg=this.value;redraw()"><option value="#ffffff">Wit</option><option value="#8fcf8f">Gras</option><option value="#cfe3f5">Zwembad</option></select></label>
 <label>Lijnkleur <select id="col" style="width:auto" onchange="setCol(this.value)"><option value="#111111">Zwart</option><option value="#dc2626">Rood</option><option value="#2563eb">Blauw</option><option value="#16a34a">Groen</option><option value="#ffffff">Wit</option></select></label>
@@ -104,6 +105,7 @@ canvas{width:100%;height:auto;border:1px solid var(--bd);border-radius:6px;touch
 <div class="draw-main">
 <div class="draw-top">
 <button onclick="undo()">↶ Ongedaan (Ctrl+Z)</button>
+<button onclick="redo()">↷ Opnieuw (Ctrl+Y)</button>
 <button id="btnCopyPrev" onclick="copyPrevInModal()" style="display:none" title="Neem de tekening van de vorige opdracht over">📋 Kopieer vorige tekening</button>
 <button onclick="D.items=[];clearSel();syncFs();updSel();redraw()">Leeg maken</button>
 <span style="flex:1"></span>
@@ -111,7 +113,7 @@ canvas{width:100%;height:auto;border:1px solid var(--bd);border-radius:6px;touch
 <button onclick="closeDraw()">Sluiten</button>
 </div>
 <canvas id="cv" width="800" height="500"></canvas>
-<div class="hint" style="margin:0">Nieuw geplaatst materiaal is direct geselecteerd: sleep het <b>groene bolletje</b> om te <b>draaien</b> (Shift = per 15°) en het <b>blauwe hoekblokje</b> om <b>groter/kleiner</b> te maken. Scrollen boven het item schaalt ook (Shift+scroll draait). Met “Selecteer”: klik op een item, <b>sleep een kader</b> over meerdere items of gebruik <b>Shift+klik</b> om meerdere items te selecteren. Klik links op <b>🔗 Groepeer</b> om ze samen te voegen. Dubbelklik op het veld voor tekst, of op een deelnemer/stap-pijl voor het nummer.</div>
+<div class="hint" style="margin:0">Nieuw geplaatst materiaal is direct geselecteerd: sleep het <b>groene bolletje</b> om te <b>draaien</b> (Shift = per 15°) en het <b>blauwe hoekblokje</b> om <b>groter/kleiner</b> te maken. Scrollen boven het item schaalt ook (Shift+scroll draait). Met “Selecteer”: klik op een item, <b>sleep een kader</b> over meerdere items of gebruik <b>Shift+klik</b> om meerdere items te selecteren. Klik links op <b>🔗 Groepeer</b> om ze samen te voegen. Selecteer een lijn of pijl om de <b>witte eindpunten</b> te verslepen (Shift = rechte hoeken). Pijltjestoetsen schuiven de selectie (Shift = grotere stap). Dubbelklik op het veld voor tekst, of op een deelnemer/stap-pijl voor het nummer.</div>
 </div>
 </div>
 </div></div>
@@ -137,7 +139,17 @@ const H1=[
 let S={v:{},h:{},doel:"",rows:[]};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function save(){try{localStorage.setItem("pv1",JSON.stringify(S))}catch(e){}}
+const noImg=(k,v)=>k==="img"?undefined:v;
+function setSaveWarn(on){const w=$("#saveWarn");if(w)w.style.display=on?"inline-block":"none"}
+function save(){try{localStorage.setItem("pv1",JSON.stringify(S,noImg));setSaveWarn(false)}catch(e){setSaveWarn(true)}}
+function regenImgs(){S.rows.forEach(r=>{r.img=(r.draw&&Array.isArray(r.draw.items)&&r.draw.items.length)?renderDrawingToDataUrl(r.draw):(r.img||"")})}
+function shrinkBewegImg(){
+ const src=S.h&&S.h.beweg_img;
+ if(!src||!src.startsWith("data:image/png")||src.length<250000)return;
+ const img=new Image();
+ img.onload=()=>{const c=document.createElement("canvas");c.width=img.width;c.height=img.height;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0);S.h.beweg_img=c.toDataURL("image/jpeg",0.85);save();renderH1Img("beweg")};
+ img.src=src;
+}
 function load(){try{const j=localStorage.getItem("pv1");if(j)S=JSON.parse(j)}catch(e){}}
 function grow(el){if(!el||el.tagName!=="TEXTAREA")return;el.style.height="auto";el.style.height=Math.max(64,el.scrollHeight+2)+"px"}
 function growAll(){document.querySelectorAll("textarea").forEach(grow)}
@@ -250,7 +262,7 @@ function uploadH1Img(ev,key){
    ctx.fillStyle="#ffffff";
    ctx.fillRect(0,0,w,h);
    ctx.drawImage(img,0,0,w,h);
-   S.h[key+"_img"]=c.toDataURL("image/png");
+   S.h[key+"_img"]=c.toDataURL("image/jpeg",0.85);
    S.h[key+"_img_w"]=w;
    S.h[key+"_img_h"]=h;
    save();
@@ -308,6 +320,7 @@ function fillMatFromLvf(){
 }
 
 function build(){
+ regenImgs();
  $("#f-voor").innerHTML=VOOR.map(([k,l,ph])=>`<div><label>${l}</label><input data-s="v" data-k="${k}" value="${esc(S.v[k])}" placeholder="${esc(ph||"")}"></div>`).join("");
  $("#f-h1").innerHTML=H1.map(([t,ico,sub,fs],si)=>{
   const useTwoCol=fs.every(([,,ty])=>ty==="t");
@@ -390,7 +403,7 @@ function nieuweLes(){wis()}
 async function opslaanBestand(){
  const naam=((S.h&&S.h.opdracht)||S.v.naam||"les").trim().replace(/[^a-zA-Z0-9_-]+/g,"_");
  const filename="Planningsverslag_"+(naam||"les")+".pvles";
- const data=JSON.stringify(S,null,2);
+ const data=JSON.stringify(S,noImg,2);
  if(window.showSaveFilePicker){
   try{
    const handle=await window.showSaveFilePicker({
@@ -505,7 +518,18 @@ function handlePos(it){
  const tr=(lx,ly)=>[it.x+lx*co-ly*si,it.y+lx*si+ly*co];
  return{rot:tr(0,-hh-30),top:tr(0,-hh-6),rs:tr(hw+6,hh+6),box:[tr(-hw-6,-hh-6),tr(hw+6,-hh-6),tr(hw+6,hh+6),tr(-hw-6,hh+6)]};
 }
+function lineItem(){
+ if(tool!=="select"||sels.size!==1)return null;
+ const it=D.items[sel];
+ return it&&it.x2!=null&&!it.pts?it:null;
+}
 function hitHandle(x,y){
+ const li=lineItem();
+ if(li){
+  if(Math.hypot(x-li.x2,y-li.y2)<=11)return{k:"p2",it:li};
+  if(Math.hypot(x-li.x,y-li.y)<=11)return{k:"p1",it:li};
+  return null;
+ }
  const it=handleItem();if(!it)return null;
  const H=handlePos(it);
  if(Math.hypot(x-H.rot[0],y-H.rot[1])<=12)return{k:"rot",it};
@@ -513,6 +537,12 @@ function hitHandle(x,y){
  return null;
 }
 function drawHandles(){
+ const li=lineItem();
+ if(li){
+  cx.save();
+  [[li.x,li.y],[li.x2,li.y2]].forEach(([px,py])=>{cx.beginPath();cx.arc(px,py,7,0,7);cx.fillStyle="#fff";cx.fill();cx.strokeStyle="#0b6bcb";cx.lineWidth=2.5;cx.stroke()});
+  cx.restore();return;
+ }
  const it=handleItem();if(!it)return;
  const H=handlePos(it);
  cx.save();
@@ -622,7 +652,7 @@ function fit(k){const[,W,H]=FD[k];return Math.min(760/W,460/H)}
 function setField(k){snap();const i=D.items.findIndex(x=>x.t==="field");if(!k){if(i>=0)D.items.splice(i,1)}else if(i>=0){const f=D.items[i];f.k=k;f.s=fit(k)}else D.items.unshift({t:"field",k,x:400,y:250,s:fit(k),r:0});clearSel();syncFs();updSel();redraw()}
 function addField(k){if(!k)k=$("#fs").value||"leeg";snap();D.items.unshift({t:"field",k,x:400,y:250,s:fit(k),r:0});setSingleSel(0);tool="select";setToolBtn();updSel();redraw()}
 function dlg(m,def,cb){$("#dm").textContent=m;const i=$("#di");i.style.display=def===null?"none":"block";i.value=def||"";$("#dlg").classList.add("on");if(def!==null)setTimeout(()=>i.focus(),30);const done=ok=>{$("#dlg").classList.remove("on");if(ok)cb(def===null?undefined:i.value)};$("#dok").onclick=()=>done(1);$("#dno").onclick=()=>done(0);i.onkeydown=e=>{if(e.key==="Enter")done(1);if(e.key==="Escape")done(0)}}
-function openDraw(i){ri=i;const r=S.rows[i];D=r.draw?JSON.parse(JSON.stringify(r.draw)):{items:[],bg:"#ffffff"};if(D.bg==="#e8c98a")D.bg="#ffffff";D.items=(D.items||[]).filter(it=>it.t!=="field"||FD[it.k]);hist=[];clearSel();guides=[];$("#bg").value=D.bg;$("#modal").style.display="block";$("#grid").checked=!!D.grid;$("#btnCopyPrev").style.display=(i>0&&S.rows[i-1].draw)?"inline-block":"none";syncFs();updSel();redraw()}
+function openDraw(i){ri=i;const r=S.rows[i];D=r.draw?JSON.parse(JSON.stringify(r.draw)):{items:[],bg:"#ffffff"};if(D.bg==="#e8c98a")D.bg="#ffffff";D.items=(D.items||[]).filter(it=>it.t!=="field"||FD[it.k]);hist=[];fut=[];clearSel();guides=[];$("#bg").value=D.bg;$("#modal").style.display="block";$("#grid").checked=!!D.grid;$("#btnCopyPrev").style.display=(i>0&&S.rows[i-1].draw)?"inline-block":"none";syncFs();updSel();redraw()}
 function copyPrevInModal(){
  if(ri<=0||!S.rows[ri-1].draw)return;
  const run=()=>{
@@ -642,8 +672,34 @@ function saveDraw(){clearSel();guides=[];exporting=true;redraw();const r=S.rows[
  const leg=[...(fl.length?["veld: "+fl.join(", ")]:[]),...Object.keys(cnt).map(k=>cnt[k]+"× "+STAMPS[k].replace(/^\S+\s/,""))].join("; ");
  r.org=(r.org||"").replace(/\n?Legenda:[^\n]*/g,"").trim();if(leg)r.org=(r.org?r.org+"\n":"")+"Legenda: "+leg;
  save();closeDraw();rowsRender()}
-function snap(){hist.push(JSON.stringify(D.items));if(hist.length>50)hist.shift()}
-function undo(){if(hist.length){D.items=JSON.parse(hist.pop());clearSel();guides=[];syncFs();updSel();redraw()}}
+let fut=[],futBackup=[],CLIP=null,clipN=0,nudgeT=0,rotBase=null;
+function snap(){hist.push(JSON.stringify(D.items));if(hist.length>50)hist.shift();futBackup=fut;fut=[]}
+function undo(){if(hist.length){fut.push(JSON.stringify(D.items));D.items=JSON.parse(hist.pop());clearSel();guides=[];syncFs();updSel();redraw()}}
+function redo(){if(fut.length){hist.push(JSON.stringify(D.items));D.items=JSON.parse(fut.pop());clearSel();guides=[];syncFs();updSel();redraw()}}
+function copySel(){
+ const its=selectedItems().filter(i=>i.t!=="field");
+ if(!its.length)return;
+ CLIP=JSON.stringify(its);clipN=0;
+}
+function pasteClip(){
+ if(!CLIP)return;
+ snap();clipN++;
+ const off=24*clipN,gmap={},start=D.items.length;
+ JSON.parse(CLIP).forEach(c=>{
+  if(c.g){if(!gmap[c.g])gmap[c.g]=Date.now()+Math.random();c.g=gmap[c.g]}
+  c.x+=off;c.y+=off;if(c.x2!=null){c.x2+=off;c.y2+=off}if(c.pts)c.pts=c.pts.map(q=>[q[0]+off,q[1]+off]);
+  D.items.push(c);
+ });
+ sels=new Set(D.items.map((_,i)=>i).filter(i=>i>=start));sel=D.items.length-1;
+ tool="select";setToolBtn();updSel();redraw();
+}
+function nudge(dx,dy){
+ if(!sels.size)return;
+ const now=Date.now();if(now-nudgeT>700)snap();nudgeT=now;
+ selectedItems().forEach(i=>{i.x+=dx;i.y+=dy;if(i.x2!=null){i.x2+=dx;i.y2+=dy}if(i.pts)i.pts=i.pts.map(q=>[q[0]+dx,q[1]+dy])});
+ rotBase=null;if(sels.size>1)$("#rot").value=0;
+ redraw();
+}
 function delSel(){
  if(!sels.size)return;
  snap();
@@ -673,24 +729,52 @@ function layerMove(dir){
 document.addEventListener("keydown",e=>{
  if($("#modal").style.display!=="block"||$("#dlg").classList.contains("on"))return;
  if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
- if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){undo();e.preventDefault();return}
+ const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
+ if(mod&&k==="z"&&e.shiftKey){redo();e.preventDefault();return}
+ if(mod&&k==="z"){undo();e.preventDefault();return}
+ if(mod&&k==="y"){redo();e.preventDefault();return}
+ if(mod&&k==="c"){copySel();e.preventDefault();return}
+ if(mod&&k==="v"){pasteClip();e.preventDefault();return}
+ const st=e.shiftKey?10:2,AR={arrowleft:[-st,0],arrowright:[st,0],arrowup:[0,-st],arrowdown:[0,st]};
+ if(AR[k]&&sels.size){nudge(...AR[k]);e.preventDefault();return}
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="d"){if(sels.size){dup();e.preventDefault()}return}
  if(e.key==="Delete"||e.key==="Backspace"){delSel();e.preventDefault()}
 });
 function updSel(){
  const items=selectedItems(),it=D.items[sel];
  const scalable=items.filter(x=>x.x2==null&&x.t!=="field");
- $("#sz").disabled=$("#rot").disabled=!scalable.length;
+ const multi=sels.size>1;
+ $("#sz").disabled=!scalable.length;$("#rot").disabled=!(scalable.length||multi);
+ rotBase=null;
  $("#btnView").style.display=(it&&it.t==="coach")?"inline-block":"none";
  $("#selCount").textContent=sels.size>1?`(${sels.size} items)`:(sels.size===1?"(1 item)":"");
- if(scalable.length){$("#sz").value=scalable[0].s||1;$("#rot").value=(((scalable[0].r||0)%360)+360)%360}
+ if(scalable.length)$("#sz").value=scalable[0].s||1;
+ if(multi)$("#rot").value=0;else if(scalable.length)$("#rot").value=(((scalable[0].r||0)%360)+360)%360;
 }
 function toggleView(){
  const it=D.items[sel];
  if(it&&it.t==="coach"){snap();it.fov=it.fov===false?true:false;redraw()}
 }
 $("#sz").oninput=e=>{const v=+e.target.value;selectedItems().forEach(it=>{if(it.x2==null&&it.t!=="field")it.s=v});redraw()};
-$("#rot").oninput=e=>{const v=+e.target.value;selectedItems().forEach(it=>{if(it.x2==null&&it.t!=="field")it.r=v});redraw()};
+$("#rot").oninput=e=>{const v=+e.target.value;
+ if(sels.size>1){
+  if(!rotBase){
+   const idxs=[...sels].filter(i=>D.items[i]&&D.items[i].t!=="field");
+   let x1=Infinity,y1=Infinity,x2=-Infinity,y2=-Infinity;
+   idxs.forEach(i=>{const b=bbox(D.items[i]);x1=Math.min(x1,b[0]);y1=Math.min(y1,b[1]);x2=Math.max(x2,b[2]);y2=Math.max(y2,b[3])});
+   rotBase={idxs,orig:idxs.map(i=>JSON.parse(JSON.stringify(D.items[i]))),c:[(x1+x2)/2,(y1+y2)/2]};
+  }
+  const a=v*PI/180,co=Math.cos(a),si=Math.sin(a),[ccx,ccy]=rotBase.c;
+  const rp=(px,py)=>[ccx+(px-ccx)*co-(py-ccy)*si,ccy+(px-ccx)*si+(py-ccy)*co];
+  rotBase.idxs.forEach((idx,n)=>{
+   const o=rotBase.orig[n],it=D.items[idx];if(!it)return;
+   [it.x,it.y]=rp(o.x,o.y);
+   if(o.x2!=null)[it.x2,it.y2]=rp(o.x2,o.y2);
+   if(o.pts)it.pts=o.pts.map(q=>rp(q[0],q[1]));
+   if(o.x2==null)it.r=(((o.r||0)+v)%360+360)%360;
+  });
+ }else selectedItems().forEach(it=>{if(it.x2==null&&it.t!=="field")it.r=v});
+ redraw()};
 $("#sz").onpointerdown=$("#rot").onpointerdown=snap;
 function lbl(){
  const it=D.items[sel];if(!it)return;
@@ -737,7 +821,8 @@ function setCol(v){curCol=v;selectedItems().forEach(it=>{if(it.x2!=null||it.t===
 function addOne(t){snap();const n=D.items.filter(i=>i.t===t).length+1;const it={t,x:400+(n%5)*10,y:250,s:1,r:0,lb:t==="coach"?"L":String(n)};if(t==="coach")it.fov=true;D.items.push(it);setSingleSel(D.items.length-1);tool="select";setToolBtn();updSel();redraw()}
 function addGroup(){
  snap();
- const n=Math.max(1,Math.min(40,+$("#gn").value||1)),t=$("#gt").value,l=$("#gl").value,g=Date.now(),st=D.items.filter(i=>i.t===t).length;
+ const n=Math.max(1,Math.min(40,+$("#gn").value||1)),t=$("#gt").value,l=$("#gl").value,g=Date.now(),st=D.items.filter(i=>i.t===t).length,start=D.items.length;
+ const finish=()=>{sels=new Set(D.items.map((_,i)=>i).filter(i=>i>=start));sel=D.items.length-1;tool="select";setToolBtn();updSel();redraw()};
  if(l==="estafette"){
   const teams=Math.max(1,Math.min(6,Math.ceil(n/3)));
   const perTeam=Math.ceil(n/teams);
@@ -751,7 +836,7 @@ function addGroup(){
     D.items.push({t,x:165-p*32,y,s:1,r:90,lb:String(st+idx+1),g});
    }
   }
-  redraw();return;
+  finish();return;
  }
  if(l==="stations"){
   const coords=[[220,145],[580,145],[220,355],[580,355]];
@@ -763,7 +848,7 @@ function addGroup(){
    const [vx,vy]=coords[i%4],k=Math.floor(i/4);
    D.items.push({t,x:vx-45+(k%3)*45,y:vy+10+Math.floor(k/3)*34,s:1,r:0,lb:String(st+i+1),g});
   }
-  redraw();return;
+  finish();return;
  }
  for(let i=0;i<n;i++){let x,y,r=0;
   if(l==="cirkel"){const R=Math.max(60,n*13),a=i/n*2*PI-PI/2;x=400+R*Math.cos(a);y=250+R*Math.sin(a);r=Math.round(a*180/PI-90)}
@@ -771,7 +856,7 @@ function addGroup(){
   else if(l==="rijen"){const per=Math.ceil(n/2),rw=i<per?0:1,k=rw?i-per:i;x=400+(k-(per-1)/2)*Math.min(44,700/per);y=250+(rw?32:-32);r=rw?0:180}
   else{x=150+Math.random()*500;y=100+Math.random()*300}
   D.items.push({t,x,y,s:1,r,lb:String(st+i+1),g})}
- redraw();
+ finish();
 }
 function pt(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]}
 function bbox(it){if(it.pts){const xs=it.pts.map(q=>q[0]),ys=it.pts.map(q=>q[1]);return[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]}if(it.x2!=null)return[Math.min(it.x,it.x2),Math.min(it.y,it.y2),Math.max(it.x,it.x2),Math.max(it.y,it.y2)];
@@ -784,7 +869,8 @@ cv.onpointerdown=e=>{const[x,y]=pt(e);cv.setPointerCapture(e.pointerId);guides=[
  const hh=hitHandle(x,y);
  if(hh){
   snap();
-  if(hh.k==="rot")drag={m:4,it:hh.it};
+  if(hh.k==="p1"||hh.k==="p2")drag={m:6,it:hh.it,end:hh.k};
+  else if(hh.k==="rot")drag={m:4,it:hh.it};
   else drag={m:5,it:hh.it,d0:Math.max(4,Math.hypot(x-hh.it.x,y-hh.it.y)),s0:hh.it.s||1};
   return;
  }
@@ -816,12 +902,19 @@ cv.onpointerdown=e=>{const[x,y]=pt(e);cv.setPointerCapture(e.pointerId);guides=[
  if(tool==="steparrow")n.step=String(D.items.filter(i=>i.t==="steparrow").length+1);
  D.items.push(n);drag={m:2}};
 cv.onpointermove=e=>{const[x,y]=pt(e);
- if(!drag){const hh=hitHandle(x,y);cv.style.cursor=hh?(hh.k==="rot"?"grab":"nwse-resize"):"";return}
+ if(!drag){const hh=hitHandle(x,y);cv.style.cursor=hh?(hh.k==="rot"?"grab":hh.k==="rs"?"nwse-resize":"crosshair"):"";return}
  guides=[];
  if(drag.m===4){
   const it=drag.it;let a=Math.atan2(y-it.y,x-it.x)*180/PI+90;
   a=e.shiftKey?Math.round(a/15)*15:Math.round(a);
   it.r=((a%360)+360)%360;updSel();redraw();return;
+ }
+ if(drag.m===6){
+  const it=drag.it,p1=drag.end==="p1";
+  const ox=p1?it.x2:it.x,oy=p1?it.y2:it.y;let nx=x,ny=y;
+  if(e.shiftKey){const L=Math.hypot(x-ox,y-oy),a=Math.round(Math.atan2(y-oy,x-ox)/(PI/4))*(PI/4);nx=ox+L*Math.cos(a);ny=oy+L*Math.sin(a)}
+  if(p1){it.x=nx;it.y=ny}else{it.x2=nx;it.y2=ny}
+  redraw();return;
  }
  if(drag.m===5){
   const it=drag.it,d=Math.hypot(x-it.x,y-it.y);
@@ -864,7 +957,8 @@ cv.onpointermove=e=>{const[x,y]=pt(e);
  }
  redraw();
 };
-cv.onpointerup=()=>{if(drag&&drag.m===2){const it=D.items[D.items.length-1];if(it.pts?it.pts.length<3:Math.hypot(it.x2-it.x,it.y2-it.y)<6)D.items.pop();else if(it.t==="dim"){it.txt="";dlg("Afstand (bijv. 5 m):","5 m",t=>{it.txt=t||"";redraw()})}}drag=null;selBox=null;guides=[];redraw()};
+cv.onpointerup=()=>{if(drag&&drag.m!==2&&drag.m!==3&&hist.length&&hist[hist.length-1]===JSON.stringify(D.items)){hist.pop();fut=futBackup}
+ if(drag&&drag.m===2){const it=D.items[D.items.length-1];if(it.pts?it.pts.length<3:Math.hypot(it.x2-it.x,it.y2-it.y)<6)D.items.pop();else if(it.t==="dim"){it.txt="";dlg("Afstand (bijv. 5 m):","5 m",t=>{it.txt=t||"";redraw()})}}drag=null;selBox=null;guides=[];redraw()};
 cv.ondblclick=e=>{const[x,y]=pt(e),i=hit(x,y);
  if(i>=0&&D.items[i].t!=="field"){setSingleSel(i);updSel();lbl();return}
  dlg("Direct tekstlabel plaatsen:","",t=>{if(t){snap();D.items.push({t:"text",x,y,txt:t,s:1,r:0,col:curCol});redraw()}});
@@ -1049,7 +1143,7 @@ function redraw(){cx.fillStyle=D.bg;cx.fillRect(0,0,cv.width,cv.height);
   guides.forEach(([dir,val])=>{cx.beginPath();if(dir==="v"){cx.moveTo(val,0);cx.lineTo(val,500)}else{cx.moveTo(0,val);cx.lineTo(800,val)}cx.stroke()});
   cx.restore();
  }
- if(!exporting&&sels.size&&handleItem()){drawHandles()}
+ if(!exporting&&sels.size&&(handleItem()||lineItem())){drawHandles()}
  else if(!exporting&&sels.size){
   cx.save();
   let gx1=Infinity,gy1=Infinity,gx2=-Infinity,gy2=-Infinity;
@@ -1153,7 +1247,7 @@ async function exportDocx(onlyLvf=false){
      const b=Uint8Array.from(atob(S.h.beweg_img.split(",")[1]),c=>c.charCodeAt(0));
      const iw=S.h.beweg_img_w||360,ih=S.h.beweg_img_h||220;
      const sc=Math.min(1,360/iw,260/ih);
-     valKids.push(new Paragraph({spacing:{before:60,after:40},children:[new ImageRun({data:b,type:"png",transformation:{width:Math.round(iw*sc),height:Math.round(ih*sc)}})]}));
+     valKids.push(new Paragraph({spacing:{before:60,after:40},children:[new ImageRun({data:b,type:S.h.beweg_img.startsWith("data:image/png")?"png":"jpg",transformation:{width:Math.round(iw*sc),height:Math.round(ih*sc)}})]}));
     }
     return new TableRow({children:[C([P(l,{b:1})],3000,"E8EEF7"),C(valKids,6026)]});
    })));
@@ -1175,5 +1269,5 @@ async function exportDocx(onlyLvf=false){
   setTimeout(()=>{document.body.removeChild(a);URL.revokeObjectURL(url)},1000);
   flash((onlyLvf?"Leskaart (LVF)":"Planningsverslag")+" gedownload als Word ✔");
  }catch(e){flash("Download mislukt: "+((e&&e.message)||e))}}
-window.addEventListener("resize",growAll);load();build();mkTools();
+window.addEventListener("resize",growAll);load();build();mkTools();shrinkBewegImg();save();
 </script></body></html>
