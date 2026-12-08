@@ -77,7 +77,7 @@ canvas{width:100%;height:auto;border:1px solid var(--bd);border-radius:6px;touch
 <header><img id="logo" alt="ROC Mondriaan" style="height:42px;width:auto;background:#fff;border-radius:6px;padding:2px 4px;flex-shrink:0"><h1>🏐 Planningsverslag generator <small style="font-weight:400;color:var(--mu)">B1K1 · Aanbieden van een les of training</small></h1>
 <span id="wmBadge" class="wm-top"></span>
 <span id="saveWarn" style="display:none;font-size:12.5px;font-weight:600;color:#b91c1c;background:rgba(220,38,38,.1);border:1px solid #dc2626;padding:3px 10px;border-radius:8px" title="Het browsergeheugen is vol. Je laatste wijzigingen zijn niet automatisch bewaard.">⚠️ Automatisch bewaren mislukt (geheugen vol) – klik op 💾 Opslaan!</span>
-<button onclick="nieuweLes()" title="Start een nieuwe lege les">📄 Nieuwe les</button><button onclick="opslaanBestand()" title="Sla deze les op als bestand op je computer">💾 Opslaan</button><button onclick="$('#openFile').click()" title="Open een eerder opgeslagen lesbestand">📂 Openen</button><input type="file" id="openFile" accept=".json,.pvles" style="display:none" onchange="openBestand(event)"><button class="p" onclick="exportDocx(false)">⬇ Word (.docx)</button><button onclick="exportDocx(true)" title="Download alleen het lesvoorbereidingsformulier als liggend Word-bestand voor op je klembord">📋 Leskaart (alleen LVF)</button><span id="msg"></span></header>
+<button onclick="nieuweLes()" title="Start een nieuwe lege les">📄 Nieuwe les</button><button onclick="laadVoorbeeld()" title="Open een volledig ingevulde voorbeeldles om te zien hoe een goed verslag eruitziet">📘 Voorbeeldles</button><button onclick="opslaanBestand()" title="Sla deze les op als bestand op je computer">💾 Opslaan</button><button onclick="$('#openFile').click()" title="Open een eerder opgeslagen lesbestand">📂 Openen</button><input type="file" id="openFile" accept=".json,.pvles" style="display:none" onchange="openBestand(event)"><button class="p" onclick="exportDocx(false)">⬇ Word (.docx)</button><button onclick="exportDocx(true)" title="Download alleen het lesvoorbereidingsformulier als liggend Word-bestand voor op je klembord">📋 Leskaart (alleen LVF)</button><span id="msg"></span></header>
 <main>
 <div class="card"><h2><span>🎓 Voorblad &amp; studentgegevens</span></h2><div class="g" id="f-voor"></div></div>
 <div class="card"><h2><span>📋 Hoofdstuk 1: Beginsituatie van de doelgroep</span><span class="prog-wrap"><span id="h1ProgTxt">0/21 velden</span><span class="prog-bar"><span class="prog-fill" id="h1ProgFill"></span></span></span></h2>
@@ -402,6 +402,113 @@ function copyPrevRow(i){
 }
 function wis(){dlg("Alles wissen en een nieuwe lege les starten?",null,()=>{S={v:{},h:{},doel:"",rows:[]};save();build();flash("Nieuwe lege les gestart ✔")})}
 function nieuweLes(){wis()}
+function voorbeeldLes(){
+ const F=k=>({t:"field",k,x:400,y:250,s:fit(k),r:0});
+ const pl=(t,x,y,lb,r=0)=>({t,x,y,s:1,r,lb:String(lb)});
+ const L=(t,x,y,x2,y2,col="#111111",w=3,extra={})=>({t,x,y,x2,y2,col,w,...extra});
+ const coach=(x,y,r=0)=>({t:"coach",x,y,s:1,r,lb:"L",fov:true});
+ // Opdracht 1: bal-tikkertje
+ const d1={bg:"#ffffff",items:[F("volleybal"),
+  ...[[120,120],[230,330],[310,170],[150,390],[520,130],[600,360],[690,210],[470,280],[350,400],[700,400]].map(([x,y],i)=>pl("player",x,y,i+1,(i*70)%360)),
+  pl("opp",260,230,"T",45),pl("opp",560,240,"T",-60),
+  {t:"vball",x:278,y:212,s:1,r:0},{t:"vball",x:578,y:222,s:1,r:0},
+  {t:"cone",x:40,y:80,s:1,r:0},{t:"cone",x:760,y:80,s:1,r:0},{t:"cone",x:40,y:420,s:1,r:0},{t:"cone",x:760,y:420,s:1,r:0},
+  L("arrow",275,245,320,300,"#dc2626",3),L("zig",575,255,520,320,"#dc2626",3),
+  coach(400,475)]};
+ // Opdracht 2: tweetallen bovenhands overspelen
+ const d2={bg:"#ffffff",items:[F("leeg"),
+  ...[0,1,2,3,4].flatMap(i=>{const x=200+i*100;return[pl("player",x,165,i*2+1,180),pl("p3",x,335,i*2+2,0),L("dash",x-12,185,x-12,315,"#2563eb",2),L("dash",x+12,315,x+12,185,"#2563eb",2)]}),
+  ...[0,1,2,3,4].map(i=>({t:"vball",x:222+i*100,y:150,s:1,r:0})),
+  {t:"dim",x:110,y:165,x2:110,y2:335,col:"#111111",w:2,txt:"3 m"},
+  coach(745,250,-90)]};
+ // Opdracht 3: tweetallen over het net
+ const d3={bg:"#ffffff",items:[F("volleybal"),
+  ...[0,1,2,3,4].flatMap(i=>{const y=110+i*70;return[pl("player",300,y,i*2+1,90),pl("p3",500,y,i*2+2,-90)]}),
+  L("curvedash",318,110,482,110,"#2563eb",2.5),L("curvedash",482,180,318,180,"#2563eb",2.5),
+  {t:"vball",x:322,y:95,s:1,r:0},
+  {t:"dim",x:300,y:450,x2:500,y2:450,col:"#111111",w:2,txt:"3 m"},
+  coach(400,478,0)]};
+ // Opdracht 4: 2-tegen-2 op 3 velden
+ const xs=[180,400,620];
+ const d4={bg:"#ffffff",items:[F("volleybal3"),
+  ...xs.flatMap((x,c)=>[pl("player",x-40,165,c*4+1,180),pl("player",x+40,165,c*4+2,180),pl("opp",x-40,335,c*4+3,0),pl("opp",x+40,335,c*4+4,0)]),
+  {t:"vball",x:160,y:140,s:1,r:0},L("curvedash",160,150,215,340,"#2563eb",2.5),
+  {t:"text",x:180,y:45,txt:"Veld 1",s:0.85,r:0,col:"#1F3864"},{t:"text",x:400,y:45,txt:"Veld 2",s:0.85,r:0,col:"#1F3864"},{t:"text",x:620,y:45,txt:"Veld 3",s:0.85,r:0,col:"#1F3864"},
+  L("rotarrow",300,440,500,440,"#16a34a",2.5),
+  coach(775,250,-90)]};
+ // Opdracht 5: afsluiting in kring
+ const d5={bg:"#ffffff",items:[F("leeg"),
+  ...Array.from({length:10},(_,i)=>{const a=i/10*2*PI-PI/2;return pl("player",400+140*Math.cos(a),250+140*Math.sin(a),i+1,Math.round(a*180/PI-90))}),
+  coach(400,250,0)]};
+ return{
+  v:S.v,
+  h:{
+   opdracht:"Volleybal – bovenhands spelen (pass) in tweetallen en in een 2-tegen-2 spelvorm.",
+   beginsituatie:"De deelnemers hebben in les 1 kennisgemaakt met volleybal: bal-gewenning, onderhands spelen (bagger) en de basisregels (bal niet vangen, 3x spelen per kant). Bovenhands spelen is nog nieuw; de meesten vangen de bal nog half of slaan met gestrekte vingers.",
+   lesnr:"Les 2 van 4",
+   lesdatum:"2026-12-14",
+   aantal:"20 deelnemers",
+   jm:"11 jongens / 9 meisjes",
+   pr:"Recreatief",
+   leeftijd:"12–13 jaar",
+   doelgroep:"Klas 1 vmbo (basis/kader)",
+   beweg:"Bovenhands spelen (pass):\n1. Voorbereiding: kleine spreidstand, één voet iets voor, knieën licht gebogen; handen vormen een ‘kommetje’ boven het voorhoofd (duimen en wijsvingers vormen een driehoek).\n2. Uitvoering: onder de bal komen, bal raken met de vingerkootjes (niet met de handpalmen) boven het voorhoofd; armen en benen strekken tegelijk richting doel.\n3. Afronding: armen eindigen gestrekt in de richting van de bal, gewicht naar voren; terug in basishouding.",
+   g_mot:"De meeste deelnemers kunnen een bal opgooien en onderhands terugspelen. Het onder de bal komen (voetenwerk) en tijdig het kommetje vormen gaat nog moeizaam; de bal wordt vaak te laat of voor de borst geraakt.",
+   g_cog:"Ze kennen de basisregels van volleybal en begrijpen eenvoudige opdrachten met één of twee aandachtspunten. Ze kunnen nog niet goed zelf beoordelen wat er misgaat in hun techniek.",
+   g_soc:"De groep is enthousiast en speelt graag wedstrijdjes. Een paar deelnemers worden snel gefrustreerd als het niet lukt; samenwerken in vaste tweetallen gaat goed als de lesgever de tweetallen indeelt.",
+   i_mot:"Sem en Lina spelen bij een vereniging en beheersen de pass al; zij krijgen de moeilijkere variant. Noah is motorisch zwakker en krijgt een lichtere (soft)bal.",
+   i_cog:"Yara heeft dyslexie: uitleg kort en vooral voordoen in plaats van veel tekst op het bord.",
+   i_soc:"Daan zoekt grenzen op en verstoort soms de les; hij staat in de buurt van de lesgever en krijgt een taak (ballen uitdelen).",
+   l_mot:"Ik kan de bovenhandse pass technisch goed voordoen, ook langzaam en in delen.",
+   l_cog:"Ik ken de leerlijn van de pass (zelf opgooien → aangegooid → overspelen → in spel) en kan per niveau de juiste variant kiezen.",
+   l_soc:"Ik let erop dat ik positieve, concrete feedback geef en dat iedereen een maatje heeft. Ik spreek storend gedrag direct en rustig aan.",
+   l_did:"Uitleg max. 1 minuut met voordoen; één aandachtspunt per opdracht. Ik sta zo dat ik alle tweetallen zie (rug naar de muur) en geef eerst groepsfeedback, daarna individueel.",
+   mat:"20 volleyballen (waarvan 4 softballen), 3 volleybalnetten op 2,10 m (+ palen), 4 kegels, 6 hesjes (2 voor tikkers, 4 reserve), fluit, stopwatch.\nVeiligheid: netten en palen vooraf controleren op vastzitten en gaten; losliggende ballen direct aan de kant.",
+   tijd:"45 min",
+   ruimte:"Hele sporthal (3 volleybalvelden naast elkaar)",
+   veilig:"Sieraden af, sportschoenen met lichte zool, haren vast. Vrije uitloopzone van 2 m rond de velden; bij het fluitsignaal bal vasthouden. Ballen die naar een ander veld rollen pas ophalen als het daar stil ligt.",
+   doelst:"De SB-deelnemers (klas 1 vmbo) kunnen aan het eind van deze les in tweetallen, na zelf opgooien, de bal minimaal 5 keer achter elkaar bovenhands naar elkaar spelen over 3 meter, waarbij de bal boven het voorhoofd met de vingers (‘kommetje’) wordt geraakt."
+  },
+  doel:"aan het eind van deze les in tweetallen, na zelf opgooien, de bal minimaal 5 keer achter elkaar bovenhands naar elkaar spelen over een afstand van 3 meter, waarbij ze de bal boven het voorhoofd met de vingers (‘kommetje’) raken.",
+  rows:[
+   {tijd:"8 min",draw:d1,img:"",
+    opd:"Warming-up: bal-tikkertje. Twee tikkers (hesje) hebben een volleybal en tikken door de bal tegen een ander aan te raken (niet gooien). Wie getikt is, wordt ook tikker. Na 2 minuten nieuwe tikkers.",
+    diff:"Makkelijker: speelveld groter maken of 1 tikker.\nMoeilijker: tikkers moeten de bal tussendoor 1x bovenhands opspelen.",
+    veil:"Alleen tikken op schouder/rug, niet duwen. Binnen de kegels blijven; niet achteruit rennen.",
+    org:"Hele volleybalveld, 4 kegels op de hoeken als grens. Lesgever staat aan de zijlijn en houdt de tijd bij.\nLegenda: veld: Volleybalveld; 10× Deelnemer; 2× Deelnemer team B (tikkers); 1× Lesgever; 4× Kegel; 2× Volleybal",
+    aanw:"Uitleg kort, daarna direct starten. Moedig aan om veel van richting te veranderen. Na de rondes: ‘Wie werd het laatst getikt?’ – kort compliment."},
+   {tijd:"12 min",draw:d2,img:"",
+    opd:"Bovenhands overspelen in tweetallen (3 m). Speler 1 gooit zichzelf de bal op, speelt bovenhands naar speler 2. Speler 2 vangt de bal boven het hoofd in het ‘kommetje’, controleert de handen en speelt terug. Wie haalt 5 keer goed?",
+    diff:"Makkelijker: softbal gebruiken, afstand 2 m, mag vangen en dan spelen.\nMoeilijker: zonder vangen direct terugspelen; afstand 4 m.",
+    veil:"Tweetallen minstens 3 m uit elkaar (naast elkaar), zodat ballen elkaar niet raken.",
+    org:"Tweetallen tegenover elkaar op 3 m, in twee rijen naast elkaar. Elk tweetal één bal. Lesgever aan de zijkant zodat iedereen zichtbaar is.\nLegenda: veld: Leeg speelveld; 5× Deelnemer; 5× Deelnemer team C; 1× Lesgever; 5× Volleybal",
+    aanw:"Voordoen: kommetje boven het voorhoofd (driehoek duimen–wijsvingers). Aandachtspunt: ‘Kom onder de bal en raak hem boven je voorhoofd.’ Feedback: ‘Mooi, je strekt je armen en benen tegelijk!’ Bij te lage handen: hulpvraag ‘Waar zie je de bal als je hem raakt?’"},
+   {tijd:"12 min",draw:d3,img:"",
+    opd:"Overspelen over het net. Zelfde tweetallen staan aan weerszijden van het net (elk 1,5 m van het net). Bovenhands overspelen over het net; tellen hoeveel keer het lukt zonder dat de bal de grond raakt.",
+    diff:"Makkelijker: speler mag de bal eerst vangen en daarna spelen.\nMoeilijker: na het spelen een tik op de grond geven of een plaats opschuiven.",
+    veil:"Niet onder het net door lopen om een bal te halen; wachten tot het tweetal naast je klaar is.",
+    org:"Volleybalveld met net op 2,10 m. Vijf tweetallen per veld aan weerszijden van het net. Lesgever staat aan de zijlijn bij het net.\nLegenda: veld: Volleybalveld; 5× Deelnemer; 5× Deelnemer team C; 1× Lesgever; 1× Volleybal",
+    aanw:"Herhaal één aandachtspunt: ‘Bal hoog spelen, zodat je maatje tijd heeft om eronder te komen.’ Laat een goed tweetal voordoen. Complimenteer verbetering t.o.v. opdracht 2."},
+   {tijd:"10 min",draw:d4,img:"",
+    opd:"Spelvorm 2-tegen-2 op een smal veld. Het team speelt de bal minstens 1 keer naar elkaar en daarna over het net. Een punt als de bal op de grond valt bij de tegenpartij. Na 3 minuten roteren: winnaars schuiven een veld op.",
+    diff:"Makkelijker: bal mag 1x gevangen worden per team.\nMoeilijker: de tweede bal móét bovenhands worden gespeeld.",
+    veil:"Ballen van andere velden niet zelf ophalen tijdens een rally; aanroepen ‘bal!’ en spel stilleggen.",
+    org:"Sporthal met 3 smalle velden naast elkaar (netten op 2,10 m). Per veld 2 tegen 2; wisselende teams draaien door (groene pijl). Lesgever staat aan de zijkant naast veld 3.\nLegenda: veld: Sporthal (3 volleybalvelden naast elkaar); 6× Deelnemer; 6× Deelnemer team B; 1× Lesgever; 1× Volleybal",
+    aanw:"Laat de deelnemers zelf de punten tellen. Coach op samenwerken: ‘Roep ‘ik!’ als je de bal neemt.’ Geef aan het eind van elke ronde één tip aan het hele veld."},
+   {tijd:"3 min",draw:d5,img:"",
+    opd:"Afsluiting: rustig uitlopen en in een kring evalueren. Vraag: ‘Waar moet je je handen houden bij een bovenhandse pass?’ en ‘Wie haalde 5 keer achter elkaar?’",
+    diff:"",
+    veil:"Ballen eerst opruimen in de ballenkar voordat de kring wordt gevormd.",
+    org:"Deelnemers in een kring in het midden van de zaal, lesgever in het midden.\nLegenda: veld: Leeg speelveld; 10× Deelnemer; 1× Lesgever",
+    aanw:"Terugkoppelen aan het lesdoel. Vooruitblik: volgende les bovenhands spelen na een aangegooide bal. Complimenteer de inzet van de groep."}
+  ]
+ };
+}
+function laadVoorbeeld(){
+ dlg("De huidige les vervangen door een ingevulde voorbeeldles (volleybal)? Je studentgegevens op het voorblad blijven staan. Sla je eigen les eerst op met 💾 Opslaan als je die wilt bewaren.",null,()=>{
+  S=voorbeeldLes();save();build();window.scrollTo({top:0,behavior:"smooth"});flash("Voorbeeldles geladen ✔ – bekijk hem en exporteer gerust naar Word.");
+ });
+}
 async function opslaanBestand(){
  const naam=((S.h&&S.h.opdracht)||S.v.naam||"les").trim().replace(/[^a-zA-Z0-9_-]+/g,"_");
  const filename="Planningsverslag_"+(naam||"les")+".pvles";
