@@ -1322,7 +1322,8 @@ async function exportDocx(onlyLvf=false){
  const footers={default:pnFooter};
  const coverFooters={default:pnFooter,first:new Footer({children:[new Paragraph("")]})};
  const sumMins=S.rows.reduce((acc,r)=>acc+parseMins(r.tijd),0);
- const cols=[1200,4100,5200,3458];
+ const cols=onlyLvf?[1350,4600,5900,3854]:[1200,4100,5200,3458];
+ const imgW=onlyLvf?370:320,imgH=Math.round(imgW*500/800);
  const hd=[["Tijd"],["Bewegingsopdracht","Wat ga ik doen?"],["Organisatie","Hoe regel ik het?"],["Aanwijzingen en hulp"]];
  const tr=[new TableRow({tableHeader:true,children:hd.map((t,i)=>C([P(t[0],{b:1,a:0}),...(t[1]?[P(t[1],{s:18,a:0})]:[])],cols[i],"D9E2F3"))})];
  S.rows.forEach((r,i)=>{
@@ -1330,7 +1331,7 @@ async function exportDocx(onlyLvf=false){
   if(r.diff){opdKids.push(P("Variatie / differentiatie:",{b:1,a:20}));opdKids.push(P(r.diff))}
   const org=[];
   const imgDataUrl=r.draw&&r.draw.items&&r.draw.items.length?renderDrawingToDataUrl(r.draw):(r.img||"");
-  if(imgDataUrl){const b=Uint8Array.from(atob(imgDataUrl.split(",")[1]),c=>c.charCodeAt(0));org.push(new Paragraph({children:[new ImageRun({data:b,type:"png",transformation:{width:320,height:200}})]}))}
+  if(imgDataUrl){const b=Uint8Array.from(atob(imgDataUrl.split(",")[1]),c=>c.charCodeAt(0));org.push(new Paragraph({children:[new ImageRun({data:b,type:"png",transformation:{width:imgW,height:imgH}})]}))}
   org.push(P(r.org||""));
   const aanwKids=[P(r.aanw||"")];
   if(r.veil){aanwKids.push(P("Veiligheid:",{b:1,a:20}));aanwKids.push(P(r.veil))}
