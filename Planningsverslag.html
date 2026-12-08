@@ -439,10 +439,10 @@ function voorbeeldLes(){
   L("rotarrow",180,445,180,365,"#16a34a",2.5),
   {t:"text",x:180,y:45,txt:"Veld 1",s:0.85,r:0,col:"#1F3864"},{t:"text",x:400,y:45,txt:"Veld 2",s:0.85,r:0,col:"#1F3864"},{t:"text",x:620,y:45,txt:"Veld 3",s:0.85,r:0,col:"#1F3864"},
   coach(775,250,-90)]};
- // Opdracht 5: afsluiting in kring met 20 deelnemers
+ // Opdracht 5: afsluiting in een halve kring met 20 deelnemers, lesgever tegenover de opening
  const d5={bg:"#ffffff",items:[F("leeg"),
-  ...Array.from({length:20},(_,i)=>{const a=i/20*2*PI-PI/2;return pl("player",400+170*Math.cos(a),250+170*Math.sin(a),i+1,Math.round(a*180/PI-90))}),
-  coach(400,250,0)]};
+  ...Array.from({length:20},(_,i)=>{const a=PI+0.17+i/19*(PI-0.34),x=400+215*Math.cos(a),y=275+215*Math.sin(a);return pl("player",x,y,i+1,Math.round(Math.atan2(410-y,400-x)*180/PI+90))}),
+  coach(400,410,0)]};
  return{
   v:S.v,
   h:{
@@ -499,10 +499,10 @@ function voorbeeldLes(){
     org:"Sporthal met 3 smalle velden naast elkaar (netten op 2,10 m). Per veld 2 tegen 2 (blauw tegen rood). Achter de velden wachten 4 tweetallen (paars): 1 bij veld 1, 2 bij veld 2, 1 bij veld 3. Na elk punt wisselt het verliezende tweetal met het wachtende tweetal (groene pijl). Lesgever staat aan de zijkant naast veld 3.\nLegenda: veld: Sporthal (3 volleybalvelden naast elkaar); 6× Deelnemer; 6× Deelnemer team B; 8× Deelnemer team D (wachtend); 1× Lesgever; 3× Volleybal",
     aanw:"Laat de deelnemers zelf de punten tellen. Coach op samenwerken: ‘Roep ‘ik!’ als je de bal neemt.’ Geef aan het eind van elke ronde één tip aan het hele veld."},
    {tijd:"3 min",draw:d5,img:"",
-    opd:"Afsluiting: rustig uitlopen en in een kring evalueren. Vraag: ‘Waar moet je je handen houden bij een bovenhandse pass?’ en ‘Wie haalde 5 keer achter elkaar?’",
+    opd:"Afsluiting: rustig uitlopen en in een halve kring evalueren. Vraag: ‘Waar moet je je handen houden bij een bovenhandse pass?’ en ‘Wie haalde 5 keer achter elkaar?’",
     diff:"",
-    veil:"Ballen eerst opruimen in de ballenkar voordat de kring wordt gevormd.",
-    org:"Deelnemers in een kring in het midden van de zaal, lesgever in het midden.\nLegenda: veld: Leeg speelveld; 20× Deelnemer; 1× Lesgever",
+    veil:"Ballen eerst opruimen in de ballenkar voordat de halve kring wordt gevormd.",
+    org:"Deelnemers in een halve kring in het midden van de zaal; de lesgever staat tegenover de opening en kan zo iedereen zien (niemand staat achter de lesgever).\nLegenda: veld: Leeg speelveld; 20× Deelnemer; 1× Lesgever",
     aanw:"Terugkoppelen aan het lesdoel. Vooruitblik: volgende les bovenhands spelen na een aangegooide bal. Complimenteer de inzet van de groep."}
   ]
  };
